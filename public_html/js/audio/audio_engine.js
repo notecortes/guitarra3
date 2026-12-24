@@ -9,7 +9,7 @@ import { GuitarSynth } from './synth_guitar.js';
 import { RhythmSynth } from './synth_rhythm.js';
 import { createTimePitchWorklet } from './worklet_timeshift.js';
 import { getStringFretMidi } from '../config/tunings.js';
-import { chordToFretNotes } from '../config/chords.js';
+import { chordToFretNotes, MINI_BARRE_VARIANTS } from '../config/chords.js';
 import { loadLocalAudioBlob, loadSongRealStems } from '../store/local_store.js';
 
 export class AudioEngine {
@@ -274,14 +274,17 @@ export class AudioEngine {
         }
 
         const tuning = (this.song && this.song.tuning) || 'Standard E';
+        const useMiniBarre = this.tier === 'basic';
         this.cachedEventsList = list.map((ev, index) => {
             const startBeat = (ev.bar - 1) * this.beatsPerBar + (ev.beat - 1);
-            const notes = ev.notes && ev.notes.length > 0
-                ? ev.notes
-                : (ev.chord ? chordToFretNotes(ev.chord, tuning) : []);
+            const hasMiniReplacement = Boolean(useMiniBarre && ev.chord && MINI_BARRE_VARIANTS[ev.chord] && tuning !== 'Drop D' && tuning !== 'Drop C' && tuning !== 'Open D' && tuning !== 'Open G');
+            const notes = hasMiniReplacement
+                ? chordToFretNotes(ev.chord, tuning, { miniBarre: true })
+                : (ev.notes && ev.notes.length > 0 ? ev.notes : (ev.chord ? chordToFretNotes(ev.chord, tuning, { miniBarre: useMiniBarre }) : []));
             return {
                 ...ev,
                 notes,
+                isMiniBarre: hasMiniReplacement,
                 id: `${this.tier}_${index}`,
                 startBeat,
                 endBeat: startBeat + (ev.duration || 1),
@@ -290,6 +293,15 @@ export class AudioEngine {
 
         this.cachedEventsKey = cacheKey;
         return this.cachedEventsList;
+    }
+
+    /**
+     * Indica si la capa activa está aplicando simplificación Mini-Cejilla en algún acorde de la canción.
+     *
+     * @returns {boolean}
+     */
+    isMiniBarreActive() {
+        return this.getActiveEvents().some((ev) => ev.isMiniBarre);
     }
 
     /**

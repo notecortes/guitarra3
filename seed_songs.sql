@@ -51,8 +51,8 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('La Tormenta de Arena', 'Dorian', 'indie_es', 0, 130, 'Standard E', 0, 0, '{"amp":"clean","pickup":"bridge","reverb":35}'),
 ('Club de Fans de John Boy (Base)', 'Love of Lesbian', 'indie_es', 0, 126, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"middle","reverb":30}'),
 ('Supersubmarina', 'Supersubmarina', 'indie_es', 0, 138, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
-('Bienvenido Mr. Marshall', 'Viva Suecia', 'indie_es', 0, 132, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":35}'),
-('Ser Brigada', 'León Benavente', 'indie_es', 0, 124, 'Standard E', 0, 0, '{"amp":"fuzz","pickup":"bridge","reverb":20}');
+('Bienvenidos al Temporal', 'Viva Suecia', 'indie_es', 0, 132, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":35}'),
+('La Chica de Ayer', 'Nacha Pop', 'indie_es', 0, 126, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":30}');
 
 -- ============================================================================
 -- NIVEL 1: BÁSICO (40 canciones)
@@ -92,9 +92,9 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('Maldita Dulzura', 'Vetusta Morla', 'indie_es', 1, 108, 'Standard E', 0, 0, '{"amp":"clean","pickup":"neck","reverb":40}'),
 ('La Mujer de Verde', 'Izal', 'indie_es', 1, 130, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
 ('Copacabana', 'Izal', 'indie_es', 1, 124, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"middle","reverb":30}'),
-('El Baile', 'Izal', 'indie_es', 1, 128, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
+('Soldadito Marinero', 'Fito & Fitipaldis', 'indie_es', 1, 118, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"neck","reverb":25}'),
 ('Luces de Neón', 'Lori Meyers', 'indie_es', 1, 135, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
-('Siempre Brilla el Sol', 'Lori Meyers', 'indie_es', 1, 126, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":30}'),
+('El Roce de tu Cuerpo', 'Platero y Tú', 'indie_es', 1, 134, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":20}'),
 ('Allí Donde Solíamos Gritar', 'Love of Lesbian', 'indie_es', 1, 118, 'Standard E', 0, 0, '{"amp":"clean","pickup":"neck","reverb":40}'),
 ('1999', 'Love of Lesbian', 'indie_es', 1, 122, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":35}'),
 ('Los Perros', 'Arde Bogotá', 'indie_es', 1, 128, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
@@ -146,8 +146,8 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('Lady Madrid', 'Pereza', 'indie_es', 2, 126, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":20}'),
 ('Terriblemente Cruel', 'Leiva', 'indie_es', 2, 132, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
 ('Fascinado', 'Sidonie', 'indie_es', 2, 128, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":30}'),
-('Estáis Aquí', 'Sidonie', 'indie_es', 2, 134, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
-('Te Quiero Igual', 'Nena Daconte', 'indie_es', 2, 120, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":30}'),
+('Maldito Duende', 'Héroes del Silencio', 'indie_es', 2, 132, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":35}'),
+('So Payaso', 'Extremoduro', 'indie_es', 2, 136, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":20}'),
 ('El Fin del Mundo', 'La La Love You', 'indie_es', 2, 160, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":20}');
 
 -- ============================================================================
@@ -193,10 +193,10 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('Un Buen Día', 'Los Planetas', 'indie_es', 3, 134, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":30}'),
 ('Incendios de Nieve', 'Love of Lesbian', 'indie_es', 3, 122, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"neck","reverb":35}'),
 ('Bajo el Volcán', 'Love of Lesbian', 'indie_es', 3, 130, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":35}'),
-('Dinamita', 'La Bien Querida', 'indie_es', 3, 126, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":35}'),
+('Standby', 'Extremoduro', 'indie_es', 3, 122, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
 ('Lo Que Te Mereces', 'Viva Suecia', 'indie_es', 3, 134, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":35}'),
 ('La Sonrisa Intacta', 'Shinova', 'indie_es', 3, 130, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":30}'),
-('Te Debo Una Canción', 'Shinova', 'indie_es', 3, 126, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":35}');
+('Entre Dos Tierras', 'Héroes del Silencio', 'indie_es', 3, 140, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":40}');
 
 -- ============================================================================
 -- NIVEL 4: AVANZADO (40 canciones)

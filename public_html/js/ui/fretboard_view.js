@@ -32,6 +32,7 @@ export class FretboardView {
         this.capoFret = 0;
         this.scaleOverlay = null;
         this.showNoteNames = false;
+        this.pivotFingers = [];
 
         this.width = 1120;
         this.height = 230;
@@ -62,6 +63,7 @@ export class FretboardView {
         if (cfg.capoFret !== undefined) this.capoFret = Number(cfg.capoFret) || 0;
         if (cfg.scaleOverlay !== undefined) this.scaleOverlay = cfg.scaleOverlay;
         if (cfg.showNoteNames !== undefined) this.showNoteNames = Boolean(cfg.showNoteNames);
+        if (cfg.pivotFingers !== undefined) this.pivotFingers = Array.isArray(cfg.pivotFingers) ? cfg.pivotFingers : [];
 
         if (needsBaseRedraw) {
             this.renderBase();
@@ -292,21 +294,23 @@ export class FretboardView {
             `;
         }
 
-        // 2. Notas activas en este instante
+        // 2. Notas activas en este instante (con halo dorado si es dedo pivote)
         for (const a of activeNotes) {
             const absFret = a.fret + this.capoFret;
             if (absFret > this.totalFrets) continue;
             const x = this.getFretCenterX(absFret);
             const y = this.getStringY(a.string);
             const color = FINGER_COLORS[a.finger] || FINGER_COLORS[1];
+            const isPivot = a.finger > 0 && this.pivotFingers.includes(a.finger);
             const label = this.showNoteNames
                 ? String(a.fret)
                 : String(a.finger !== undefined ? a.finger : a.fret);
 
             markup += `
-                <g class="${a.isWaitTarget ? 'fret-note-waiting' : ''}">
+                <g class="${a.isWaitTarget ? 'fret-note-waiting' : ''} ${isPivot ? 'fret-note-pivot' : ''}">
+                    ${isPivot ? `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="4 2" opacity="0.95"/>` : ''}
                     <circle cx="${x}" cy="${y}" r="16" fill="${color}" opacity="0.24"/>
-                    <circle cx="${x}" cy="${y}" r="12" fill="${color}" stroke="${a.isWaitTarget ? '#fde047' : '#ffffff'}" stroke-width="${a.isWaitTarget ? 3 : 2}"/>
+                    <circle cx="${x}" cy="${y}" r="12" fill="${color}" stroke="${a.isWaitTarget || isPivot ? '#fde047' : '#ffffff'}" stroke-width="${a.isWaitTarget || isPivot ? 3 : 2}"/>
                     <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#0b0f17">${label}</text>
                 </g>
             `;

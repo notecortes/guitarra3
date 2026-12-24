@@ -285,6 +285,9 @@ export class AcademyView {
         const user = apiClient.currentUser || {};
         const { pseudoSong, totalBars, stages } = buildLessonPseudoSong(lesson, user.preferred_tuning);
         const ex = lesson.fretboard_json || {};
+        const strumPattern = lesson.strum_pattern || ex.strum_pattern || [];
+        const pivotFingers = lesson.pivot_fingers || ex.pivot_fingers || [];
+        const keyTip = lesson.key_tip || '';
 
         this.container.innerHTML = `
             <section class="lesson-detail-shell">
@@ -353,6 +356,8 @@ export class AcademyView {
                         <span>⏸ <strong>Modo Espera:</strong> toca <span id="lesson-wait-target">la nota iluminada</span> en tu guitarra (o pulsa el traste en pantalla).</span>
                         <span id="lesson-wait-heard" class="muted">Escuchando...</span>
                     </div>
+
+                    ${keyTip ? `<div class="key-tip-banner"><strong>💡 El truco clave:</strong> ${keyTip} ${pivotFingers.length ? `<span class="badge badge-pivot">★ Dedos pivote: ${pivotFingers.join(', ')}</span>` : ''}</div>` : ''}
 
                     <div id="lesson-tab-mount" class="tablature-mount"></div>
                     <div id="lesson-fret-mount" class="fretboard-mount"></div>
@@ -428,6 +433,7 @@ export class AcademyView {
             leftHanded: Boolean(user.left_handed_mode),
             tuning: pseudoSong.tuning,
             scaleOverlay: ex.scale_overlay || null,
+            pivotFingers,
         });
         this.tablature = new TablatureView(this.container.querySelector('#lesson-tab-mount'));
 
@@ -438,6 +444,7 @@ export class AcademyView {
                 beatsPerBar: audioEngine.beatsPerBar,
                 totalBeats: audioEngine.totalBeats,
                 events: audioEngine.getActiveEvents(),
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: totalBars,
@@ -453,6 +460,7 @@ export class AcademyView {
             const full = {
                 ...frameData,
                 events: audioEngine.getActiveEvents(),
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: totalBars,

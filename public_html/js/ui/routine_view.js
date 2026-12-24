@@ -1,8 +1,8 @@
 /**
- * Entrenamiento Diario Guiado Todo-en-Uno (Micro-Práctica 10 / 15 / 20 / 30 min):
- * Integra el cronómetro diario con un escenario interactivo en vivo (Tablatura + Mástil 2D + Banda)
- * para que el alumno practique Calentamiento, Clase del Día (escalera 65%->100%) y Canción Aplicada
- * sin abandonar la sesión ni perder su temporizador.
+ * Micro-Sesión Diaria Inteligente (15 / 20 / 30 min · Regla 20% / 30% / 50%):
+ * - Bloque 1 (20%): Calentamiento + SRS + 1 minuto integrado de One-Minute Changes con halo dorado en dedos pivote
+ * - Bloque 2 (30%): Clase del Día en escalera (65% Guía -> 85% Fluidez -> 100% Solo Banda) con "El truco clave" visible
+ * - Bloque 3 (50%): Canción Indie/Rock desbloqueada vinculada a la clase del día con filtro rápido ES / EN
  */
 
 import { apiClient } from '../store/api_client.js';
@@ -10,6 +10,8 @@ import { audioEngine } from '../audio/audio_engine.js';
 import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { buildLessonPseudoSong } from './academy_view.js';
+import { renderChordDiagramSvg } from './changes_view.js';
+import { findPivotFingers } from '../config/chords.js';
 import { getStringFretMidi } from '../config/tunings.js';
 
 /**
@@ -24,7 +26,6 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
     const events = [];
 
     if (isBeginner) {
-        // Pulso controlado en cuerdas 6 y 5 (trastes 0-2-3-2) con púa abajo/arriba sobre E - A
         const pattern = [
             [1, 6, [0, 2, 3, 2], 'Em'],
             [2, 6, [0, 2, 3, 0], 'Em'],
@@ -38,13 +39,12 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
                     beat: idx + 1,
                     duration: 1,
                     chord: idx === 0 ? lbl : null,
-                    pick: idx % 2 === 0 ? 'D' : 'U',
+                    strum: idx % 2 === 0 ? 'D' : 'U',
                     notes: [{ string: str, fret: fr, finger: fr === 0 ? 0 : Math.min(4, fr), tech: 'normal' }],
                 });
             });
         }
     } else {
-        // Araña cromática 1-2-3-4 cruzando cuerdas 6->5->4->3 en corcheas limpias
         const barStrings = [[1, 6, 5], [2, 4, 3], [3, 5, 4], [4, 6, 5]];
         for (const [bar, strA, strB] of barStrings) {
             [1, 2, 3, 4].forEach((f, idx) => {
@@ -52,7 +52,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
                     bar,
                     beat: 1 + idx * 0.5,
                     duration: 0.5,
-                    pick: idx % 2 === 0 ? 'D' : 'U',
+                    strum: idx % 2 === 0 ? 'D' : 'U',
                     notes: [{ string: strA, fret: 4 + f, finger: f, tech: 'normal' }],
                 });
             });
@@ -61,7 +61,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
                     bar,
                     beat: 3 + idx * 0.5,
                     duration: 0.5,
-                    pick: idx % 2 === 0 ? 'D' : 'U',
+                    strum: idx % 2 === 0 ? 'D' : 'U',
                     notes: [{ string: strB, fret: 4 + f, finger: f, tech: 'normal' }],
                 });
             });
@@ -75,7 +75,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
 
     return {
         id: 0,
-        title: isBeginner ? 'Calentamiento: Pulso y Sincronía de Manos' : 'Calentamiento: Araña Cromática 1-2-3-4 en Corcheas',
+        title: isBeginner ? 'Calentamiento: Pulso de Púa a 45° y Sincronía' : 'Calentamiento: Araña Cromática 1-2-3-4 en Corcheas',
         artist: 'Entrenador Diario',
         bpm: isBeginner ? 76 : 92,
         time_signature: '4/4',
@@ -94,7 +94,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
 
 export class RoutineView {
     /**
-     * Inicializa la vista de Entrenamiento Diario Guiado.
+     * Inicializa la vista de Micro-Sesión Diaria Inteligente.
      *
      * @param {HTMLElement} container Contenedor destino.
      * @param {{onOpenLesson: Function, onOpenSong: Function, onUserUpdated: Function}} hooks
@@ -106,28 +106,35 @@ export class RoutineView {
         this.activeBlockIdx = 0;
         this.remainingSec = 0;
         this.timerId = null;
+        this.omcTimerId = null;
+        this.omcTimeLeft = 60;
+        this.omcCount = 0;
         this.fretboard = null;
         this.tablature = null;
         this.completedBlockFlags = [false, false, false];
+        this.chosenMin = 15;
+        this.langFilter = 'all';
     }
 
     /**
-     * Monta el entrenador diario con la meta del usuario (10, 15, 20 o 30 min).
+     * Monta el entrenador diario con la meta del usuario (15, 20 o 30 min).
      */
     async mount() {
         this.unmount();
         const rawGoal = Number(apiClient.currentUser?.daily_goal_minutes) || 15;
-        const defaultMin = [10, 15, 20, 30].includes(rawGoal) ? rawGoal : 15;
-        this.renderControls(defaultMin);
-        await this.generate(defaultMin, 'all');
+        this.chosenMin = [15, 20, 30].includes(rawGoal) ? rawGoal : 15;
+        this.renderControls();
+        await this.generate(this.chosenMin, this.langFilter);
     }
 
     /**
-     * Detiene cronómetro y motor de audio al salir de la pantalla.
+     * Detiene cronómetros y motor de audio al salir de la pantalla.
      */
     unmount() {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
         audioEngine.setCoachDropOut(false);
         audioEngine.setMetronomeMode('off');
@@ -137,72 +144,82 @@ export class RoutineView {
     }
 
     /**
-     * Dibuja la barra superior de configuración rápida (10 / 15 / 20 / 30 min + género).
-     *
-     * @param {number} defaultMin Minutos seleccionados por defecto.
+     * Dibuja los selectores de duración (15 / 20 / 30 min) y filtro rápido de idioma (Todos / ES / EN).
      */
-    renderControls(defaultMin) {
+    renderControls() {
         const presets = [
-            { min: 10, label: '10 min · Express' },
             { min: 15, label: '15 min · Hábito Diario' },
             { min: 20, label: '20 min · Estándar' },
             { min: 30, label: '30 min · Intensivo' },
+        ];
+        const langs = [
+            { id: 'all', label: 'Todos (ES + EN)' },
+            { id: 'es', label: 'Indie-Rock ES' },
+            { id: 'en', label: 'Indie-Rock EN' },
         ];
 
         this.container.innerHTML = `
             <section class="routine-shell">
                 <header class="section-header">
                     <div>
-                        <h2>Entrenamiento Diario Guiado (Micro-Sesión Interactiva)</h2>
-                        <p class="muted">Toca los 3 bloques directamente aquí con banda y claqueta sin perder tu cronómetro: Calentamiento → Clase del Día → Canción Real</p>
+                        <h2>Entrenamiento Diario Guiado (Micro-Sesión 15–30 min)</h2>
+                        <p class="muted">Regla 20% Calentamiento/1-Min Changes · 30% Clase del Día · 50% Canción Indie/Rock aplicada</p>
                     </div>
                 </header>
 
                 <div class="card routine-config-bar">
                     <div class="duration-pills">
-                        ${presets.map((p) => `<button type="button" class="btn ${p.min === defaultMin ? 'btn-primary' : 'btn-secondary'}" data-dur="${p.min}">${p.label}</button>`).join('')}
+                        ${presets.map((p) => `<button type="button" class="btn ${p.min === this.chosenMin ? 'btn-primary' : 'btn-secondary'}" data-dur="${p.min}">${p.label}</button>`).join('')}
                     </div>
-                    <select id="routine-genre">
-                        <option value="all">Repertorio: Mixto (Rock + Indie)</option>
-                        <option value="rock">Rock Clásico / Alternativo</option>
-                        <option value="indie_uk">Indie Inglés</option>
-                        <option value="indie_es">Indie Español</option>
-                    </select>
-                    <button type="button" class="btn btn-accent-outline" id="btn-regen-routine">↻ Cambiar Canción</button>
+                    <div class="duration-pills">
+                        ${langs.map((lg) => `<button type="button" class="btn btn-xs ${lg.id === this.langFilter ? 'btn-primary' : 'btn-ghost'}" data-lang="${lg.id}">${lg.label}</button>`).join('')}
+                    </div>
+                    <button type="button" class="btn btn-accent-outline btn-xs" id="btn-regen-routine">↻ Otra Canción</button>
                 </div>
 
                 <div id="routine-plan-mount"></div>
             </section>
         `;
 
-        let chosenMin = defaultMin;
         this.container.querySelectorAll('[data-dur]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                chosenMin = Number(btn.dataset.dur);
+                this.chosenMin = Number(btn.dataset.dur);
                 this.container.querySelectorAll('[data-dur]').forEach((b) => {
-                    b.className = Number(b.dataset.dur) === chosenMin ? 'btn btn-primary' : 'btn btn-secondary';
+                    b.className = Number(b.dataset.dur) === this.chosenMin ? 'btn btn-primary' : 'btn btn-secondary';
                 });
-                this.generate(chosenMin, this.container.querySelector('#routine-genre').value);
+                this.generate(this.chosenMin, this.langFilter);
+            });
+        });
+
+        this.container.querySelectorAll('[data-lang]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.langFilter = btn.dataset.lang;
+                this.container.querySelectorAll('[data-lang]').forEach((b) => {
+                    b.className = b.dataset.lang === this.langFilter ? 'btn btn-xs btn-primary' : 'btn btn-xs btn-ghost';
+                });
+                this.generate(this.chosenMin, this.langFilter);
             });
         });
 
         this.container.querySelector('#btn-regen-routine').addEventListener('click', () => {
-            this.generate(chosenMin, this.container.querySelector('#routine-genre').value);
+            this.generate(this.chosenMin, this.langFilter);
         });
     }
 
     /**
-     * Genera la sesión de hoy y carga el Bloque 1 en el mástil interactivo integrado.
+     * Genera la sesión diaria y carga el bloque inicial en el mástil interactivo integrado.
      *
      * @param {number} minutes Duración total.
-     * @param {string} genre Género musical.
+     * @param {string} langFilter Filtro idioma ('all' | 'es' | 'en').
      */
-    async generate(minutes, genre) {
+    async generate(minutes, langFilter) {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
 
-        const res = await apiClient.generateRoutine(minutes, genre);
+        const res = await apiClient.generateRoutine(minutes, langFilter);
         this.routine = res.routine;
         this.activeBlockIdx = 0;
         this.completedBlockFlags = [false, false, false];
@@ -241,37 +258,54 @@ export class RoutineView {
     }
 
     /**
-     * Renderiza las 3 tarjetas de progreso y monta el ejercicio o canción del bloque activo en el escenario integrado.
+     * Renderiza los 3 bloques y monta el escenario activo (con One-Minute Changes en Bloque 1 y Truco Clave en Bloque 2).
      */
     async renderPlanAndLoadStage() {
+        clearInterval(this.omcTimerId);
+        this.omcTimerId = null;
+        this.omcTimeLeft = 60;
+        this.omcCount = 0;
+
         const mount = this.container.querySelector('#routine-plan-mount');
         const blocks = this.routine.blocks;
         const activeBlock = blocks[this.activeBlockIdx];
         const lessonBlock = blocks[1];
         const user = apiClient.currentUser || {};
+        const leftHanded = Boolean(user.left_handed_mode);
 
         let stageSong = null;
         let loopBars = 4;
         let initialSpeed = 100;
         let stageSubtitle = '';
+        let strumPattern = [];
+        let pivotFingers = [];
+        let keyTip = '';
 
         if (activeBlock.id === 'warmup') {
             stageSong = buildWarmupPseudoSong(lessonBlock.lesson?.id || 1, user.preferred_tuning || 'Standard E');
             loopBars = 4;
             initialSpeed = 90;
-            stageSubtitle = `${activeBlock.exercise} · Claqueta activa para fijar tu mano derecha.`;
+            strumPattern = ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'];
+            stageSubtitle = `${activeBlock.exercise} · Haz primero 1 minuto de cambios abajo y luego 2 minutos con la banda.`;
         } else if (activeBlock.id === 'lesson' && activeBlock.lesson) {
             const built = buildLessonPseudoSong(activeBlock.lesson, user.preferred_tuning || 'Standard E');
             stageSong = built.pseudoSong;
             loopBars = built.totalBars;
-            initialSpeed = 70;
+            initialSpeed = 65;
+            strumPattern = activeBlock.lesson.strum_pattern || activeBlock.lesson.fretboard_json?.strum_pattern || [];
+            pivotFingers = activeBlock.lesson.pivot_fingers || activeBlock.lesson.fretboard_json?.pivot_fingers || [];
+            keyTip = activeBlock.lesson.key_tip || '';
             stageSubtitle = `Clase #${activeBlock.lesson.order_index}: ${activeBlock.lesson.objective || activeBlock.lesson.title}`;
         } else if (activeBlock.id === 'repertoire' && activeBlock.song) {
             stageSong = activeBlock.song;
             loopBars = Math.min(16, stageSong.sync_notes_json?.total_bars || 16);
             initialSpeed = 80;
+            strumPattern = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'];
             stageSubtitle = `${stageSong.title} (${stageSong.artist}) · Bucle de 16 compases al 80% con Bajo y Batería (${stageSong.tuning}).`;
         }
+
+        const omcPair = activeBlock.id === 'warmup' ? activeBlock.one_minute_pair : null;
+        const omcPivots = omcPair ? findPivotFingers(omcPair.a, omcPair.b).map((p) => p.finger) : [];
 
         mount.innerHTML = `
             <div class="card routine-timer-bar">
@@ -298,21 +332,44 @@ export class RoutineView {
                         </div>
                         ${b.id === 'warmup' ? `
                             <p class="muted">${b.exercise}</p>
+                            ${b.one_minute_pair ? `<small class="badge badge-pivot">★ 1-Min Changes: ${b.one_minute_pair.a} ↔ ${b.one_minute_pair.b}</small>` : ''}
                             ${b.srs_items && b.srs_items.length > 0
-                                ? `<small class="badge badge-warn">${b.srs_items.length} repaso(s) SRS incluidos</small>`
+                                ? `<small class="badge badge-warn">${b.srs_items.length} repaso(s) SRS hoy</small>`
                                 : '<small class="muted">Cola SRS al día ✓</small>'}
                         ` : ''}
                         ${b.id === 'lesson' && b.lesson ? `
                             <p><strong>Clase #${b.lesson.order_index}:</strong> ${b.lesson.title}</p>
-                            <p class="muted">${b.lesson.bpm_default} BPM · 3 velocidades</p>
+                            <p class="muted">${b.lesson.bpm_default} BPM · 65% → 85% → 100% Solo Banda</p>
                         ` : ''}
                         ${b.id === 'repertoire' && b.song ? `
                             <p><strong>${b.song.title}</strong> — ${b.song.artist}</p>
-                            <p class="muted">${b.song.bpm} BPM · ${b.song.tuning}</p>
+                            <p class="muted">${b.song.genre === 'indie_es' ? '🇪🇸 Indie/Rock ES' : '🇬🇧🇺🇸 Indie/Rock EN'} · ${b.song.bpm} BPM · ${b.song.tuning}</p>
                         ` : ''}
                     </article>
                 `).join('')}
             </div>
+
+            ${omcPair ? `
+                <article class="card inline-omc-card">
+                    <div class="panel-header-row">
+                        <div>
+                            <span class="badge badge-pivot">⚡ Reto 1-Minuto Integrado</span>
+                            <h3>Cambios Limpios: ${omcPair.a} ↔ ${omcPair.b}</h3>
+                            <p class="muted">${omcPair.hint}</p>
+                        </div>
+                        <div class="routine-timer-controls">
+                            <span class="badge badge-warn" id="inline-omc-clock">60s</span>
+                            <strong id="inline-omc-count" style="font-size:1.35rem;color:var(--accent-primary);">0</strong>
+                            <button type="button" class="btn btn-xs btn-primary" id="btn-inline-omc-start">▶ Iniciar 60s</button>
+                            <button type="button" class="btn btn-xs btn-secondary" id="btn-inline-omc-tap" disabled>+1 Cambio</button>
+                        </div>
+                    </div>
+                    <div class="inline-omc-diagrams">
+                        <div class="diagram-box">${renderChordDiagramSvg(omcPair.a, leftHanded, omcPivots)}</div>
+                        <div class="diagram-box">${renderChordDiagramSvg(omcPair.b, leftHanded, omcPivots)}</div>
+                    </div>
+                </article>
+            ` : ''}
 
             <!-- Escenario Interactivo Integrado (sin salir de la rutina) -->
             <article class="card routine-stage-card">
@@ -328,11 +385,13 @@ export class RoutineView {
                     </div>
                 </div>
 
+                ${keyTip ? `<div class="key-tip-banner"><strong>💡 El truco clave de hoy:</strong> ${keyTip}</div>` : ''}
+
                 <div class="transport-main-btns">
                     <button type="button" class="btn btn-primary" id="btn-stage-play">▶ Tocar Ahora con Banda</button>
                     <button type="button" class="btn btn-secondary" id="btn-stage-stop">■ Detener</button>
                     <div class="stage-speed-pills">
-                        <button type="button" class="btn btn-xs ${initialSpeed <= 70 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="70" data-mute="0">70% Guía</button>
+                        <button type="button" class="btn btn-xs ${initialSpeed <= 65 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="65" data-mute="0">65% Guía</button>
                         <button type="button" class="btn btn-xs ${initialSpeed === 85 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="85" data-mute="0">85% Fluidez</button>
                         <button type="button" class="btn btn-xs btn-secondary" data-spd-pill="100" data-mute="1">100% Solo Banda</button>
                     </div>
@@ -351,6 +410,48 @@ export class RoutineView {
             </article>
         `;
 
+        // Conectar widget inline de One-Minute Changes (Bloque 1)
+        if (omcPair) {
+            const omcStartBtn = mount.querySelector('#btn-inline-omc-start');
+            const omcTapBtn = mount.querySelector('#btn-inline-omc-tap');
+            const omcClk = mount.querySelector('#inline-omc-clock');
+            const omcCnt = mount.querySelector('#inline-omc-count');
+
+            omcStartBtn.addEventListener('click', () => {
+                clearInterval(this.omcTimerId);
+                this.omcTimeLeft = 60;
+                this.omcCount = 0;
+                omcCnt.textContent = '0';
+                omcClk.textContent = '60s';
+                omcTapBtn.disabled = false;
+                omcStartBtn.disabled = true;
+                this.ensureBlockTimerRunning();
+
+                this.omcTimerId = setInterval(async () => {
+                    this.omcTimeLeft -= 1;
+                    omcClk.textContent = `${this.omcTimeLeft}s`;
+                    if (this.omcTimeLeft <= 0) {
+                        clearInterval(this.omcTimerId);
+                        this.omcTimerId = null;
+                        omcTapBtn.disabled = true;
+                        omcStartBtn.disabled = false;
+                        await apiClient.saveChordChange({
+                            chord_a: omcPair.a,
+                            chord_b: omcPair.b,
+                            changes_per_minute: this.omcCount,
+                            detection_mode: 'manual',
+                        }).catch(() => {});
+                        if (this.hooks.onUserUpdated) this.hooks.onUserUpdated();
+                    }
+                }, 1000);
+            });
+
+            omcTapBtn.addEventListener('click', () => {
+                this.omcCount += 1;
+                omcCnt.textContent = String(this.omcCount);
+            });
+        }
+
         await audioEngine.loadSong(stageSong, 'standard');
         audioEngine.loopEnabled = true;
         audioEngine.loopStartBar = 1;
@@ -367,10 +468,11 @@ export class RoutineView {
             },
         });
         this.fretboard.configure({
-            leftHanded: Boolean(user.left_handed_mode),
+            leftHanded,
             tuning: stageSong.tuning,
             capoFret: stageSong.capo_fret || 0,
             scaleOverlay: activeBlock.lesson?.fretboard_json?.scale_overlay || null,
+            pivotFingers,
         });
         this.tablature = new TablatureView(mount.querySelector('#routine-tab-mount'));
 
@@ -381,6 +483,7 @@ export class RoutineView {
                 beatsPerBar: audioEngine.beatsPerBar,
                 totalBeats: audioEngine.totalBeats,
                 events: audioEngine.getActiveEvents(),
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: loopBars,
@@ -396,6 +499,7 @@ export class RoutineView {
             const full = {
                 ...frameData,
                 events: audioEngine.getActiveEvents(),
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: loopBars,
@@ -483,11 +587,13 @@ export class RoutineView {
     }
 
     /**
-     * Registra el progreso real del bloque completado (clase o canción) y pasa al siguiente paso.
+     * Registra el progreso real del bloque completado y avanza al siguiente paso.
      */
     async completeCurrentBlockAndAdvance() {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
 
         const block = this.routine.blocks[this.activeBlockIdx];
@@ -522,14 +628,16 @@ export class RoutineView {
      */
     async finishRoutine() {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
 
         const lessonDone = this.routine.blocks[1]?.lesson;
         const songDone = this.routine.blocks[2]?.song;
         const res = await apiClient.savePracticeSession({
             duration_seconds: this.routine.total_minutes * 60,
-            routine_config: { minutes: this.routine.total_minutes },
+            routine_config: { minutes: this.routine.total_minutes, lang: this.langFilter },
             completed_blocks: this.routine.blocks.map((b) => b.id),
         });
         if (this.hooks.onUserUpdated) this.hooks.onUserUpdated();

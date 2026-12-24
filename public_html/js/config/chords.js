@@ -46,6 +46,20 @@ export const CHORD_LIBRARY = {
     'Bb5': { name: 'Bb5', label: 'Power Chord Bb5', frets: [-1, 1, 3, 3, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['Bb', 'F'] },
     'Ab5': { name: 'Ab5', label: 'Power Chord Ab5', frets: [4, 6, 6, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], pitchClasses: ['Ab', 'Eb'] },
     'Db5': { name: 'Db5', label: 'Power Chord Db5', frets: [-1, 4, 6, 6, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['C#', 'Ab'] },
+    Fmaj7: { name: 'Fmaj7', label: 'Fa maj7 (puente sin cejilla)', frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], pitchClasses: ['F', 'A', 'C', 'E'] },
+    Asus2: { name: 'Asus2', label: 'La sus2 (Indie)', frets: [-1, 0, 2, 2, 0, 0], fingers: [0, 0, 1, 2, 0, 0], pitchClasses: ['A', 'B', 'E'] },
+    Asus4: { name: 'Asus4', label: 'La sus4', frets: [-1, 0, 2, 2, 3, 0], fingers: [0, 0, 1, 2, 3, 0], pitchClasses: ['A', 'D', 'E'] },
+};
+
+/**
+ * Variantes simplificadas Anti-Cejilla (Mini-Cejilla en 4 cuerdas agudas) para principiantes.
+ * Se activan automáticamente en la capa básica del reproductor sin alterar afinaciones Drop/Open.
+ */
+export const MINI_BARRE_VARIANTS = {
+    F: { name: 'F_mini', base: 'F', label: 'Fa Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 3, 2, 1, 1], fingers: [0, 0, 3, 2, 1, 1], pitchClasses: ['F', 'A', 'C'] },
+    Bm: { name: 'Bm_mini', base: 'Bm', label: 'Sim Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 4, 4, 3, 2], fingers: [0, 0, 3, 4, 2, 1], pitchClasses: ['B', 'D', 'F#'] },
+    'F#m': { name: 'F#m_mini', base: 'F#m', label: 'Fa#m Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 4, 2, 2, 2], fingers: [0, 0, 3, 1, 1, 1], pitchClasses: ['F#', 'A', 'C#'] },
+    Bb: { name: 'Bb_mini', base: 'Bb', label: 'Sib Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 3, 3, 3, 1], fingers: [0, 0, 2, 3, 4, 1], pitchClasses: ['Bb', 'D', 'F'] },
 };
 
 export const CURATED_CHANGE_PAIRS = [
@@ -83,14 +97,86 @@ export function getChordChromaTemplate(chordName) {
 }
 
 /**
+ * Detecta dedos pivote (ancla fija en misma cuerda/traste o dedo guía en mismo traste/cuerda)
+ * entre dos acordes para acelerar los cambios en 1 minuto.
+ *
+ * @param {string} chordA Primer acorde.
+ * @param {string} chordB Segundo acorde.
+ * @returns {Array<{finger: number, stringA: number, fretA: number, stringB: number, fretB: number, type: 'anchor'|'guide'}>}
+ */
+export function findPivotFingers(chordA, chordB) {
+    const a = CHORD_LIBRARY[chordA];
+    const b = CHORD_LIBRARY[chordB];
+    if (!a || !b || chordA === chordB) {
+        return [];
+    }
+
+    const posA = [];
+    const posB = [];
+    for (let i = 0; i < 6; i++) {
+        if (a.frets[i] > 0 && a.fingers[i] > 0) {
+            posA.push({ string: 6 - i, fret: a.frets[i], finger: a.fingers[i] });
+        }
+        if (b.frets[i] > 0 && b.fingers[i] > 0) {
+            posB.push({ string: 6 - i, fret: b.frets[i], finger: b.fingers[i] });
+        }
+    }
+
+    const pivots = [];
+    const usedFingers = new Set();
+
+    // 1. Anclas exactas: mismo dedo en exactamente la misma cuerda y traste (ej. Am <-> C, Cadd9 <-> G)
+    for (const pa of posA) {
+        const exact = posB.find((pb) => pb.finger === pa.finger && pb.string === pa.string && pb.fret === pa.fret);
+        if (exact && !usedFingers.has(pa.finger)) {
+            usedFingers.add(pa.finger);
+            pivots.push({
+                finger: pa.finger,
+                stringA: pa.string,
+                fretA: pa.fret,
+                stringB: exact.string,
+                fretB: exact.fret,
+                type: 'anchor',
+            });
+        }
+    }
+
+    // 2. Dedos guía: mismo dedo en el mismo traste en cuerda adyacente o misma cuerda (ej. G <-> D dedo 3 en traste 3, D <-> A dedo 1 en cuerda 3 traste 2)
+    for (const pa of posA) {
+        if (usedFingers.has(pa.finger)) continue;
+        const guide = posB.find(
+            (pb) => pb.finger === pa.finger && (
+                (pb.fret === pa.fret && Math.abs(pb.string - pa.string) <= 1) ||
+                (pb.string === pa.string && Math.abs(pb.fret - pa.fret) <= 1)
+            )
+        );
+        if (guide) {
+            usedFingers.add(pa.finger);
+            pivots.push({
+                finger: pa.finger,
+                stringA: pa.string,
+                fretA: pa.fret,
+                stringB: guide.string,
+                fretB: guide.fret,
+                type: 'guide',
+            });
+        }
+    }
+
+    return pivots;
+}
+
+/**
  * Convierte una definición de acorde en lista de notas {string, fret, finger} adaptada
- * a la afinación de la canción (Drop D, Drop C, Open D, Open G) para evitar disonancias.
+ * a la afinación de la canción (Drop D, Drop C, Open D, Open G) y con soporte opcional
+ * de capa Anti-Cejilla (miniBarre) para F, Bm, F#m y Bb.
  *
  * @param {string} chordName Nombre del acorde.
  * @param {string} tuningName Afinación activa de la canción.
+ * @param {{miniBarre?: boolean}} options Opciones de simplificación.
  * @returns {Array<{string: number, fret: number, finger: number, tech: string}>}
  */
-export function chordToFretNotes(chordName, tuningName = 'Standard E') {
+export function chordToFretNotes(chordName, tuningName = 'Standard E', options = {}) {
     // En afinaciones abiertas (Open D / Open G), usar cejillas completas consonantes
     if (tuningName === 'Open D' || tuningName === 'Open G') {
         const openOffsets = { D: 0, E: 2, F: 3, G: 5, A: 7, B: 9, C: 10 };
@@ -106,11 +192,6 @@ export function chordToFretNotes(chordName, tuningName = 'Standard E') {
         }));
     }
 
-    const chord = CHORD_LIBRARY[chordName];
-    if (!chord) {
-        return [];
-    }
-
     const isDrop = tuningName === 'Drop D' || tuningName === 'Drop C';
     // Power chords con barra en afinaciones Drop (cuerdas 6, 5 y 4 al mismo traste)
     const dropPowerFrets = { D5: 0, E5: 2, F5: 3, 'F#5': 4, G5: 5, Ab5: 6, A5: 7, Bb5: 8, B5: 9, C5: 10, Db5: 11 };
@@ -121,6 +202,12 @@ export function chordToFretNotes(chordName, tuningName = 'Standard E') {
             { string: 5, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
             { string: 4, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
         ];
+    }
+
+    const useMini = Boolean(options && options.miniBarre && !isDrop && MINI_BARRE_VARIANTS[chordName]);
+    const chord = useMini ? MINI_BARRE_VARIANTS[chordName] : CHORD_LIBRARY[chordName];
+    if (!chord) {
+        return [];
     }
 
     const result = [];

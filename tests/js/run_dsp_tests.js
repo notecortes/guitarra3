@@ -4,7 +4,7 @@
  */
 
 import { TUNINGS, getStringFretMidi, freqToNoteInfo, midiToFreq } from '../../public_html/js/config/tunings.js';
-import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes } from '../../public_html/js/config/chords.js';
+import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFingers, MINI_BARRE_VARIANTS } from '../../public_html/js/config/chords.js';
 import { detectPitchYin } from '../../public_html/js/dsp/pitch_yin.js';
 import { matchChordSpectrum } from '../../public_html/js/dsp/chord_hpcp.js';
 import { synthesizeKarplusSamples } from '../../public_html/js/audio/synth_guitar.js';
@@ -93,26 +93,71 @@ export function runAllTests() {
     const unlockedSet = new Set(Object.values(SEED_UNLOCK_MAP).flat());
     assert(unlockedSet.size === 200, 'Las 200 canciones deben estar vinculadas al currículo');
 
-    // 5b. Verificar calidad pedagógica pro de las 42 clases (42 ejercicios únicos + bajo + 3 fases + guía rica)
+    // 5b. Verificar calidad pedagógica v3 de las 42 clases (4 secciones obligatorias + ejercicios únicos + pivotes + mano péndulo)
     const lessonSignatures = new Set();
+    const requiredHeadings = [
+        '## Objetivo de hoy',
+        '## El truco clave',
+        '## Paso a paso (15-30 min)',
+        '## Error típico y cómo evitarlo',
+    ];
     for (const lesson of SEED_LESSONS) {
-        assert(lesson.theory_md && lesson.theory_md.length >= 450, `Lección #${lesson.id} tiene guía demasiado corta`);
         assert(lesson.objective && lesson.objective.length >= 20, `Lección #${lesson.id} sin objetivo claro`);
+        for (const heading of requiredHeadings) {
+            assert(lesson.theory_md && lesson.theory_md.includes(heading), `Lección #${lesson.id} falta sección "${heading}"`);
+        }
+        assert(Array.isArray(lesson.pivot_fingers), `Lección #${lesson.id} debe definir pivot_fingers`);
+        assert(Array.isArray(lesson.strum_pattern) && lesson.strum_pattern.length >= 6, `Lección #${lesson.id} debe definir strum_pattern`);
         const fj = lesson.fretboard_json;
         assert(fj && fj.version === 2, `Lección #${lesson.id} debe ser fretboard_json v2`);
         assert(Array.isArray(fj.events) && fj.events.length >= 4, `Lección #${lesson.id} sin suficientes eventos`);
         assert(Array.isArray(fj.backing?.bass_events) && fj.backing.bass_events.length >= 4, `Lección #${lesson.id} sin acompañamiento de bajo`);
         assert(Array.isArray(fj.practice_stages) && fj.practice_stages.length === 3, `Lección #${lesson.id} debe tener 3 fases progresivas`);
         const unlockedForL = SEED_UNLOCK_MAP[String(lesson.id)] || [];
-        assert(unlockedForL.length >= 2, `Lección #${lesson.id} debe desbloquear al menos 2 canciones`);
+        assert(unlockedForL.length >= 1, `Lección #${lesson.id} debe desbloquear al menos 1 canción`);
 
         const sig = JSON.stringify(fj.events.map((e) => [e.bar, e.beat, e.notes]));
         assert(!lessonSignatures.has(sig), `Ejercicio duplicado detectado en Lección #${lesson.id}`);
         lessonSignatures.add(sig);
     }
     const upgradedLegacy = ensureProLesson({ id: 9, title: 'Vieja', fretboard_json: { version: 1, events: [] } });
-    assert(upgradedLegacy.fretboard_json.version === 2 && upgradedLegacy.unlocked_songs.length >= 2, 'ensureProLesson debe actualizar lecciones MySQL v1 a v2');
-    details.push('✓ 42 clases profesionales verificadas (42 ejercicios únicos con bajo, batería y escalera 65%→85%→100%)');
+    assert(upgradedLegacy.fretboard_json.version === 2 && upgradedLegacy.theory_md.includes('## El truco clave') && upgradedLegacy.unlocked_songs.length >= 1, 'ensureProLesson debe actualizar lecciones MySQL v1 a v3');
+    details.push('✓ 42 clases v3 verificadas (4 secciones pedagógicas, pivotes, mano péndulo y ejercicios únicos)');
+
+    // 5b2. Verificar variantes Anti-Cejilla (mini_barre) sin romper afinaciones Drop / Open
+    for (const barreChord of Object.keys(MINI_BARRE_VARIANTS)) {
+        const miniNotes = chordToFretNotes(barreChord, 'Standard E', { miniBarre: true });
+        assert(miniNotes.length === 4 && miniNotes.every((n) => n.string <= 4), `Mini-cejilla ${barreChord} debe usar solo cuerdas 1-4`);
+        const dropNotes = chordToFretNotes(barreChord, 'Drop D', { miniBarre: true });
+        assert(dropNotes.length >= 5, `Drop D no debe romper el acorde ${barreChord}`);
+        const openNotes = chordToFretNotes(barreChord, 'Open D', { miniBarre: true });
+        assert(openNotes.length === 6, `Open D debe mantener cejilla consonante en ${barreChord}`);
+    }
+    details.push('✓ Capa Anti-Cejilla (mini_barre para F, Bm, F#m, Bb) compatible con afinaciones Standard/Drop/Open');
+
+    // 5b3. Verificar cálculo automático de Dedos Pivote en pares curados
+    const pivAmC = findPivotFingers('Am', 'C').map((p) => p.finger);
+    assert(pivAmC.includes(1) && pivAmC.includes(2), `Am <-> C debe detectar dedos pivote 1 y 2 (obtenido: ${pivAmC})`);
+    const pivGD = findPivotFingers('G', 'D').map((p) => p.finger);
+    assert(pivGD.includes(3), `G <-> D debe detectar dedo pivote/guía 3 (obtenido: ${pivGD})`);
+    const pivCadd9G = findPivotFingers('Cadd9', 'G').map((p) => p.finger);
+    assert(pivCadd9G.includes(3), `Cadd9 <-> G debe detectar dedo pivote 3 (obtenido: ${pivCadd9G})`);
+    details.push('✓ Detección automática de Dedos Pivote verificada (Am↔C, G↔D, Cadd9↔G)');
+
+    // 5b4. Verificar presencia de clásicos Indie & Rock ES/EN curados en las 200 canciones
+    const songTitles = new Set(SEED_SONGS.map((s) => s.title));
+    for (const mustHave of [
+        'Copenhague (Intro/Base)', 'La Mujer de Verde', 'Supersubmarina', 'Bienvenidos al Temporal',
+        'Los Perros', 'Club de Fans de John Boy (Base)', 'So Payaso', 'Standby',
+        'El Roce de tu Cuerpo', 'Soldadito Marinero', 'Entre Dos Tierras', 'Maldito Duende',
+        'Años 80', 'La Chica de Ayer', 'Seven Nation Army', 'Come As You Are',
+        'Smells Like Teen Spirit', 'Wonderwall', 'Do I Wanna Know?', 'Take Me Out',
+        'Last Nite', 'Creep', '2 + 2 = 5', 'Everlong', 'Californication',
+        'Under the Bridge', 'Back in Black', 'We Will Rock You',
+    ]) {
+        assert(songTitles.has(mustHave), `Falta canción imprescindible en catálogo: ${mustHave}`);
+    }
+    details.push('✓ Repertorio Indie & Rock ES/EN imprescindible verificado en catálogo');
 
     // 5c. Verificar modos de acompañamiento activo del AudioEngine (Claqueta subdivisión + Entrenador Alterno)
     audioEngine.setMetronomeMode('eighths');

@@ -1,31 +1,34 @@
 /**
- * Entrenador de Cambios en 1 Minuto (One-Minute Changes) estilo JustinGuitar:
- * diagramas SVG lado a lado con indicación de dedos pivote, detección por micrófono
- * (Chromagrama) o modo manual/Espacio, gráfica histórica SVG y récords personales.
+ * Entrenador de Cambios en 1 Minuto (One-Minute Changes) estilo JustinGuitar & Fender Play:
+ * - Diagramas SVG lado a lado con halo dorado automático en Dedos Pivote (Anchor / Guide Fingers)
+ * - Modo "Air Changes": pulso lento guiado para formar el acorde en el aire y caer a tiempo en el beat 1
+ * - Detección automática por micrófono (Chromagrama) o modo manual/Espacio, gráfica histórica SVG y récords
  */
 
-import { CHORD_LIBRARY, CURATED_CHANGE_PAIRS } from '../config/chords.js';
+import { CHORD_LIBRARY, CURATED_CHANGE_PAIRS, findPivotFingers } from '../config/chords.js';
+import { audioEngine } from '../audio/audio_engine.js';
 import { micInput } from '../dsp/mic_input.js';
 import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
 import { apiClient } from '../store/api_client.js';
 
 /**
- * Genera un diagrama SVG vertical de un acorde para el entrenador de cambios.
+ * Genera un diagrama SVG vertical de un acorde resaltando los dedos pivote con halo dorado.
  *
  * @param {string} chordName Nombre del acorde dentro de CHORD_LIBRARY.
  * @param {boolean} leftHanded True para invertir orden de cuerdas en modo zurdos.
+ * @param {number[]} pivotFingerNums Lista de dedos (1..4) que actúan como pivote en este par.
  * @returns {string} SVG completo del diagrama.
  */
-function renderChordDiagramSvg(chordName, leftHanded = false) {
+export function renderChordDiagramSvg(chordName, leftHanded = false, pivotFingerNums = []) {
     const chord = CHORD_LIBRARY[chordName] || CHORD_LIBRARY.Em;
     const minFret = Math.max(1, Math.min(...chord.frets.filter((f) => f > 0), 1));
     const startFret = minFret > 2 ? minFret : 1;
 
-    const w = 150;
-    const h = 175;
-    const padX = 25;
-    const padY = 32;
-    const gridW = 100;
+    const w = 158;
+    const h = 188;
+    const padX = 28;
+    const padY = 34;
+    const gridW = 102;
     const gridH = 115;
     const colGap = gridW / 5;
     const rowGap = gridH / 4;
@@ -40,6 +43,7 @@ function renderChordDiagramSvg(chordName, leftHanded = false) {
     }
 
     // 6 cuerdas verticales
+    let hasPivotShown = false;
     for (let i = 0; i < 6; i++) {
         const visualCol = leftHanded ? 5 - i : i;
         const x = padX + visualCol * colGap;
@@ -55,13 +59,21 @@ function renderChordDiagramSvg(chordName, leftHanded = false) {
             const relRow = fret - startFret + 0.5;
             const cy = padY + relRow * rowGap;
             const colors = { 1: '#3B82F6', 2: '#22C55E', 3: '#F97316', 4: '#A855F7' };
-            svg += `<circle cx="${x}" cy="${cy}" r="8.5" fill="${colors[finger] || '#3B82F6'}"/>`;
+            const isPivot = finger > 0 && pivotFingerNums.includes(finger);
+            if (isPivot) {
+                hasPivotShown = true;
+                svg += `<circle cx="${x}" cy="${cy}" r="12.5" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3 2"/>`;
+            }
+            svg += `<circle cx="${x}" cy="${cy}" r="8.5" fill="${colors[finger] || '#3B82F6'}" stroke="${isPivot ? '#fef08a' : 'none'}" stroke-width="${isPivot ? 2 : 0}"/>`;
             svg += `<text x="${x}" y="${cy + 3.5}" text-anchor="middle" fill="#0b0f17" font-size="10" font-weight="800">${finger || ''}</text>`;
         }
     }
 
     if (startFret > 1) {
-        svg += `<text x="10" y="${padY + rowGap * 0.6}" fill="#fbbf24" font-size="11" font-weight="700">${startFret}fr</text>`;
+        svg += `<text x="9" y="${padY + rowGap * 0.6}" fill="#fbbf24" font-size="11" font-weight="700">${startFret}fr</text>`;
+    }
+    if (hasPivotShown) {
+        svg += `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">★ Dedo Pivote (${pivotFingerNums.join(', ')})</text>`;
     }
     svg += `</svg>`;
     return svg;
@@ -77,8 +89,8 @@ export class ChangesView {
     constructor(container, hooks = {}) {
         this.container = container;
         this.hooks = hooks;
-        this.chordA = 'Em';
-        this.chordB = 'Am';
+        this.chordA = 'Am';
+        this.chordB = 'C';
         this.timeLeft = 60;
         this.count = 0;
         this.isRunning = false;
@@ -88,6 +100,12 @@ export class ChangesView {
         this.unsubscribeMic = null;
         this.lastSwitchMs = 0;
         this.keyListener = null;
+
+        // Estado del Modo Air Changes (pulso lento guiado)
+        this.airChangesEnabled = false;
+        this.airChangesBpm = 56;
+        this.airTimerId = null;
+        this.airBeatIndex = 0;
     }
 
     /**
@@ -100,10 +118,11 @@ export class ChangesView {
     }
 
     /**
-     * Detiene temporizadores y micrófono al abandonar la vista.
+     * Detiene temporizadores, pulso Air Changes y micrófono al abandonar la vista.
      */
     unmount() {
         clearInterval(this.timerId);
+        this.stopAirChangesLoop();
         this.isRunning = false;
         if (this.unsubscribeMic) {
             this.unsubscribeMic();
@@ -116,19 +135,21 @@ export class ChangesView {
     }
 
     /**
-     * Dibuja los selectores, diagramas de acordes, temporizador y gráfica histórica.
+     * Dibuja los selectores, diagramas con halo dorado en dedos pivote, Modo Air Changes y gráfica histórica.
      */
     render() {
         const chordOpts = Object.keys(CHORD_LIBRARY).map((c) => `<option value="${c}">${c}</option>`).join('');
         const user = apiClient.currentUser || {};
         const leftHanded = Boolean(user.left_handed_mode);
+        const pivots = findPivotFingers(this.chordA, this.chordB);
+        const pivotNums = pivots.map((p) => p.finger);
 
         this.container.innerHTML = `
             <section class="changes-shell">
                 <header class="section-header">
                     <div>
                         <h2>Entrenador de Cambios en 1 Minuto</h2>
-                        <p class="muted">Meta sólida: 30 cambios/min · Meta dominada: 60+ cambios/min</p>
+                        <p class="muted">Meta sólida: 30 cambios/min · Meta dominada: 60+ cambios/min · Halo dorado = Dedo Pivote</p>
                     </div>
                 </header>
 
@@ -146,12 +167,26 @@ export class ChangesView {
                                 <option value="mic">Automático por Micrófono (Chromagrama)</option>
                             </select>
                         </label>
+                        <label class="toggle-chip" title="Pulso lento guiado: levanta la mano, forma el acorde en el aire y cae limpio en el tiempo 1">
+                            <input type="checkbox" id="chk-air-changes" ${this.airChangesEnabled ? 'checked' : ''}> Modo Air Changes
+                        </label>
+                        <label id="air-bpm-wrap" class="${this.airChangesEnabled ? '' : 'hidden'}">
+                            Pulso Air: <strong id="lbl-air-bpm">${this.airChangesBpm} BPM</strong>
+                            <input type="range" id="rng-air-bpm" min="40" max="80" step="4" value="${this.airChangesBpm}">
+                        </label>
                     </div>
 
+                    <div id="pivot-badge-row" class="pivot-badge-row"></div>
                     <p class="muted" id="pair-hint-text"></p>
 
+                    <div class="air-changes-banner ${this.airChangesEnabled ? '' : 'hidden'}" id="air-changes-banner">
+                        <span class="badge badge-warn" id="air-beat-pill">Pulso 1 / 4</span>
+                        <strong id="air-cue-text">Pulsa "Iniciar Air Changes" para practicar caídas limpias en bloque sobre el tiempo 1.</strong>
+                        <button type="button" class="btn btn-xs btn-primary" id="btn-toggle-air-loop">▶ Iniciar Air Changes</button>
+                    </div>
+
                     <div class="changes-diagrams-row">
-                        <div class="diagram-box active-target" id="box-chord-a">${renderChordDiagramSvg(this.chordA, leftHanded)}</div>
+                        <div class="diagram-box active-target" id="box-chord-a">${renderChordDiagramSvg(this.chordA, leftHanded, pivotNums)}</div>
                         <div class="changes-counter-core">
                             <div class="timer-circle" id="lbl-timer">60s</div>
                             <div class="counter-big" id="lbl-count">0</div>
@@ -161,7 +196,7 @@ export class ChangesView {
                                 <button type="button" class="btn btn-secondary" id="btn-tap-change" disabled>+1 Cambio (Espacio)</button>
                             </div>
                         </div>
-                        <div class="diagram-box" id="box-chord-b">${renderChordDiagramSvg(this.chordB, leftHanded)}</div>
+                        <div class="diagram-box" id="box-chord-b">${renderChordDiagramSvg(this.chordB, leftHanded, pivotNums)}</div>
                     </div>
                 </div>
 
@@ -175,14 +210,28 @@ export class ChangesView {
 
         this.container.querySelector('#sel-chord-a').value = this.chordA;
         this.container.querySelector('#sel-chord-b').value = this.chordB;
-        this.updatePairHint();
+        this.updatePairHintAndPivots();
         this.bindEvents();
     }
 
     /**
-     * Actualiza la pista de dedo pivote si el par coincide con un par curado.
+     * Actualiza la pista pedagógica y las etiquetas doradas de Dedos Pivote detectados automáticamente.
      */
-    updatePairHint() {
+    updatePairHintAndPivots() {
+        const pivots = findPivotFingers(this.chordA, this.chordB);
+        const pivotRow = this.container.querySelector('#pivot-badge-row');
+        if (pivotRow) {
+            if (pivots.length > 0) {
+                pivotRow.innerHTML = pivots.map((p) => `
+                    <span class="badge badge-pivot">
+                        ★ Dedo Pivote #${p.finger} (${p.type === 'anchor' ? `fijo en cuerda ${p.stringA} traste ${p.fretA}` : `guía en traste ${p.fretA}`})
+                    </span>
+                `).join('');
+            } else {
+                pivotRow.innerHTML = '<span class="badge">Sin dedo fijo común: usa Modo Air Changes para caer en bloque</span>';
+            }
+        }
+
         const pair = CURATED_CHANGE_PAIRS.find(
             (p) => (p.a === this.chordA && p.b === this.chordB) || (p.a === this.chordB && p.b === this.chordA)
         );
@@ -193,7 +242,67 @@ export class ChangesView {
     }
 
     /**
-     * Conecta los controles de pares, cronómetro, teclado y detección automática.
+     * Inicia o detiene el pulso lento del Modo Air Changes (Beats 2-4 en el aire, Beat 1 caída a tiempo).
+     */
+    async startAirChangesLoop() {
+        this.stopAirChangesLoop();
+        await audioEngine.ensureContext(true);
+        this.airBeatIndex = 0;
+        this.expectedTarget = 'A';
+
+        const tick = () => {
+            const beatInBar = (this.airBeatIndex % 4) + 1;
+            const targetChord = this.expectedTarget === 'A' ? this.chordA : this.chordB;
+            const nextChord = this.expectedTarget === 'A' ? this.chordB : this.chordA;
+
+            if (audioEngine.rhythmSynth) {
+                audioEngine.rhythmSynth.triggerSubdivisionClick(
+                    audioEngine.ctx.currentTime + 0.01,
+                    beatInBar === 1 ? 'downbeat' : 'beat'
+                );
+            }
+
+            const pill = this.container.querySelector('#air-beat-pill');
+            const cue = this.container.querySelector('#air-cue-text');
+            if (pill) pill.textContent = `Pulso ${beatInBar} / 4`;
+
+            if (beatInBar === 1) {
+                if (cue) cue.textContent = `🎸 ¡CAE EN BLOQUE sobre ${targetChord} y rasguea limpio!`;
+                this.container.querySelector('#box-chord-a')?.classList.toggle('active-target', this.expectedTarget === 'A');
+                this.container.querySelector('#box-chord-b')?.classList.toggle('active-target', this.expectedTarget === 'B');
+            } else if (beatInBar === 2) {
+                if (cue) cue.textContent = `✋ Levanta la mano y relaja los dedos...`;
+            } else if (beatInBar === 3) {
+                if (cue) cue.textContent = `🖐 Forma ${nextChord} EN EL AIRE antes de tocar las cuerdas...`;
+            } else {
+                if (cue) cue.textContent = `🎯 ¡Preparado para aterrizar en ${nextChord} en el 1!`;
+                this.expectedTarget = this.expectedTarget === 'A' ? 'B' : 'A';
+            }
+
+            this.airBeatIndex += 1;
+        };
+
+        tick();
+        const intervalMs = Math.round((60 / this.airChangesBpm) * 1000);
+        this.airTimerId = setInterval(tick, intervalMs);
+        const btn = this.container.querySelector('#btn-toggle-air-loop');
+        if (btn) btn.textContent = '■ Detener Air Changes';
+    }
+
+    /**
+     * Detiene el bucle de pulso guiado Air Changes.
+     */
+    stopAirChangesLoop() {
+        if (this.airTimerId) {
+            clearInterval(this.airTimerId);
+            this.airTimerId = null;
+        }
+        const btn = this.container.querySelector('#btn-toggle-air-loop');
+        if (btn) btn.textContent = '▶ Iniciar Air Changes';
+    }
+
+    /**
+     * Conecta los controles de pares, cronómetro, Air Changes, teclado y detección automática.
      */
     bindEvents() {
         const leftHanded = Boolean(apiClient.currentUser?.left_handed_mode);
@@ -201,9 +310,10 @@ export class ChangesView {
         const refreshDiagrams = () => {
             this.chordA = this.container.querySelector('#sel-chord-a').value;
             this.chordB = this.container.querySelector('#sel-chord-b').value;
-            this.container.querySelector('#box-chord-a').innerHTML = renderChordDiagramSvg(this.chordA, leftHanded);
-            this.container.querySelector('#box-chord-b').innerHTML = renderChordDiagramSvg(this.chordB, leftHanded);
-            this.updatePairHint();
+            const pivotNums = findPivotFingers(this.chordA, this.chordB).map((p) => p.finger);
+            this.container.querySelector('#box-chord-a').innerHTML = renderChordDiagramSvg(this.chordA, leftHanded, pivotNums);
+            this.container.querySelector('#box-chord-b').innerHTML = renderChordDiagramSvg(this.chordB, leftHanded, pivotNums);
+            this.updatePairHintAndPivots();
             this.loadHistory();
         };
 
@@ -211,6 +321,24 @@ export class ChangesView {
         this.container.querySelector('#sel-chord-b').addEventListener('change', refreshDiagrams);
         this.container.querySelector('#sel-change-mode').addEventListener('change', (e) => {
             this.mode = e.target.value;
+        });
+
+        this.container.querySelector('#chk-air-changes').addEventListener('change', (e) => {
+            this.airChangesEnabled = e.target.checked;
+            this.container.querySelector('#air-changes-banner').classList.toggle('hidden', !this.airChangesEnabled);
+            this.container.querySelector('#air-bpm-wrap').classList.toggle('hidden', !this.airChangesEnabled);
+            if (!this.airChangesEnabled) this.stopAirChangesLoop();
+        });
+
+        this.container.querySelector('#rng-air-bpm').addEventListener('input', (e) => {
+            this.airChangesBpm = Number(e.target.value);
+            this.container.querySelector('#lbl-air-bpm').textContent = `${this.airChangesBpm} BPM`;
+            if (this.airTimerId) this.startAirChangesLoop();
+        });
+
+        this.container.querySelector('#btn-toggle-air-loop').addEventListener('click', () => {
+            if (this.airTimerId) this.stopAirChangesLoop();
+            else this.startAirChangesLoop();
         });
 
         this.container.querySelectorAll('[data-pair-a]').forEach((btn) => {
@@ -242,6 +370,7 @@ export class ChangesView {
             return;
         }
         clearInterval(this.timerId);
+        this.stopAirChangesLoop();
         this.timeLeft = 60;
         this.count = 0;
         this.expectedTarget = 'A';

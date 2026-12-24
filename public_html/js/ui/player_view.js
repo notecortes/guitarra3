@@ -119,6 +119,7 @@ export class PlayerView {
                         <span class="badge">Afinación: ${s.tuning}</span>
                         ${s.capo_fret > 0 ? `<span class="badge badge-warn">Capo Traste ${s.capo_fret}</span>` : ''}
                         ${hasRealAudio ? `<span class="badge badge-success">Audio Real Adjunto</span>` : ''}
+                        <span class="badge badge-warn hidden" id="badge-mini-barre">🛡 Versión Mini-Cejilla activa (4 cuerdas)</span>
                         <h2>${s.title} <span class="muted">— ${s.artist}</span></h2>
                     </div>
                     <div class="player-header-actions">
@@ -321,6 +322,10 @@ export class PlayerView {
      */
     drawCurrentStaticFrame() {
         const events = audioEngine.getActiveEvents();
+        const miniBadge = this.container.querySelector('#badge-mini-barre');
+        if (miniBadge) {
+            miniBadge.classList.toggle('hidden', !audioEngine.isMiniBarreActive());
+        }
         const frame = {
             currentBeat: audioEngine.currentBeat,
             beatDurationSec: audioEngine.getBeatDurationSec(),
@@ -491,6 +496,10 @@ export class PlayerView {
 
         this.container.querySelector('#sel-tier').addEventListener('change', (e) => {
             audioEngine.setTier(e.target.value);
+            const miniBadge = this.container.querySelector('#badge-mini-barre');
+            if (miniBadge) {
+                miniBadge.classList.toggle('hidden', !audioEngine.isMiniBarreActive());
+            }
             if (!audioEngine.isPlaying) this.drawCurrentStaticFrame();
         });
 

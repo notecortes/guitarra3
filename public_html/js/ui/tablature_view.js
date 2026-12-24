@@ -52,7 +52,7 @@ export class TablatureView {
         const rect = this.container.getBoundingClientRect();
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = Math.max(320, rect.width || 900);
-        const h = 195;
+        const h = 225;
         this.canvas.width = Math.floor(w * dpr);
         this.canvas.height = Math.floor(h * dpr);
         this.canvas.style.width = `${w}px`;
@@ -63,9 +63,72 @@ export class TablatureView {
     }
 
     /**
+     * Dibuja la fila superior "Mano Péndulo" (Strumming Guide) sincronizada con el pulso activo.
+     * Muestra flechas grandes ↓ (Down), ↑ (Up) y (↓)/(↑) en gris tenue para golpes fantasma en el aire.
+     *
+     * @param {CanvasRenderingContext2D} ctx Contexto 2D.
+     * @param {number} w Ancho lógico.
+     * @param {object} frame Estado actual del reloj de audio.
+     */
+    renderPendulumStrip(ctx, w, frame) {
+        const pattern = Array.isArray(frame.strumPattern) && frame.strumPattern.length > 0 ? frame.strumPattern : null;
+        if (!pattern) return 0;
+
+        const stripH = 30;
+        ctx.fillStyle = '#141e30';
+        ctx.fillRect(0, 0, w, stripH);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, stripH);
+        ctx.lineTo(w, stripH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('MANO PÉNDULO', 10, 19);
+
+        const beatsInBar = frame.beatsPerBar || 4;
+        const beatMod = ((frame.currentBeat % beatsInBar) + beatsInBar) % beatsInBar;
+        const stepsPerBeat = pattern.length / beatsInBar;
+        const activeIdx = Math.floor(beatMod * stepsPerBeat) % pattern.length;
+
+        const startX = 118;
+        const usableW = Math.min(480, Math.max(200, w - startX - 16));
+        const slotW = usableW / pattern.length;
+
+        pattern.forEach((token, idx) => {
+            const cx = startX + idx * slotW + slotW / 2;
+            const isActive = idx === activeIdx;
+            const isDownSlot = idx % 2 === 0;
+            const isGhost = token === '-';
+            const glyph = isGhost
+                ? (isDownSlot ? '(↓)' : '(↑)')
+                : (token === 'U' ? '↑' : '↓');
+
+            if (isActive) {
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.beginPath();
+                ctx.roundRect(cx - 18, 3, 36, 24, 6);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = isActive
+                ? '#fbbf24'
+                : (isGhost ? 'rgba(148, 163, 184, 0.42)' : '#38bdf8');
+            ctx.font = `${isActive ? '900 16px' : (isGhost ? '600 13px' : '800 15px')} system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(glyph, cx, 20);
+        });
+
+        return stripH;
+    }
+
+    /**
      * Dibuja el fotograma actual de la tablatura deslizante sincronizado con currentBeat.
      *
-     * @param {{currentBeat: number, beatsPerBar: number, totalBeats: number, events: Array, loopEnabled: boolean, loopStartBar: number, loopEndBar: number, isWaiting: boolean}} frame
+     * @param {{currentBeat: number, beatsPerBar: number, totalBeats: number, events: Array, loopEnabled: boolean, loopStartBar: number, loopEndBar: number, isWaiting: boolean, strumPattern?: string[]}} frame
      */
     renderFrame(frame) {
         const ctx = this.ctx;
@@ -79,8 +142,9 @@ export class TablatureView {
         ctx.fillStyle = '#0f1623';
         ctx.fillRect(0, 0, w, h);
 
-        const topY = 44;
-        const bottomY = h - 28;
+        const stripOffset = this.renderPendulumStrip(ctx, w, frame);
+        const topY = stripOffset + 40;
+        const bottomY = h - 26;
         const stringGap = (bottomY - topY) / 5;
         const pxPerBeat = this.pixelsPerBeat;
         const originX = this.playheadX - frame.currentBeat * pxPerBeat;
@@ -128,7 +192,7 @@ export class TablatureView {
                 ctx.fillStyle = '#64748b';
                 ctx.font = '600 11px system-ui, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText(`Compás ${bar}`, x + 5, 18);
+                ctx.fillText(`Compás ${bar}`, x + 5, stripOffset + 15);
             }
         }
 
@@ -142,7 +206,7 @@ export class TablatureView {
                 ctx.fillStyle = isCurrent ? '#fbbf24' : '#e2e8f0';
                 ctx.font = '700 13px system-ui, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(ev.chord, x, 31);
+                ctx.fillText(ev.chord, x, stripOffset + 28);
             }
 
             if (ev.strum) {

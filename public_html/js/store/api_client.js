@@ -6,15 +6,42 @@
 import { LocalStore, saveLocalAudioBlob } from './local_store.js';
 import { ensureSongChart } from './srs_engine.js';
 import { SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from './catalog_seed.js';
+import { CURATED_CHANGE_PAIRS } from '../config/chords.js';
 
 const TOKEN_STORAGE_KEY = 'guitarlab_auth_token';
 
 /**
+ * Sincroniza una canción devuelta por una BD MySQL previa con el catálogo curado v3
+ * (asegurando los clásicos Indie & Rock ES/EN sin perder la maestría del alumno).
+ *
+ * @param {object} rawSong Canción procedente de API o LocalStore.
+ * @returns {object} Canción actualizada con metadatos v3.
+ */
+export function ensureProSong(rawSong) {
+    if (!rawSong || rawSong.is_custom) return rawSong;
+    const seed = SEED_SONGS.find((s) => Number(s.id) === Number(rawSong.id));
+    if (!seed) return rawSong;
+    return {
+        ...rawSong,
+        title: seed.title,
+        artist: seed.artist,
+        genre: seed.genre,
+        difficulty_level: seed.difficulty_level,
+        bpm: seed.bpm,
+        time_signature: seed.time_signature || rawSong.time_signature || '4/4',
+        tuning: seed.tuning,
+        capo_fret: seed.capo_fret,
+        tone_preset_json: seed.tone_preset_json || rawSong.tone_preset_json,
+    };
+}
+
+/**
  * Garantiza que cualquier lección devuelta por una base MySQL previa incorpore
- * la guía pedagógica completa, el ejercicio único v2 con bajo/batería y las canciones vinculadas.
+ * la guía pedagógica v3 (4 secciones obligatorias), dedos pivote, patrón mano péndulo,
+ * ejercicio único v2 con bajo/batería y canciones vinculadas.
  *
  * @param {object} rawLesson Lección procedente de API o LocalStore.
- * @returns {object} Lección enriquecida a versión 2.
+ * @returns {object} Lección enriquecida a versión v3.
  */
 export function ensureProLesson(rawLesson) {
     if (!rawLesson) return rawLesson;
@@ -23,14 +50,18 @@ export function ensureProLesson(rawLesson) {
 
     const unlockedIds = SEED_UNLOCK_MAP[String(seed.id)] || [];
     const unlockedSongs = SEED_SONGS.filter((s) => unlockedIds.includes(s.id));
-    const needsUpgrade = !rawLesson.fretboard_json || (rawLesson.fretboard_json.version || 1) < 2;
+    const hasV3Markdown = typeof rawLesson.theory_md === 'string' && rawLesson.theory_md.includes('## El truco clave');
+    const needsUpgrade = !rawLesson.fretboard_json || (rawLesson.fretboard_json.version || 1) < 2 || !hasV3Markdown;
 
     return {
         ...rawLesson,
         title: seed.title,
         objective: seed.objective,
+        key_tip: seed.key_tip,
+        pivot_fingers: seed.pivot_fingers || [],
+        strum_pattern: seed.strum_pattern || [],
         bpm_default: seed.bpm_default,
-        theory_md: needsUpgrade ? seed.theory_md : (rawLesson.theory_md || seed.theory_md),
+        theory_md: needsUpgrade ? seed.theory_md : rawLesson.theory_md,
         fretboard_json: needsUpgrade ? seed.fretboard_json : rawLesson.fretboard_json,
         tone_preset_json: seed.tone_preset_json || rawLesson.tone_preset_json,
         unlocked_songs_count: unlockedIds.length,
@@ -322,7 +353,7 @@ class ApiClient {
     }
 
     /**
-     * Lista canciones según filtros activos.
+     * Lista canciones según filtros activos sincronizadas con el catálogo curado v3.
      *
      * @param {object} filters Filtros (level, genre, tuning, q).
      * @returns {Promise<{total: number, songs: Array}>}
@@ -333,7 +364,8 @@ class ApiClient {
             Object.entries(filters).forEach(([k, v]) => {
                 if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
             });
-            return this.request('GET', `songs?${qs.toString()}`);
+            const res = await this.request('GET', `songs?${qs.toString()}`);
+            return { ...res, songs: (res.songs || []).map((s) => ensureProSong(s)) };
         }
         return LocalStore.getSongs(filters);
     }
@@ -347,7 +379,7 @@ class ApiClient {
     async getSong(songId) {
         if (this.backendAvailable) {
             const res = await this.request('GET', `songs/${songId}`);
-            res.song = ensureSongChart(res.song);
+            res.song = ensureSongChart(ensureProSong(res.song));
             return res;
         }
         return LocalStore.getSong(songId);
@@ -453,22 +485,23 @@ class ApiClient {
     }
 
     /**
-     * Genera la rutina diaria guiada (Calentamiento + Clase en Escalera + Canción Desbloqueada).
+     * Genera la micro-sesión diaria inteligente (15 / 20 / 30 min · regla 20% / 30% / 50%)
+     * con filtro rápido de idioma Indie-Rock (all | es | en) y par de One-Minute Changes integrado.
      *
-     * @param {number} minutes Duración total en minutos (10, 15, 20 o 30).
-     * @param {string} genre Género preferido.
+     * @param {number} minutes Duración total en minutos (15, 20 o 30).
+     * @param {string} langFilter Filtro idioma/género ('all' | 'es' | 'en' | 'rock' | 'indie_uk' | 'indie_es').
      * @returns {Promise<{routine: object}>}
      */
-    async generateRoutine(minutes = 15, genre = 'all') {
-        const warmupMin = Math.max(2, Math.round(minutes * 0.2));
-        const lessonMin = Math.max(3, Math.round(minutes * 0.35));
-        const songMin = Math.max(4, minutes - warmupMin - lessonMin);
+    async generateRoutine(minutes = 15, langFilter = 'all') {
+        const warmupMin = Math.max(3, Math.round(minutes * 0.2));
+        const lessonMin = Math.max(4, Math.round(minutes * 0.3));
+        const songMin = Math.max(5, minutes - warmupMin - lessonMin);
 
         let due = [];
         let targetLesson = null;
 
         if (this.backendAvailable && this.isServerAuthenticated()) {
-            const srv = await this.request('GET', `routine/generate?minutes=${minutes}&genre=${encodeURIComponent(genre)}`);
+            const srv = await this.request('GET', `routine/generate?minutes=${minutes}&genre=${encodeURIComponent(langFilter)}`);
             const rawBlocks = srv.routine?.blocks || [];
             due = rawBlocks[0]?.srs_items || [];
             targetLesson = ensureProLesson(rawBlocks[1]?.lesson || SEED_LESSONS[0]);
@@ -483,40 +516,55 @@ class ApiClient {
             targetLesson = ensureProLesson(found);
         }
 
-        // Elegir canción directamente vinculada a la técnica de hoy (o del nivel actual filtrada por género)
-        const unlockedForLesson = (targetLesson.unlocked_songs || []).filter((s) => genre === 'all' || s.genre === genre);
+        const matchesLang = (s) => {
+            if (langFilter === 'all') return true;
+            if (langFilter === 'es' || langFilter === 'indie_es') return s.genre === 'indie_es';
+            if (langFilter === 'en') return s.genre === 'rock' || s.genre === 'indie_uk';
+            return s.genre === langFilter;
+        };
+
+        // Elegir canción directamente vinculada a la clase del día filtrada por idioma ES/EN
+        const unlockedForLesson = (targetLesson.unlocked_songs || []).filter(matchesLang);
         const maxDiff = Math.min(4, Math.floor((targetLesson.id - 1) / 8));
-        const fallbackPool = SEED_SONGS.filter((s) => s.difficulty_level <= maxDiff && (genre === 'all' || s.genre === genre));
+        const fallbackPool = SEED_SONGS.filter((s) => s.difficulty_level <= maxDiff && matchesLang(s));
         const chosenPool = unlockedForLesson.length > 0 ? unlockedForLesson : (fallbackPool.length > 0 ? fallbackPool : SEED_SONGS);
         const rawSong = chosenPool[Math.floor(Math.random() * chosenPool.length)] || SEED_SONGS[0];
         const song = ensureSongChart(rawSong);
 
+        // Par de cambios en 1 minuto adaptado al nivel de la clase del día
+        const pairPool = targetLesson.id <= 14
+            ? CURATED_CHANGE_PAIRS.filter((p) => p.level === 1)
+            : CURATED_CHANGE_PAIRS;
+        const oneMinutePair = pairPool[(targetLesson.id - 1) % pairPool.length] || CURATED_CHANGE_PAIRS[0];
+
         return {
             routine: {
                 total_minutes: minutes,
+                lang_filter: langFilter,
                 blocks: [
                     {
                         id: 'warmup',
-                        title: '1. Calentamiento Técnico + SRS',
+                        title: '1. Calentamiento + SRS + Cambios 1-Min',
                         minutes: warmupMin,
                         percentage: 20,
                         exercise: targetLesson.id <= 14
-                            ? 'Pulso de púa controlada y sincronización 1-2-3-4 sobre bajo y batería'
-                            : 'Independencia cromática 1-2-3-4 con púa alterna estricta y subdivisión',
+                            ? 'Pulso de púa a 45° + 1 minuto de cambios limpios con dedos pivote'
+                            : 'Araña cromática 1-2-3-4 en corcheas + 1 minuto de cambios limpios',
+                        one_minute_pair: oneMinutePair,
                         srs_items: due,
                     },
                     {
                         id: 'lesson',
                         title: '2. Clase del Día (Escalera 65% → 100%)',
                         minutes: lessonMin,
-                        percentage: 35,
+                        percentage: 30,
                         lesson: targetLesson,
                     },
                     {
                         id: 'repertoire',
-                        title: '3. Canción Aplicada con Banda',
+                        title: '3. Canción Indie/Rock Aplicada',
                         minutes: songMin,
-                        percentage: 45,
+                        percentage: 50,
                         song,
                     },
                 ],
