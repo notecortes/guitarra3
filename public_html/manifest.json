@@ -1,0 +1,11 @@
+{
+  "name": "GuitarLab Studio — Plataforma de Guitarra Eléctrica",
+  "short_name": "GuitarLab",
+  "description": "Plataforma interactiva de aprendizaje de guitarra eléctrica: 42 lecciones, 200 canciones Rock/Indie, mástil en tiempo real, Riff Repeater, Wait Mode y afinador.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "any",
+  "icons": []
+}

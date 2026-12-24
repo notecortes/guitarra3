@@ -1,0 +1,144 @@
+/**
+ * Diccionario de acordes, digitaciones para diagrama/mástil, clases de altura (chroma)
+ * para detección polifónica y pares curados del Entrenador de Cambios en 1 Minuto.
+ */
+
+import { NOTE_NAMES } from './tunings.js';
+
+/**
+ * Definiciones de acordes: frets [cuerda6..cuerda1] (-1 = muteada X, 0 = al aire)
+ * y fingers [cuerda6..cuerda1] (0 = aire/mute, 1..4 = dedos).
+ */
+export const CHORD_LIBRARY = {
+    Em: { name: 'Em', label: 'Mi menor', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], pitchClasses: ['E', 'G', 'B'] },
+    Am: { name: 'Am', label: 'La menor', frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], pitchClasses: ['A', 'C', 'E'] },
+    E: { name: 'E', label: 'Mi mayor', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], pitchClasses: ['E', 'Ab', 'B'] },
+    A: { name: 'A', label: 'La mayor', frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], pitchClasses: ['A', 'C#', 'E'] },
+    D: { name: 'D', label: 'Re mayor', frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], pitchClasses: ['D', 'F#', 'A'] },
+    C: { name: 'C', label: 'Do mayor', frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], pitchClasses: ['C', 'E', 'G'] },
+    G: { name: 'G', label: 'Sol mayor', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], pitchClasses: ['G', 'B', 'D'] },
+    Dm: { name: 'Dm', label: 'Re menor', frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], pitchClasses: ['D', 'F', 'A'] },
+    F: { name: 'F', label: 'Fa mayor (cejilla)', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barre: 1, pitchClasses: ['F', 'A', 'C'] },
+    Bm: { name: 'Bm', label: 'Si menor (cejilla)', frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], barre: 2, pitchClasses: ['B', 'D', 'F#'] },
+    'F#m': { name: 'F#m', label: 'Fa# menor (cejilla)', frets: [2, 4, 4, 2, 2, 2], fingers: [1, 3, 4, 1, 1, 1], barre: 2, pitchClasses: ['F#', 'A', 'C#'] },
+    Bb: { name: 'Bb', label: 'Sib mayor (cejilla)', frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1], barre: 1, pitchClasses: ['Bb', 'D', 'F'] },
+    B: { name: 'B', label: 'Si mayor (cejilla)', frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], barre: 2, pitchClasses: ['B', 'Eb', 'F#'] },
+    Cm: { name: 'Cm', label: 'Do menor (cejilla)', frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], barre: 3, pitchClasses: ['C', 'Eb', 'G'] },
+    'C#m': { name: 'C#m', label: 'Do# menor (cejilla)', frets: [-1, 4, 6, 6, 5, 4], fingers: [0, 1, 3, 4, 2, 1], barre: 4, pitchClasses: ['C#', 'E', 'Ab'] },
+    'G#m': { name: 'G#m', label: 'Sol# menor (cejilla)', frets: [4, 6, 6, 4, 4, 4], fingers: [1, 3, 4, 1, 1, 1], barre: 4, pitchClasses: ['Ab', 'B', 'Eb'] },
+    Gm: { name: 'Gm', label: 'Sol menor (cejilla)', frets: [3, 5, 5, 3, 3, 3], fingers: [1, 3, 4, 1, 1, 1], barre: 3, pitchClasses: ['G', 'Bb', 'D'] },
+    Eb: { name: 'Eb', label: 'Mib mayor (cejilla)', frets: [-1, 6, 8, 8, 8, 6], fingers: [0, 1, 2, 3, 4, 1], barre: 6, pitchClasses: ['Eb', 'G', 'Bb'] },
+    Em7: { name: 'Em7', label: 'Mi menor 7 (Oasis)', frets: [0, 2, 2, 0, 3, 3], fingers: [0, 1, 2, 0, 3, 4], pitchClasses: ['E', 'G', 'B', 'D'] },
+    A7sus4: { name: 'A7sus4', label: 'La 7sus4 (Oasis)', frets: [-1, 0, 2, 0, 3, 3], fingers: [0, 0, 1, 0, 3, 4], pitchClasses: ['A', 'D', 'E', 'G'] },
+    A7: { name: 'A7', label: 'La 7', frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 2, 0, 3, 0], pitchClasses: ['A', 'C#', 'E', 'G'] },
+    D7: { name: 'D7', label: 'Re 7', frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], pitchClasses: ['D', 'F#', 'A', 'C'] },
+    Cadd9: { name: 'Cadd9', label: 'Do add9 (Indie)', frets: [-1, 3, 2, 0, 3, 3], fingers: [0, 2, 1, 0, 3, 4], pitchClasses: ['C', 'E', 'G', 'D'] },
+    Dsus2: { name: 'Dsus2', label: 'Re sus2', frets: [-1, -1, 0, 2, 3, 0], fingers: [0, 0, 0, 1, 3, 0], pitchClasses: ['D', 'E', 'A'] },
+    Dsus4: { name: 'Dsus4', label: 'Re sus4', frets: [-1, -1, 0, 2, 3, 3], fingers: [0, 0, 0, 1, 3, 4], pitchClasses: ['D', 'G', 'A'] },
+    E5: { name: 'E5', label: 'Power Chord E5', frets: [0, 2, 2, -1, -1, -1], fingers: [0, 1, 3, 0, 0, 0], pitchClasses: ['E', 'B'] },
+    A5: { name: 'A5', label: 'Power Chord A5', frets: [-1, 0, 2, 2, -1, -1], fingers: [0, 0, 1, 3, 0, 0], pitchClasses: ['A', 'E'] },
+    G5: { name: 'G5', label: 'Power Chord G5', frets: [3, 5, 5, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], pitchClasses: ['G', 'D'] },
+    D5: { name: 'D5', label: 'Power Chord D5', frets: [-1, 5, 7, 7, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['D', 'A'] },
+    C5: { name: 'C5', label: 'Power Chord C5', frets: [-1, 3, 5, 5, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['C', 'G'] },
+    B5: { name: 'B5', label: 'Power Chord B5', frets: [-1, 2, 4, 4, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['B', 'F#'] },
+    F5: { name: 'F5', label: 'Power Chord F5', frets: [1, 3, 3, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], pitchClasses: ['F', 'C'] },
+    'F#5': { name: 'F#5', label: 'Power Chord F#5', frets: [2, 4, 4, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], pitchClasses: ['F#', 'C#'] },
+    'Bb5': { name: 'Bb5', label: 'Power Chord Bb5', frets: [-1, 1, 3, 3, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['Bb', 'F'] },
+    'Ab5': { name: 'Ab5', label: 'Power Chord Ab5', frets: [4, 6, 6, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], pitchClasses: ['Ab', 'Eb'] },
+    'Db5': { name: 'Db5', label: 'Power Chord Db5', frets: [-1, 4, 6, 6, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['C#', 'Ab'] },
+};
+
+export const CURATED_CHANGE_PAIRS = [
+    { a: 'Em', b: 'Am', level: 1, hint: 'Mantén la forma compacta de dedos 2 y 3 bajando una cuerda.' },
+    { a: 'G', b: 'D', level: 1, hint: 'El dedo 3 (anular) en la cuerda 2 traste 3 puede servir de referencia.' },
+    { a: 'C', b: 'G', level: 1, hint: 'Mueve los dedos 2 y 3 en bloque de cuerdas 4-5 a cuerdas 5-6.' },
+    { a: 'D', b: 'A', level: 1, hint: 'El dedo 1 (índice) permanece cerca de la cuerda 3 traste 2 como pivote.' },
+    { a: 'Am', b: 'C', level: 1, hint: 'Solo mueve el dedo 3 (anular) del traste 2 cuerda 3 al traste 3 cuerda 5.' },
+    { a: 'E', b: 'A', level: 1, hint: 'Desplaza el conjunto un bloque hacia cuerdas más agudas.' },
+    { a: 'F', b: 'C', level: 2, hint: 'Coloca primero la cejilla de F y aprovecha el anular como guía hacia C.' },
+    { a: 'Bm', b: 'G', level: 2, hint: 'Prepara el índice en traste 2 antes de apoyar el resto de dedos de Bm.' },
+    { a: 'Cadd9', b: 'G', level: 2, hint: 'Los dedos 3 y 4 quedan anclados en trastes 3 de cuerdas 1 y 2.' },
+];
+
+/**
+ * Devuelve un vector binario normalizado de 12 clases de altura para un acorde.
+ *
+ * @param {string} chordName Nombre del acorde (ej. "Em", "G", "C5").
+ * @returns {number[]} Vector de 12 elementos (C=0 .. B=11).
+ */
+export function getChordChromaTemplate(chordName) {
+    const vec = new Array(12).fill(0);
+    const chord = CHORD_LIBRARY[chordName];
+    if (!chord) {
+        return vec;
+    }
+
+    for (const pc of chord.pitchClasses) {
+        const idx = NOTE_NAMES.indexOf(pc);
+        if (idx >= 0) {
+            vec[idx] = 1;
+        }
+    }
+    return vec;
+}
+
+/**
+ * Convierte una definición de acorde en lista de notas {string, fret, finger} adaptada
+ * a la afinación de la canción (Drop D, Drop C, Open D, Open G) para evitar disonancias.
+ *
+ * @param {string} chordName Nombre del acorde.
+ * @param {string} tuningName Afinación activa de la canción.
+ * @returns {Array<{string: number, fret: number, finger: number, tech: string}>}
+ */
+export function chordToFretNotes(chordName, tuningName = 'Standard E') {
+    // En afinaciones abiertas (Open D / Open G), usar cejillas completas consonantes
+    if (tuningName === 'Open D' || tuningName === 'Open G') {
+        const openOffsets = { D: 0, E: 2, F: 3, G: 5, A: 7, B: 9, C: 10 };
+        const baseLetter = chordName[0] || 'D';
+        const fret = tuningName === 'Open G'
+            ? ((openOffsets[baseLetter] ?? 0) + 7) % 12
+            : (openOffsets[baseLetter] ?? 0);
+        return [6, 5, 4, 3, 2, 1].map((s) => ({
+            string: s,
+            fret,
+            finger: fret === 0 ? 0 : 1,
+            tech: 'normal',
+        }));
+    }
+
+    const chord = CHORD_LIBRARY[chordName];
+    if (!chord) {
+        return [];
+    }
+
+    const isDrop = tuningName === 'Drop D' || tuningName === 'Drop C';
+    // Power chords con barra en afinaciones Drop (cuerdas 6, 5 y 4 al mismo traste)
+    const dropPowerFrets = { D5: 0, E5: 2, F5: 3, 'F#5': 4, G5: 5, Ab5: 6, A5: 7, Bb5: 8, B5: 9, C5: 10, Db5: 11 };
+    if (isDrop && dropPowerFrets[chordName] !== undefined) {
+        const f = dropPowerFrets[chordName];
+        return [
+            { string: 6, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
+            { string: 5, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
+            { string: 4, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
+        ];
+    }
+
+    const result = [];
+    // frets está indexado de cuerda 6 (idx 0) a cuerda 1 (idx 5)
+    for (let i = 0; i < 6; i++) {
+        let fret = chord.frets[i];
+        if (fret >= 0) {
+            // En Drop D/C la cuerda 6 baja 2 semitonos respecto a las cuerdas 1-5: compensar +2
+            if (isDrop && i === 0) {
+                fret += 2;
+            }
+            result.push({
+                string: 6 - i,
+                fret,
+                finger: (isDrop && i === 0 && fret > 0) ? Math.max(1, chord.fingers[i] || 1) : (chord.fingers[i] || 0),
+                tech: 'normal',
+            });
+        }
+    }
+    return result;
+}

@@ -1,0 +1,129 @@
+/* Estructura base, navegación superior y responsividad móvil */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top right, #162033 0%, var(--bg-app) 55%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 15, 23, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.topbar-inner {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 0.65rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+}
+
+.main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.nav-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0.42rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+}
+
+.topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.stat-pill {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.app-main {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3rem;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Aviso elegante de rotación horizontal en pantallas móviles < 768px en portrait */
+.landscape-lock-overlay {
+    display: none;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+    .landscape-lock-overlay:not(.bypassed) {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(11, 15, 23, 0.96);
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+}
+
+.landscape-lock-card {
+    max-width: 360px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+}
+
+.rotate-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>GuitarLab Studio — Test Runner ESM</title>
+</head>
+<body style="background:#0b0f17;color:#f8fafc;font-family:system-ui,sans-serif;padding:2rem;">
+    <h1>GuitarLab Studio — Pruebas Unitarias DSP &amp; Catálogo</h1>
+    <pre id="test-output">Ejecutando pruebas...</pre>
+    <script type="module">
+        import { runAllTests } from './run_dsp_tests.js';
+        const out = document.getElementById('test-output');
+        try {
+            const res = runAllTests();
+            out.textContent = `ALL_JS_DSP_AND_CATALOG_TESTS_PASSED (${res.passed} suites)\n` + res.details.join('\n');
+        } catch (err) {
+            out.style.color = '#ef4444';
+            out.textContent = `TEST_FAILED: ${err.message}\n${err.stack || ''}`;
+        }
+    </script>
+</body>
+</html>

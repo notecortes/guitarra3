@@ -1,0 +1,39 @@
+# ============================================================================
+# .htaccess - Configuración Apache para Hosting Compartido y Docker Local
+# ============================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Conservar la cabecera Authorization en entornos Apache + PHP-FPM/CGI
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Bloquear acceso directo a archivos sensibles o de configuración
+    RewriteRule ^api/(config|db|auth|helpers)\.php$ - [F,L]
+    RewriteRule ^api/controllers/ - [F,L]
+    RewriteRule ^api/storage/ - [F,L]
+    RewriteRule ^(\.env|\.git|.*\.(sql|md|log))$ - [F,L,NC]
+
+    # Enrutar peticiones /api/* al Front Controller PHP
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^api/(.*)$ api/index.php?route=$1 [QSA,L]
+
+    # Servir archivos y directorios estáticos existentes normalmente
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # SPA Fallback hacia index.html
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    <FilesMatch "^(sw\.js|index\.html)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

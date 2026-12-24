@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f17">
+    <title>GuitarLab Studio — Plataforma de Guitarra Eléctrica</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./css/tokens.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="#/dashboard" class="brand" aria-label="Inicio GuitarLab Studio">
+                <span class="brand-mark">🎸</span>
+                <span>GuitarLab <strong>Studio</strong></span>
+            </a>
+
+            <nav class="main-nav" aria-label="Navegación principal">
+                <button type="button" class="nav-btn" data-route="dashboard">Panel</button>
+                <button type="button" class="nav-btn" data-route="academy">Academia (42)</button>
+                <button type="button" class="nav-btn" data-route="songs">Repertorio (200)</button>
+                <button type="button" class="nav-btn" data-route="routine">Rutina Hoy</button>
+                <button type="button" class="nav-btn" data-route="changes">Cambios 1-Min</button>
+                <button type="button" class="nav-btn" data-route="mp3">Importar MP3</button>
+            </nav>
+
+            <div class="topbar-tools">
+                <span class="stat-pill" id="topbar-xp" title="Nivel y experiencia">Niv. 0 · 0 XP</span>
+                <span class="stat-pill" id="topbar-streak" title="Racha diaria">🔥 0d</span>
+                <button type="button" class="btn btn-xs btn-secondary" id="btn-toggle-lefthanded" title="Invertir mástil para zurdos">Zurdo: OFF</button>
+                <button type="button" class="btn btn-xs btn-primary" id="btn-open-global-tuner">🎛 Afinador</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-view-mount" class="app-main"></main>
+
+    <div id="tuner-modal-root" class="tuner-modal-root"></div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
