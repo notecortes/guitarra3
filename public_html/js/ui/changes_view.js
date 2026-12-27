@@ -5,7 +5,7 @@
  * - Detección automática por micrófono (Chromagrama) o modo manual/Espacio, gráfica histórica SVG y récords
  */
 
-import { CHORD_LIBRARY, CURATED_CHANGE_PAIRS, findPivotFingers } from '../config/chords.js';
+import { CHORD_LIBRARY, CURATED_CHANGE_PAIRS, findPivotFingers, resolveChordDefinition } from '../config/chords.js';
 import { audioEngine } from '../audio/audio_engine.js';
 import { micInput } from '../dsp/mic_input.js';
 import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
@@ -20,7 +20,7 @@ import { apiClient } from '../store/api_client.js';
  * @returns {string} SVG completo del diagrama.
  */
 export function renderChordDiagramSvg(chordName, leftHanded = false, pivotFingerNums = []) {
-    const chord = CHORD_LIBRARY[chordName] || CHORD_LIBRARY.Em;
+    const chord = resolveChordDefinition(chordName) || CHORD_LIBRARY.Em;
     const minFret = Math.max(1, Math.min(...chord.frets.filter((f) => f > 0), 1));
     const startFret = minFret > 2 ? minFret : 1;
 
@@ -73,7 +73,7 @@ export function renderChordDiagramSvg(chordName, leftHanded = false, pivotFinger
         svg += `<text x="9" y="${padY + rowGap * 0.6}" fill="#fbbf24" font-size="11" font-weight="700">${startFret}fr</text>`;
     }
     if (hasPivotShown) {
-        svg += `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">★ Dedo Pivote (${pivotFingerNums.join(', ')})</text>`;
+        svg += `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="800">★ Dedo Pivote (no levantar)</text>`;
     }
     svg += `</svg>`;
     return svg;
@@ -224,7 +224,9 @@ export class ChangesView {
             if (pivots.length > 0) {
                 pivotRow.innerHTML = pivots.map((p) => `
                     <span class="badge badge-pivot">
-                        ★ Dedo Pivote #${p.finger} (${p.type === 'anchor' ? `fijo en cuerda ${p.stringA} traste ${p.fretA}` : `guía en traste ${p.fretA}`})
+                        ★ ${p.type === 'anchor'
+                            ? `Dedo Pivote (no levantar) · Dedo #${p.finger} fijo en cuerda ${p.stringA} traste ${p.fretA}`
+                            : `Dedo Pivote/Guía #${p.finger} (desliza en traste ${p.fretA})`}
                     </span>
                 `).join('');
             } else {
@@ -267,15 +269,15 @@ export class ChangesView {
             if (pill) pill.textContent = `Pulso ${beatInBar} / 4`;
 
             if (beatInBar === 1) {
-                if (cue) cue.textContent = `🎸 ¡CAE EN BLOQUE sobre ${targetChord} y rasguea limpio!`;
+                if (cue) cue.textContent = `🎸 Pulso 1: ¡CAE A TIEMPO sobre ${targetChord} y rasguea limpio!`;
                 this.container.querySelector('#box-chord-a')?.classList.toggle('active-target', this.expectedTarget === 'A');
                 this.container.querySelector('#box-chord-b')?.classList.toggle('active-target', this.expectedTarget === 'B');
             } else if (beatInBar === 2) {
-                if (cue) cue.textContent = `✋ Levanta la mano y relaja los dedos...`;
+                if (cue) cue.textContent = `✋ Pulso 2: Levanta todos los dedos del mástil y suelta tensión...`;
             } else if (beatInBar === 3) {
-                if (cue) cue.textContent = `🖐 Forma ${nextChord} EN EL AIRE antes de tocar las cuerdas...`;
+                if (cue) cue.textContent = `🖐 Pulso 3: Forma ${nextChord} EN EL AIRE antes de tocar las cuerdas...`;
             } else {
-                if (cue) cue.textContent = `🎯 ¡Preparado para aterrizar en ${nextChord} en el 1!`;
+                if (cue) cue.textContent = `🎯 Pulso 4: ¡Preparado para caer a tiempo en ${nextChord} sobre el Pulso 1!`;
                 this.expectedTarget = this.expectedTarget === 'A' ? 'B' : 'A';
             }
 

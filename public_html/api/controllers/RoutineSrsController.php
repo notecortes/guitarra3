@@ -210,11 +210,13 @@ function getDashboardStats(PDO $pdo): never
     );
     $sessStmt->execute(['uid' => $uid]);
 
+    $lessonsTotal = max(72, (int) $pdo->query('SELECT COUNT(*) FROM lessons')->fetchColumn());
+
     sendJson([
         'user' => $user,
         'summary' => [
             'lessons_completed' => $lessonsDone,
-            'lessons_total' => 42,
+            'lessons_total' => $lessonsTotal,
             'songs_practiced' => $songsPracticed,
             'songs_total' => 200,
             'total_practice_minutes' => (int) round($totalPracticeSec / 60),

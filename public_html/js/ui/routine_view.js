@@ -22,7 +22,7 @@ import { getStringFretMidi } from '../config/tunings.js';
  * @returns {object} Pseudo-canción lista para AudioEngine.
  */
 function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
-    const isBeginner = currentLessonId <= 14;
+    const isBeginner = currentLessonId <= 16;
     const events = [];
 
     if (isBeginner) {
@@ -294,7 +294,8 @@ export class RoutineView {
             initialSpeed = 65;
             strumPattern = activeBlock.lesson.strum_pattern || activeBlock.lesson.fretboard_json?.strum_pattern || [];
             pivotFingers = activeBlock.lesson.pivot_fingers || activeBlock.lesson.fretboard_json?.pivot_fingers || [];
-            keyTip = activeBlock.lesson.key_tip || '';
+            const pt = activeBlock.lesson.pro_trick;
+            keyTip = pt ? `${pt.title} (${pt.source_method}): ${pt.body}` : (activeBlock.lesson.key_tip || '');
             stageSubtitle = `Clase #${activeBlock.lesson.order_index}: ${activeBlock.lesson.objective || activeBlock.lesson.title}`;
         } else if (activeBlock.id === 'repertoire' && activeBlock.song) {
             stageSong = activeBlock.song;

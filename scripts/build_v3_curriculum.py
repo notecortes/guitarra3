@@ -844,6 +844,38 @@ def sql_esc(s: str) -> str:
     return s.replace("\\", "\\\\").replace("'", "\\'")
 
 
+def build_lesson_tasks(lid, mod_id, title, obj, tip, steps, err, pivots, strum):
+    """Genera 4 tareas concretas, comprensibles desde cero, para practicar paso a paso dentro de la clase."""
+    pivot_txt = (
+        f"Mantén el/los dedo(s) {','.join(str(p) for p in pivots)} como ancla fija (verás un halo dorado en el mástil)."
+        if pivots else
+        "Relaja los hombros, apoya el pulgar detrás del centro del mástil y sujeta la púa inclinada a 45°."
+    )
+    strum_txt = " ".join("↓" if s == "D" else ("↑" if s == "U" else "(·)") for s in strum)
+    return [
+        {
+            "step": 1,
+            "title": "Prepara postura y manos (2 min)",
+            "detail": f"{pivot_txt} Mira la animación visual de arriba antes de tocar la primera nota.",
+        },
+        {
+            "step": 2,
+            "title": "Escucha el ejemplo y entiende qué pisar (3 min)",
+            "detail": f"Pulsa '▶ Practicar Fase' en Fase 1 (65% lento) sin tocar aún: lee el Traductor en Vivo debajo de la tablatura para ver qué cuerda y traste suena en cada momento. Patrón de púa: {strum_txt}.",
+        },
+        {
+            "step": 3,
+            "title": "Toca despacio con claqueta o Modo Espera (6 min)",
+            "detail": f"Aplica el truco clave: {tip} Si vas perdido, activa 'Modo Espera' para que el reloj espere a que pulses cada nota sin prisas.",
+        },
+        {
+            "step": 4,
+            "title": "Sube a Fase 2 (85%) y prueba Fase 3 Solo Banda (5–10 min)",
+            "detail": f"Cuando 2 vueltas al 65% suenen limpias, sube a 85% y luego silencia la guía (100% Solo Banda). Evita este error: {err}",
+        },
+    ]
+
+
 def main():
     shutil.copyfile(SONGS_SQL, ROOT_SONGS_SQL)
     songs = parse_songs()
@@ -852,13 +884,25 @@ def main():
     lessons = []
     signatures = set()
     for (lid, mod_id, slug, title, bpm, obj, tip, steps, err, pivots, strum, tone) in LESSONS_SPEC:
+        tasks = build_lesson_tasks(lid, mod_id, title, obj, tip, steps, err, pivots, strum)
+        extra_zero_note = (
+            "\n\n- **Si es tu primer día:** las 6 líneas horizontales de abajo NO son un pentagrama de solfeo; son las 6 cuerdas de tu guitarra (la línea de abajo es la 6ª, la más gruesa). Cada número es el traste donde pisar, y el `0` significa tocar la cuerda al aire sin pisar nada."
+            if lid <= 7 else
+            "\n\n- **Cómo usar el reproductor de abajo:** empieza siempre en **Fase 1 (65%)** con la claqueta activada. El cuadro amarillo *Traductor en Vivo* te dirá en español exacto qué cuerda, traste y dedo toca en cada instante."
+        )
         theory_md = (
-            f"## Objetivo de hoy\n{obj}\n\n"
+            f"## Objetivo de hoy\n{obj}{extra_zero_note}\n\n"
             f"## El truco clave\n{tip}\n\n"
-            f"## Paso a paso (15-30 min)\n{steps}\n\n"
+            f"## Paso a paso (15-30 min)\n"
+            f"- **Plan de práctica:** {steps}\n"
+            f"- **Tarea 1 (Manos):** {tasks[0]['detail']}\n"
+            f"- **Tarea 2 (Escucha primero):** {tasks[1]['detail']}\n"
+            f"- **Tarea 3 (A tu ritmo):** {tasks[2]['detail']}\n"
+            f"- **Tarea 4 (Con la banda):** {tasks[3]['detail']}\n\n"
             f"## Error típico y cómo evitarlo\n{err}"
         )
         fj = build_unique_exercise(lid, pivots, strum)
+        fj["tasks"] = tasks
         sig = json.dumps([[e["bar"], e["beat"], e["notes"]] for e in fj["events"]], sort_keys=True)
         assert sig not in signatures, f"Ejercicio duplicado en clase #{lid}"
         signatures.add(sig)
@@ -871,6 +915,7 @@ def main():
             "title": title,
             "objective": obj,
             "key_tip": tip,
+            "tasks": tasks,
             "pivot_fingers": pivots,
             "strum_pattern": strum,
             "theory_md": theory_md,

@@ -1,18 +1,27 @@
 /**
- * Vista de Academia Curricular Profesional:
- * - Ruta ordenada de 6 Módulos y 42 Clases con tarjeta "Tu Siguiente Clase Recomendada"
- * - Diagnóstico Rápido de Nivel Inicial para colocarse en el módulo adecuado
- * - Entrenador de Clase en 3 Fases Progresivas (65% Guía -> 85% Fluidez -> 100% Solo Banda)
- * - Acompañamiento activo con Bajo + Batería + Claqueta de Subdivisión + Modo Entrenador Alterno + Wait Mode
+ * Vista de Academia Curricular Profesional (GuitarLab Studio v4 · 9 Módulos / 72 Clases):
+ * - Ruta progresiva dinámica con tarjeta "Siguiente Paso Recomendado" y Diagnóstico de Nivel (0..8)
+ * - Diagrama Interactivo SVG de Anatomía Eléctrica en Módulo 0 (Clases 1–8)
+ * - Plan de Sesión de 15–30 min con Checklist + Desplegable "¿Suena mal? Solución rápida"
+ * - Tarjeta destacada "El Truco Clave" encima del mástil + Barra sincronizada "Mano Péndulo" en vivo
+ * - Criterio de Superación ("¿Cuándo pasar a la siguiente clase?") + Escalera 65% → 85% → 100% Solo Banda
  */
 
 import { apiClient } from '../store/api_client.js';
+import { SEED_MODULES, SEED_LESSONS } from '../store/catalog_seed.js';
 import { audioEngine } from '../audio/audio_engine.js';
 import { micInput } from '../dsp/mic_input.js';
 import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
 import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { getStringFretMidi } from '../config/tunings.js';
+import {
+    mountZeroBeginnerGuide,
+    pickAnimationForLesson,
+    renderLessonAnimationCard,
+    translateEventToPlainSpanish,
+} from './lesson_animator.js';
+import { mountGuitarAnatomyWidget } from './guitar_anatomy_widget.js';
 
 /**
  * Convierte un texto Markdown sencillo y seguro (títulos, listas, negritas y código inline) en HTML escapado.
@@ -36,7 +45,10 @@ export function renderSafeMarkdown(md) {
             .replace(/\*(.+?)\*/g, '<em>$1</em>')
             .replace(/`(.+?)`/g, '<code>$1</code>');
 
-        if (line.startsWith('## ')) {
+        if (line.startsWith('### ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h4>${line.slice(4)}</h4>`;
+        } else if (line.startsWith('## ')) {
             if (inList) { html += '</ul>'; inList = false; }
             html += `<h3>${line.slice(3)}</h3>`;
         } else if (line.startsWith('- ')) {
@@ -54,9 +66,71 @@ export function renderSafeMarkdown(md) {
 }
 
 /**
- * Construye un objeto pseudo-canción compatible con AudioEngine a partir de una lección v2.
+ * Genera la barra visual HTML "Mano Péndulo" (Strumming Bar) para mostrar flechas grandes ↓, ↑
+ * y golpes fantasma en el aire (↓)/(↑) sincronizados con el reloj de audio.
  *
- * @param {object} lesson Lección enriquecida v2.
+ * @param {string[]} strumPattern Patrón de rasgueo (ej. ["D", "-", "D", "U", "-", "U", "D", "U"]).
+ * @param {string} timeSignature Compás activo ("4/4", "6/8", "7/8").
+ * @returns {string} HTML de la barra o cadena vacía si la lección no tiene patrón.
+ */
+export function renderPendulumStrummingBarHtml(strumPattern, timeSignature = '4/4') {
+    if (!Array.isArray(strumPattern) || strumPattern.length === 0) return '';
+    const beatsPerBar = Number(String(timeSignature).split('/')[0]) || 4;
+    const isSubdivided = strumPattern.length === beatsPerBar * 2;
+
+    const slotsHtml = strumPattern.map((token, idx) => {
+        const isDownSlot = idx % 2 === 0;
+        const isGhost = token === '-';
+        const arrow = isGhost
+            ? (isDownSlot ? '(↓)' : '(↑)')
+            : (token === 'U' ? '↑' : '↓');
+        const beatLabel = isSubdivided
+            ? (isDownSlot ? String(Math.floor(idx / 2) + 1) : '&')
+            : String(idx + 1);
+        return `
+            <div class="pendulum-slot ${isGhost ? 'is-ghost' : 'is-hit'}" data-pendulum-slot="${idx}">
+                <span class="pendulum-arrow">${arrow}</span>
+                <span class="pendulum-count">${beatLabel}</span>
+            </div>
+        `;
+    }).join('');
+
+    return `
+        <div class="pendulum-strum-bar" id="lesson-pendulum-bar" aria-label="Guía visual Mano Péndulo">
+            <div class="pendulum-bar-label">
+                <strong>👋 MANO PÉNDULO</strong>
+                <span class="muted">↓ Abajo · ↑ Arriba · (↓)/(↑) Pasa en el aire sin tocar</span>
+            </div>
+            <div class="pendulum-slots-row">
+                ${slotsHtml}
+            </div>
+        </div>
+    `;
+}
+
+/**
+ * Ilumina en tiempo real el pulso exacto de la barra "Mano Péndulo" según el beat actual de AudioEngine.
+ *
+ * @param {HTMLElement | null} barEl Contenedor #lesson-pendulum-bar.
+ * @param {number} currentBeat Beat actual del reloj maestro.
+ * @param {number} beatsPerBar Pulsos por compás.
+ * @param {number} patternLength Número de casillas del patrón.
+ */
+function updatePendulumStrummingBarDom(barEl, currentBeat, beatsPerBar, patternLength) {
+    if (!barEl || !patternLength) return;
+    const safeBeats = Math.max(1, beatsPerBar || 4);
+    const beatInBar = ((currentBeat % safeBeats) + safeBeats) % safeBeats;
+    const activeIdx = Math.floor((beatInBar / safeBeats) * patternLength) % patternLength;
+
+    barEl.querySelectorAll('[data-pendulum-slot]').forEach((slotEl) => {
+        slotEl.classList.toggle('is-active', Number(slotEl.dataset.pendulumSlot) === activeIdx);
+    });
+}
+
+/**
+ * Construye un objeto pseudo-canción compatible con AudioEngine a partir de una lección v3.
+ *
+ * @param {object} lesson Lección enriquecida v3.
  * @param {string} preferredTuning Afinación preferida del usuario.
  * @returns {{pseudoSong: object, totalBars: number, stages: Array<object>}}
  */
@@ -83,7 +157,7 @@ export function buildLessonPseudoSong(lesson, preferredTuning = 'Standard E') {
         capo_fret: 0,
         tone_preset_json: lesson.tone_preset_json,
         sync_notes_json: {
-            version: 2,
+            version: 3,
             time_signature: ex.time_signature || '4/4',
             total_bars: totalBars,
             backing: {
@@ -150,35 +224,40 @@ export class AcademyView {
     }
 
     /**
-     * Dibuja el mapa ordenado de 6 módulos y 42 clases con recomendación siguiente y diagnóstico de nivel.
+     * Dibuja el mapa ordenado de los módulos y lecciones (dinámico según SEED_MODULES / SEED_LESSONS).
      *
      * @param {Array<object>} modules Lista de módulos con sus lecciones enriquecidas.
      */
     renderModulesMap(modules) {
         const allLessons = modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title, moduleLevel: m.level })));
+        const totalLessons = allLessons.length || SEED_LESSONS.length;
         const totalDone = allLessons.filter((l) => l.progress?.status === 'completed' || l.progress?.status === 'mastered').length;
-        const pctTotal = Math.round((totalDone / Math.max(1, allLessons.length)) * 100);
+        const pctTotal = Math.round((totalDone / Math.max(1, totalLessons)) * 100);
         const nextRecommended = allLessons.find((l) => l.progress?.status !== 'completed' && l.progress?.status !== 'mastered') || allLessons[allLessons.length - 1];
 
-        const diagnosticLevels = [
-            { level: 0, label: 'Nivel 0 · Desde Cero', desc: 'Empieza en Clase #1 (Postura, púa y riffs en 1 cuerda)' },
-            { level: 1, label: 'Nivel 1 · Acordes Básicos', desc: 'Salta a Clase #8 (Acordes mayores, quintas y Palm Mute)' },
-            { level: 2, label: 'Nivel 2 · Cejillas y Riffs', desc: 'Salta a Clase #15 (Cejilla F/Bm, síncopas y Drop D)' },
-            { level: 3, label: 'Nivel 3 · Solista Pentatónico', desc: 'Salta a Clase #22 (Pentatónica, bends, ligados y fraseo)' },
-            { level: 4, label: 'Nivel 4 · Indie & Expresión', desc: 'Salta a Clase #29 (Tríadas, jangle, modos y tapping)' },
-            { level: 5, label: 'Nivel 5 · Avanzado', desc: 'Salta a Clase #36 (Hybrid/Sweep picking, 7/8 y solos)' },
-        ];
+        const diagnosticLevels = SEED_MODULES.map((m) => {
+            const firstL = SEED_LESSONS.find((l) => l.module_id === m.id);
+            const shortName = m.title.replace(/^Módulo\s+\d+:\s*/i, '');
+            return {
+                level: m.level,
+                label: `Mód. ${m.level} · ${shortName.split(':')[0].slice(0, 22)}`,
+                desc: `Salta a Clase #${firstL ? firstL.order_index : 1} (${m.title})`,
+            };
+        });
 
         this.container.innerHTML = `
             <section class="academy-shell">
+                <div id="zero-beginner-guide-mount"></div>
+
                 <div class="academy-hero-grid">
                     <article class="card recommended-lesson-card">
                         <div class="lesson-head-row">
                             <div>
                                 <span class="badge badge-accent">Siguiente Paso Recomendado</span>
-                                <span class="badge">Módulo ${nextRecommended.moduleLevel + 1}: ${nextRecommended.moduleTitle}</span>
+                                <span class="badge">${nextRecommended.moduleTitle}</span>
+                                <span class="badge">${nextRecommended.difficulty_tag || 'Principiante'} · ${nextRecommended.duration_min || 15} min</span>
                                 <h2>Clase #${nextRecommended.order_index}: ${nextRecommended.title}</h2>
-                                <p class="muted">${nextRecommended.objective || ' Domina la técnica paso a paso en 3 velocidades con banda real.'}</p>
+                                <p class="muted">${nextRecommended.objective || 'Domina la técnica paso a paso en 3 velocidades con banda real.'}</p>
                             </div>
                             <button type="button" class="btn btn-primary" data-lesson-id="${nextRecommended.id}">
                                 ▶ Empezar Clase #${nextRecommended.order_index} (${nextRecommended.bpm_default} BPM)
@@ -186,16 +265,16 @@ export class AcademyView {
                         </div>
                         <div class="module-progress-wrap">
                             <div class="module-progress-labels">
-                                <span>Progreso Global del Plan Eléctrico</span>
-                                <strong>${totalDone} / 42 clases superadas (${pctTotal}%)</strong>
+                                <span>Progreso Global del Plan Eléctrico (${modules.length} Módulos)</span>
+                                <strong>${totalDone} / ${totalLessons} clases superadas (${pctTotal}%)</strong>
                             </div>
                             <div class="module-progress-track"><div class="module-progress-fill" style="width:${pctTotal}%"></div></div>
                         </div>
                     </article>
 
                     <article class="card diagnostic-card">
-                        <h3>¿Ya tocas algo? Ubica tu Nivel Inicial</h3>
-                        <p class="muted">Coloca tu ruta diaria en tu nivel real (todas las clases siguen abiertas para explorar en cualquier momento):</p>
+                        <h3>¿Ya tocas algo? Ubica tu Módulo Inicial</h3>
+                        <p class="muted">Coloca tu ruta diaria en tu nivel real (las ${totalLessons} clases siguen abiertas para explorar libremente):</p>
                         <div class="diagnostic-bar">
                             ${diagnosticLevels.map((d) => `
                                 <button type="button" class="btn btn-xs btn-secondary" data-diag-level="${d.level}" title="${d.desc}">
@@ -214,7 +293,7 @@ export class AcademyView {
                             <article class="card module-card">
                                 <div class="module-header">
                                     <div>
-                                        <span class="badge badge-accent">Módulo ${m.level + 1} · Nivel ${m.level}</span>
+                                        <span class="badge badge-accent">Módulo ${m.level}</span>
                                         <span class="badge">${m.badge_name}</span>
                                         <span class="badge ${modDone === m.lessons.length ? 'badge-success' : ''}">${modDone}/${m.lessons.length} clases</span>
                                         <h3>${m.title}</h3>
@@ -235,12 +314,12 @@ export class AcademyView {
                                         return `
                                             <button type="button" class="lesson-tile status-${st} ${isNext ? 'status-recommended' : ''}" data-lesson-id="${l.id}">
                                                 <div class="lesson-tile-top">
-                                                    <span class="lesson-num">Clase #${l.order_index}</span>
+                                                    <span class="lesson-num">Clase #${l.order_index} · ${l.duration_min || 15}m</span>
                                                     <span class="lesson-status-pill">${badgeTxt}${bestAcc}</span>
                                                 </div>
                                                 <span class="lesson-title">${l.title}</span>
                                                 <span class="lesson-objective">${l.objective || ''}</span>
-                                                <span class="lesson-meta">${l.bpm_default} BPM · 3 fases · ${l.unlocked_songs_count} canciones</span>
+                                                <span class="lesson-meta">${l.difficulty_tag || 'Paso a paso'} · ${l.bpm_default} BPM · ${l.unlocked_songs_count} canciones</span>
                                             </button>
                                         `;
                                     }).join('')}
@@ -254,6 +333,12 @@ export class AcademyView {
 
         this.container.querySelectorAll('[data-lesson-id]').forEach((btn) => {
             btn.addEventListener('click', () => this.openLesson(Number(btn.dataset.lessonId)));
+        });
+
+        mountZeroBeginnerGuide(this.container.querySelector('#zero-beginner-guide-mount'), async (str, fret) => {
+            await audioEngine.ensureContext(true);
+            const midi = getStringFretMidi(str, fret, 'Standard E', 0, 0);
+            audioEngine.guitarSynth.triggerNote(midi, audioEngine.ctx.currentTime, 0.9, 'normal', audioEngine.a4Hz);
         });
 
         this.container.querySelectorAll('[data-diag-level]').forEach((btn) => {
@@ -270,9 +355,10 @@ export class AcademyView {
     }
 
     /**
-     * Abre una clase individual con su guía pedagógica, escalera de práctica en 3 fases y acompañamiento activo.
+     * Abre una clase individual con su guía sin jerga, checklist 15-30 min, troubleshooting,
+     * tarjeta "El Truco Clave", barra Mano Péndulo en vivo, criterio de superación y banda activa.
      *
-     * @param {number} lessonId Identificador de clase (1..42).
+     * @param {number} lessonId Identificador de clase (1 .. SEED_LESSONS.length).
      */
     async openLesson(lessonId) {
         this.unmount();
@@ -282,34 +368,85 @@ export class AcademyView {
         this.stageLoopsCompleted = [0, 0, 0];
         this.lessonOpenedAtMs = Date.now();
 
+        const totalLessons = SEED_LESSONS.length;
         const user = apiClient.currentUser || {};
         const { pseudoSong, totalBars, stages } = buildLessonPseudoSong(lesson, user.preferred_tuning);
         const ex = lesson.fretboard_json || {};
         const strumPattern = lesson.strum_pattern || ex.strum_pattern || [];
         const pivotFingers = lesson.pivot_fingers || ex.pivot_fingers || [];
-        const keyTip = lesson.key_tip || '';
+        const proTrick = lesson.pro_trick || (lesson.key_tip ? { title: 'Consejo técnico clave', source_method: 'GuitarLab Coach', body: lesson.key_tip } : null);
+        const stepPlan = Array.isArray(lesson.step_by_step_plan) && lesson.step_by_step_plan.length > 0 ? lesson.step_by_step_plan : [];
+        const troubleshooting = Array.isArray(lesson.troubleshooting) && lesson.troubleshooting.length > 0 ? lesson.troubleshooting : [];
+        const passCriteria = lesson.pass_criteria || 'Completar 2 vueltas limpias al 85% sin detener la mano derecha.';
+        const animScene = pickAnimationForLesson(lesson.id);
+        const isModuleZero = Number(lesson.module_id) === 1;
 
         this.container.innerHTML = `
             <section class="lesson-detail-shell">
                 <div class="lesson-topbar">
-                    <button type="button" class="btn btn-secondary" id="btn-back-academy">← Mapa de 42 Clases</button>
+                    <button type="button" class="btn btn-secondary" id="btn-back-academy">← Mapa de ${totalLessons} Clases</button>
                     <div class="lesson-nav-btns">
                         ${lesson.id > 1 ? `<button type="button" class="btn btn-ghost" id="btn-prev-lesson">← Clase #${lesson.id - 1}</button>` : ''}
-                        ${lesson.id < 42 ? `<button type="button" class="btn btn-ghost" id="btn-next-lesson">Clase #${lesson.id + 1} →</button>` : ''}
+                        ${lesson.id < totalLessons ? `<button type="button" class="btn btn-ghost" id="btn-next-lesson">Clase #${lesson.id + 1} →</button>` : ''}
                     </div>
                 </div>
+
+                ${isModuleZero ? '<div id="lesson-anatomy-mount"></div>' : ''}
 
                 <article class="card lesson-theory-card">
                     <div class="lesson-head-row">
                         <div>
-                            <span class="badge badge-accent">Clase #${lesson.order_index} de 42</span>
+                            <span class="badge badge-accent">Clase #${lesson.order_index} de ${totalLessons}</span>
+                            <span class="badge">${lesson.difficulty_tag || 'Paso a paso'} · ${lesson.duration_min || 15} min</span>
                             <span class="badge">${lesson.bpm_default} BPM objetivo · ${pseudoSong.time_signature}</span>
                             <span class="badge">Afinación: ${pseudoSong.tuning}</span>
                             <h2>${lesson.title}</h2>
                             <p class="muted"><strong>Objetivo de hoy:</strong> ${lesson.objective || ''}</p>
                         </div>
+                        <button type="button" class="btn btn-xs btn-secondary" id="btn-toggle-lesson-help">❓ ¿No entiendes los números? Ver Guía Cero</button>
                     </div>
-                    <div class="markdown-body">${renderSafeMarkdown(lesson.theory_md)}</div>
+                    <div id="lesson-inline-help-mount" class="hidden"></div>
+
+                    <div class="lesson-explain-grid">
+                        <div class="markdown-body">${renderSafeMarkdown(lesson.theory_md)}</div>
+                        <div class="lesson-visual-col">
+                            ${renderLessonAnimationCard(animScene)}
+
+                            ${stepPlan.length > 0 ? `
+                                <div class="lesson-tasks-box" id="lesson-step-plan-box">
+                                    <h4>⏱️ Plan de Sesión de ${lesson.duration_min || 15} min (marca al completar)</h4>
+                                    <div class="lesson-tasks-list">
+                                        ${stepPlan.map((st, idx) => `
+                                            <label class="lesson-task-item">
+                                                <input type="checkbox" class="task-chk" data-step-chk="${idx}">
+                                                <div>
+                                                    <div class="step-plan-head">
+                                                        <span class="badge badge-accent">${st.minutes}</span>
+                                                        <strong>${st.title}</strong>
+                                                    </div>
+                                                    <p class="muted">${st.task}</p>
+                                                </div>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            ${troubleshooting.length > 0 ? `
+                                <details class="troubleshooting-box" id="lesson-troubleshooting-box">
+                                    <summary>🛠️ ¿Suena mal? Solución rápida (${troubleshooting.length} respuestas)</summary>
+                                    <div class="troubleshooting-list">
+                                        ${troubleshooting.map((item) => `
+                                            <div class="troubleshooting-item">
+                                                <strong>❓ ${item.problem}</strong>
+                                                <p>✅ ${item.fix}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </details>
+                            ` : ''}
+                        </div>
+                    </div>
                 </article>
 
                 <article class="card lesson-trainer-card">
@@ -321,7 +458,7 @@ export class AcademyView {
                         <span class="badge badge-accent" id="lbl-coach-turn">🎸 Guitarra Guía + Banda Activa</span>
                     </div>
 
-                    <!-- Escalera de 3 Fases inspirada en entrenadores profesionales -->
+                    <!-- Escalera de 3 Fases -->
                     <div class="practice-ladder-bar" id="lesson-stages-bar">
                         ${stages.map((st, idx) => `
                             <button type="button" class="ladder-step-btn ${idx === 0 ? 'active' : ''}" data-stage-idx="${idx}">
@@ -357,10 +494,32 @@ export class AcademyView {
                         <span id="lesson-wait-heard" class="muted">Escuchando...</span>
                     </div>
 
-                    ${keyTip ? `<div class="key-tip-banner"><strong>💡 El truco clave:</strong> ${keyTip} ${pivotFingers.length ? `<span class="badge badge-pivot">★ Dedos pivote: ${pivotFingers.join(', ')}</span>` : ''}</div>` : ''}
+                    <!-- Tarjeta destacada "El Truco Clave" justo encima del mástil/tablatura -->
+                    ${proTrick ? `
+                        <div class="pro-trick-highlight-card" id="lesson-pro-trick-card">
+                            <div class="pro-trick-head">
+                                <span class="badge badge-pivot">💡 EL TRUCO CLAVE · ${proTrick.source_method}</span>
+                                ${pivotFingers.length ? `<span class="badge badge-pivot">★ Dedo Pivote (no levantar): ${pivotFingers.join(', ')}</span>` : ''}
+                            </div>
+                            <h4>${proTrick.title}</h4>
+                            <p>${proTrick.body}</p>
+                        </div>
+                    ` : ''}
+
+                    <div class="live-translator-banner" id="lesson-live-translator">
+                        👉 Pulsa <strong>▶ Practicar Fase</strong> o haz clic en cualquier traste del mástil para ver aquí en español qué cuerda y dedo toca en cada instante.
+                    </div>
+
+                    ${renderPendulumStrummingBarHtml(strumPattern, pseudoSong.time_signature)}
 
                     <div id="lesson-tab-mount" class="tablature-mount"></div>
                     <div id="lesson-fret-mount" class="fretboard-mount"></div>
+
+                    <!-- Criterio de Superación justo antes de los botones de autoevaluación -->
+                    <div class="pass-criteria-box" id="lesson-pass-criteria">
+                        <span class="badge badge-success">🎯 ¿Cuándo pasar a la siguiente clase?</span>
+                        <p><strong>Criterio de superación:</strong> ${passCriteria}</p>
+                    </div>
 
                     <div class="lesson-eval-bar">
                         <div>
@@ -377,7 +536,7 @@ export class AcademyView {
 
                 <article class="card">
                     <h3>Aplica esta Técnica en Canciones Reales (${(lesson.unlocked_songs || []).length})</h3>
-                    <p class="muted">Estas canciones del catálogo usan directamente lo trabajado en la Clase #${lesson.order_index}:</p>
+                    <p class="muted">Estas canciones del catálogo Indie & Rock ES/EN usan directamente lo trabajado en la Clase #${lesson.order_index}:</p>
                     <div class="unlocked-songs-grid">
                         ${(lesson.unlocked_songs || []).map((s) => `
                             <button type="button" class="unlocked-song-chip" data-open-song="${s.id}">
@@ -390,6 +549,20 @@ export class AcademyView {
             </section>
         `;
 
+        if (isModuleZero) {
+            const anatomyByLesson = {
+                1: 'selector',
+                2: 'trastes',
+                3: 'clavijero',
+                4: 'puente',
+                5: 'trastes',
+                6: 'cejuela',
+                7: 'pastilla_puente',
+                8: 'volumen_tono',
+            };
+            mountGuitarAnatomyWidget(this.container.querySelector('#lesson-anatomy-mount'), anatomyByLesson[lesson.id] || 'selector');
+        }
+
         await audioEngine.loadSong(pseudoSong, 'standard');
         audioEngine.loopEnabled = true;
         audioEngine.loopStartBar = 1;
@@ -399,6 +572,7 @@ export class AcademyView {
         const turnBadge = this.container.querySelector('#lbl-coach-turn');
         const spdSlider = this.container.querySelector('#rng-lesson-spd');
         const spdLabel = this.container.querySelector('#lbl-lesson-spd');
+        const pendulumBarEl = this.container.querySelector('#lesson-pendulum-bar');
 
         const applyStage = (idx) => {
             this.activeStageIdx = idx;
@@ -437,13 +611,21 @@ export class AcademyView {
         });
         this.tablature = new TablatureView(this.container.querySelector('#lesson-tab-mount'));
 
+        const translatorEl = this.container.querySelector('#lesson-live-translator');
+        const updateLiveTranslator = (beat, events) => {
+            if (!translatorEl) return;
+            const curEv = events.find((ev) => beat >= ev.startBeat && beat < ev.endBeat) || events[0] || null;
+            translatorEl.textContent = translateEventToPlainSpanish(curEv);
+        };
+
         const drawStatic = () => {
+            const evs = audioEngine.getActiveEvents();
             const frame = {
                 currentBeat: audioEngine.currentBeat,
                 beatDurationSec: audioEngine.getBeatDurationSec(),
                 beatsPerBar: audioEngine.beatsPerBar,
                 totalBeats: audioEngine.totalBeats,
-                events: audioEngine.getActiveEvents(),
+                events: evs,
                 strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
@@ -453,13 +635,16 @@ export class AcademyView {
             };
             this.fretboard.renderFrame(frame);
             this.tablature.renderFrame(frame);
+            updateLiveTranslator(audioEngine.currentBeat, evs);
+            updatePendulumStrummingBarDom(pendulumBarEl, audioEngine.currentBeat, audioEngine.beatsPerBar, strumPattern.length);
         };
         drawStatic();
 
         audioEngine.callbacks.onFrame = (frameData) => {
+            const evs = audioEngine.getActiveEvents();
             const full = {
                 ...frameData,
-                events: audioEngine.getActiveEvents(),
+                events: evs,
                 strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
@@ -467,7 +652,26 @@ export class AcademyView {
             };
             this.fretboard.renderFrame(full);
             this.tablature.renderFrame(full);
+            updateLiveTranslator(frameData.currentBeat, evs);
+            updatePendulumStrummingBarDom(pendulumBarEl, frameData.currentBeat, frameData.beatsPerBar, strumPattern.length);
         };
+
+        const helpBtn = this.container.querySelector('#btn-toggle-lesson-help');
+        const helpMount = this.container.querySelector('#lesson-inline-help-mount');
+        let helpMounted = false;
+        if (helpBtn && helpMount) {
+            helpBtn.addEventListener('click', () => {
+                helpMount.classList.toggle('hidden');
+                if (!helpMounted) {
+                    helpMounted = true;
+                    mountZeroBeginnerGuide(helpMount, async (str, fret) => {
+                        await audioEngine.ensureContext(true);
+                        const midi = getStringFretMidi(str, fret, pseudoSong.tuning, 0, 0);
+                        audioEngine.guitarSynth.triggerNote(midi, audioEngine.ctx.currentTime, 0.9, 'normal', audioEngine.a4Hz);
+                    });
+                }
+            });
+        }
 
         audioEngine.callbacks.onWaitStateChange = (isWaiting, event) => {
             const banner = this.container.querySelector('#lesson-wait-banner');
@@ -577,10 +781,10 @@ export class AcademyView {
                 const hint = this.container.querySelector('#lbl-eval-hint');
                 if (accuracy < 80) {
                     hint.textContent = `Añadida a tu cola de Repaso Espaciado (SRS) para mañana · +${res.xp_gained} XP.`;
-                } else if (lesson.id < 42) {
-                    hint.innerHTML = `¡Clase #${lesson.order_index} registrada (${accuracy}%)! <strong>+${res.xp_gained} XP</strong> · Ya puedes pasar a la Clase #${lesson.id + 1} o tocar una canción desbloqueada.`;
+                } else if (lesson.id < totalLessons) {
+                    hint.innerHTML = `¡Clase #${lesson.order_index} registrada (${accuracy}%)! <strong>+${res.xp_gained} XP</strong> · Ya puedes avanzar a la Clase #${lesson.id + 1} o tocar una canción desbloqueada.`;
                 } else {
-                    hint.textContent = `¡Has completado la Clase #42 (${accuracy}%)! +${res.xp_gained} XP.`;
+                    hint.textContent = `¡Has completado la Clase #${totalLessons} (${accuracy}%)! +${res.xp_gained} XP.`;
                 }
             });
         });

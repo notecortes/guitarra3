@@ -5,6 +5,7 @@
  */
 
 import { apiClient } from '../store/api_client.js';
+import { SEED_MODULES, SEED_LESSONS } from '../store/catalog_seed.js';
 import { TUNINGS } from '../config/tunings.js';
 
 export class DashboardView {
@@ -39,7 +40,10 @@ export class DashboardView {
      */
     render(data) {
         const u = data.user || apiClient.currentUser;
-        const s = data.summary || { lessons_completed: 0, lessons_total: 42, songs_practiced: 0, songs_total: 200, total_practice_minutes: 0, due_srs_count: 0 };
+        const totalLessons = SEED_LESSONS.length;
+        const totalModules = SEED_MODULES.length;
+        const s = data.summary || { lessons_completed: 0, lessons_total: totalLessons, songs_practiced: 0, songs_total: 200, total_practice_minutes: 0, due_srs_count: 0 };
+        const lessonsTotalDisplay = Math.max(totalLessons, Number(s.lessons_total) || totalLessons);
         const tuningOpts = Object.keys(TUNINGS).map((t) => `<option value="${t}" ${u.preferred_tuning === t ? 'selected' : ''}>${t}</option>`).join('');
         const isServerAuth = apiClient.isServerAuthenticated();
 
@@ -53,7 +57,7 @@ export class DashboardView {
                     </div>
                     <div class="hero-actions">
                         <button type="button" class="btn btn-primary" data-nav="routine">▶ Rutina de Hoy (${u.daily_goal_minutes}m)</button>
-                        <button type="button" class="btn btn-secondary" data-nav="academy">Explorar 42 Lecciones</button>
+                        <button type="button" class="btn btn-secondary" data-nav="academy">Explorar ${totalLessons} Lecciones</button>
                         <button type="button" class="btn btn-secondary" data-nav="songs">Catálogo 200 Canciones</button>
                     </div>
                 </article>
@@ -61,8 +65,8 @@ export class DashboardView {
                 <div class="kpi-grid">
                     <article class="card kpi-card">
                         <span class="muted">Currículo Completado</span>
-                        <strong>${s.lessons_completed} / ${s.lessons_total}</strong>
-                        <small class="muted">6 Módulos de 0 a Avanzado</small>
+                        <strong>${s.lessons_completed} / ${lessonsTotalDisplay}</strong>
+                        <small class="muted">${totalModules} Módulos de 0 a Avanzado</small>
                     </article>
                     <article class="card kpi-card">
                         <span class="muted">Repertorio Practicado</span>

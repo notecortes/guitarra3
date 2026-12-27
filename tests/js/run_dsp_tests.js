@@ -1,17 +1,20 @@
 /**
  * Suite de pruebas unitarias pura en ES6 Modules (cero Node.js, ejecutable en navegador).
- * Verifica las 8 afinaciones, algoritmo YIN, Chromagrama HPCP, SM-2 y las 200 canciones/42 lecciones.
+ * Verifica las 8 afinaciones, algoritmo YIN, Chromagrama HPCP, SM-2, 200 canciones
+ * y la arquitectura modular v4 (9 módulos independientes, 72 lecciones v3 y widget de anatomía).
  */
 
 import { TUNINGS, getStringFretMidi, freqToNoteInfo, midiToFreq } from '../../public_html/js/config/tunings.js';
-import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFingers, MINI_BARRE_VARIANTS } from '../../public_html/js/config/chords.js';
+import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFingers, MINI_BARRE_VARIANTS, resolveChordDefinition } from '../../public_html/js/config/chords.js';
 import { detectPitchYin } from '../../public_html/js/dsp/pitch_yin.js';
 import { matchChordSpectrum } from '../../public_html/js/dsp/chord_hpcp.js';
 import { synthesizeKarplusSamples } from '../../public_html/js/audio/synth_guitar.js';
 import { computeSm2Schedule, calculateLevelFromXp, ensureSongChart } from '../../public_html/js/store/srs_engine.js';
 import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from '../../public_html/js/store/catalog_seed.js';
+import { SEED_MODULES as INDEX_MODULES, SEED_LESSONS as INDEX_LESSONS } from '../../public_html/js/store/curriculum/index.js';
 import { ensureProLesson } from '../../public_html/js/store/api_client.js';
 import { audioEngine } from '../../public_html/js/audio/audio_engine.js';
+import { GUITAR_ANATOMY_PARTS, renderElectricGuitarSvg } from '../../public_html/js/ui/guitar_anatomy_widget.js';
 
 /**
  * Aserción mínima sin dependencias externas.
@@ -26,7 +29,7 @@ function assert(condition, message) {
 }
 
 /**
- * Ejecuta todas las pruebas DSP, SM-2 y de integridad del catálogo y devuelve el resumen.
+ * Ejecuta todas las pruebas DSP, SM-2 y de integridad del catálogo v4 y devuelve el resumen.
  *
  * @returns {{passed: number, details: string[]}}
  */
@@ -60,7 +63,6 @@ export function runAllTests() {
     for (const midi of [40, 45, 50, 55, 59, 64, 76]) {
         const targetFreq = midiToFreq(midi, 440);
         const ks = synthesizeKarplusSamples(sampleRate, targetFreq, 12000);
-        // Analizar tramo estable tras el transitorio inicial de púa
         const slice = ks.subarray(2048, 6144);
         const yin = detectPitchYin(slice, sampleRate, { rmsMin: 0.002 });
         assert(yin !== null, `YIN debe detectar cuerda Karplus MIDI ${midi}`);
@@ -85,49 +87,88 @@ export function runAllTests() {
     assert(calculateLevelFromXp(480) === 2, '480 XP debe ser nivel 2');
     details.push('✓ Algoritmo SM-2 y cálculo XP verificados');
 
-    // 5. Catálogo completo: 6 módulos, 42 lecciones, 200 canciones jugables sin huérfanas
-    assert(SEED_MODULES.length === 6, 'Deben existir 6 módulos');
-    assert(SEED_LESSONS.length === 42, 'Deben existir 42 lecciones');
+    // 5. Currículo modular v4: 9 módulos independientes (mod_00..mod_08), 72 lecciones v3 y 200 canciones
+    assert(SEED_MODULES === INDEX_MODULES && SEED_LESSONS === INDEX_LESSONS, 'catalog_seed.js debe re-exportar SEED_MODULES y SEED_LESSONS desde ./curriculum/index.js');
+    assert(SEED_MODULES.length === 9, `Deben existir 9 módulos, encontrados ${SEED_MODULES.length}`);
+    assert(SEED_LESSONS.length === 72, `Deben existir 72 lecciones, encontradas ${SEED_LESSONS.length}`);
     assert(SEED_SONGS.length === 200, 'Deben existir 200 canciones');
 
-    const unlockedSet = new Set(Object.values(SEED_UNLOCK_MAP).flat());
-    assert(unlockedSet.size === 200, 'Las 200 canciones deben estar vinculadas al currículo');
+    for (let mIdx = 0; mIdx < 9; mIdx++) {
+        const mod = SEED_MODULES[mIdx];
+        assert(mod.id === mIdx + 1 && mod.level === mIdx, `Módulo ${mIdx} con id/level incoherente`);
+        const modLessons = SEED_LESSONS.filter((l) => l.module_id === mod.id);
+        assert(modLessons.length === 8, `Módulo ${mIdx} debe tener 8 clases, tiene ${modLessons.length}`);
+    }
 
-    // 5b. Verificar calidad pedagógica v3 de las 42 clases (4 secciones obligatorias + ejercicios únicos + pivotes + mano péndulo)
+    const unlockedSet = new Set(Object.values(SEED_UNLOCK_MAP).flat());
+    assert(unlockedSet.size === 200, 'Las 200 canciones deben estar vinculadas al currículo de 72 clases');
+
+    // 5b. Verificar esquema obligatorio v3 en las 72 lecciones
     const lessonSignatures = new Set();
-    const requiredHeadings = [
-        '## Objetivo de hoy',
-        '## El truco clave',
-        '## Paso a paso (15-30 min)',
-        '## Error típico y cómo evitarlo',
-    ];
-    for (const lesson of SEED_LESSONS) {
-        assert(lesson.objective && lesson.objective.length >= 20, `Lección #${lesson.id} sin objetivo claro`);
-        for (const heading of requiredHeadings) {
-            assert(lesson.theory_md && lesson.theory_md.includes(heading), `Lección #${lesson.id} falta sección "${heading}"`);
-        }
-        assert(Array.isArray(lesson.pivot_fingers), `Lección #${lesson.id} debe definir pivot_fingers`);
-        assert(Array.isArray(lesson.strum_pattern) && lesson.strum_pattern.length >= 6, `Lección #${lesson.id} debe definir strum_pattern`);
+    const lessonSlugs = new Set();
+    for (let i = 0; i < SEED_LESSONS.length; i++) {
+        const lesson = SEED_LESSONS[i];
+        const expectedId = i + 1;
+        assert(lesson.id === expectedId && lesson.order_index === expectedId, `Lección en posición ${i} debe tener id/order_index ${expectedId}`);
+        assert(lesson.slug && !lessonSlugs.has(lesson.slug), `Slug inválido o duplicado en Lección #${lesson.id}`);
+        lessonSlugs.add(lesson.slug);
+
+        assert(lesson.duration_min >= 15 && lesson.duration_min <= 30, `Lección #${lesson.id}: duration_min fuera de 15..30`);
+        assert(typeof lesson.difficulty_tag === 'string' && lesson.difficulty_tag.length >= 4, `Lección #${lesson.id}: falta difficulty_tag`);
+        assert(typeof lesson.objective === 'string' && lesson.objective.length >= 20, `Lección #${lesson.id}: falta objective claro`);
+        assert(lesson.pro_trick && lesson.pro_trick.title && lesson.pro_trick.source_method && lesson.pro_trick.body, `Lección #${lesson.id}: falta pro_trick completo`);
+        assert(typeof lesson.theory_md === 'string' && lesson.theory_md.length >= 120, `Lección #${lesson.id}: theory_md demasiado breve`);
+        assert(Array.isArray(lesson.step_by_step_plan) && lesson.step_by_step_plan.length === 3, `Lección #${lesson.id}: step_by_step_plan debe tener 3 bloques`);
+        assert(lesson.step_by_step_plan.every((s) => s.minutes && s.title && s.task), `Lección #${lesson.id}: bloque incompleto en step_by_step_plan`);
+        assert(Array.isArray(lesson.troubleshooting) && lesson.troubleshooting.length >= 3, `Lección #${lesson.id}: troubleshooting debe tener al menos 3 ítems`);
+        assert(lesson.troubleshooting.every((t) => t.problem && t.fix), `Lección #${lesson.id}: ítem incompleto en troubleshooting`);
+        assert(typeof lesson.pass_criteria === 'string' && lesson.pass_criteria.length >= 20, `Lección #${lesson.id}: falta pass_criteria`);
+        assert(Array.isArray(lesson.pivot_fingers), `Lección #${lesson.id}: pivot_fingers debe ser array`);
+        assert(
+            lesson.strum_pattern === null ||
+            lesson.strum_pattern === undefined ||
+            (Array.isArray(lesson.strum_pattern) && lesson.strum_pattern.length >= 6),
+            `Lección #${lesson.id}: strum_pattern inválido`
+        );
+
         const fj = lesson.fretboard_json;
-        assert(fj && fj.version === 2, `Lección #${lesson.id} debe ser fretboard_json v2`);
+        assert(fj && fj.version === 3, `Lección #${lesson.id} debe tener fretboard_json.version === 3`);
+        assert(fj.time_signature && fj.total_bars >= 4 && fj.total_bars <= 8, `Lección #${lesson.id}: time_signature/total_bars inválido`);
         assert(Array.isArray(fj.events) && fj.events.length >= 4, `Lección #${lesson.id} sin suficientes eventos`);
         assert(Array.isArray(fj.backing?.bass_events) && fj.backing.bass_events.length >= 4, `Lección #${lesson.id} sin acompañamiento de bajo`);
-        assert(Array.isArray(fj.practice_stages) && fj.practice_stages.length === 3, `Lección #${lesson.id} debe tener 3 fases progresivas`);
+        assert(Array.isArray(fj.practice_stages) && fj.practice_stages.length === 3, `Lección #${lesson.id} debe tener 3 practice_stages`);
+
         const unlockedForL = SEED_UNLOCK_MAP[String(lesson.id)] || [];
-        assert(unlockedForL.length >= 1, `Lección #${lesson.id} debe desbloquear al menos 1 canción`);
+        const wordCount = lesson.theory_md.trim().split(/\s+/).length;
+        assert(wordCount >= 180, `Fase 2 Lección #${lesson.id}: theory_md tiene ${wordCount} palabras (mínimo 180)`);
+        assert(unlockedForL.length >= 2 && unlockedForL.length <= 4, `Fase 2 Lección #${lesson.id}: requiere 2 a 4 canciones vinculadas (tiene ${unlockedForL.length})`);
 
         const sig = JSON.stringify(fj.events.map((e) => [e.bar, e.beat, e.notes]));
         assert(!lessonSignatures.has(sig), `Ejercicio duplicado detectado en Lección #${lesson.id}`);
         lessonSignatures.add(sig);
     }
-    const upgradedLegacy = ensureProLesson({ id: 9, title: 'Vieja', fretboard_json: { version: 1, events: [] } });
-    assert(upgradedLegacy.fretboard_json.version === 2 && upgradedLegacy.theory_md.includes('## El truco clave') && upgradedLegacy.unlocked_songs.length >= 1, 'ensureProLesson debe actualizar lecciones MySQL v1 a v3');
-    details.push('✓ 42 clases v3 verificadas (4 secciones pedagógicas, pivotes, mano péndulo y ejercicios únicos)');
+
+    const upgradedLegacy = ensureProLesson({ id: 15, title: 'Vieja', fretboard_json: { version: 1, events: [] } });
+    assert(
+        upgradedLegacy.fretboard_json.version === 3 &&
+        upgradedLegacy.pro_trick?.title &&
+        upgradedLegacy.step_by_step_plan.length === 3 &&
+        upgradedLegacy.unlocked_songs.length >= 1,
+        'ensureProLesson debe enriquecer cualquier fila previa al esquema v3 completo'
+    );
+    details.push('✓ 9 módulos (mod_00..mod_08) y 72 clases v3 verificadas con esquema completo y ejercicios únicos');
+
+    // 5b1. Verificar widget SVG de Anatomía Eléctrica (Módulo 0)
+    assert(GUITAR_ANATOMY_PARTS.length === 8, 'Widget de anatomía debe cubrir las 8 partes clave de la guitarra eléctrica');
+    const anatomySvg = renderElectricGuitarSvg('pastilla_puente');
+    assert(anatomySvg.includes('<svg') && anatomySvg.includes('data-guitar-part="clavijero"') && anatomySvg.includes('data-guitar-part="puente"'), 'SVG de anatomía eléctrica incompleto');
+    details.push('✓ Widget interactivo SVG de Anatomía de la Guitarra Eléctrica verificado (8 zonas clicables)');
 
     // 5b2. Verificar variantes Anti-Cejilla (mini_barre) sin romper afinaciones Drop / Open
     for (const barreChord of Object.keys(MINI_BARRE_VARIANTS)) {
         const miniNotes = chordToFretNotes(barreChord, 'Standard E', { miniBarre: true });
         assert(miniNotes.length === 4 && miniNotes.every((n) => n.string <= 4), `Mini-cejilla ${barreChord} debe usar solo cuerdas 1-4`);
+        assert(resolveChordDefinition(`${barreChord}_mini`) !== null, `resolveChordDefinition debe resolver ${barreChord}_mini`);
         const dropNotes = chordToFretNotes(barreChord, 'Drop D', { miniBarre: true });
         assert(dropNotes.length >= 5, `Drop D no debe romper el acorde ${barreChord}`);
         const openNotes = chordToFretNotes(barreChord, 'Open D', { miniBarre: true });
@@ -203,13 +244,12 @@ export function runAllTests() {
         }
     }
 
-    // Verificar arreglo específico de Come As You Are (108 compases + bajo fiel)
     const caya = ensureSongChart(SEED_SONGS.find((s) => s.title === 'Come As You Are'));
     assert(caya.sync_notes_json.total_bars === 108, `Come As You Are debe tener 108 compases, tiene ${caya.sync_notes_json.total_bars}`);
     const cayaBassMidis = new Set(caya.sync_notes_json.backing.bass_events.slice(0, 16).map((b) => b.midi));
     assert(cayaBassMidis.has(38) && cayaBassMidis.has(39) && cayaBassMidis.has(40) && cayaBassMidis.has(43), 'Bajo de Come As You Are debe seguir el riff cromático');
 
-    details.push('✓ 6 módulos, 42 lecciones y 200 canciones completas (coherencia armónica 100% validada)');
+    details.push('✓ 9 módulos, 72 lecciones v3 y 200 canciones completas (coherencia armónica 100% validada)');
 
     return { passed: details.length, details };
 }

@@ -75,6 +75,21 @@ export const CURATED_CHANGE_PAIRS = [
 ];
 
 /**
+ * Resuelve la definición de un acorde por su nombre estándar (ej. "F") o por su variante
+ * explícita Anti-Cejilla (ej. "F_mini", "Bm_mini", "F#m_mini", "Bb_mini").
+ *
+ * @param {string} chordName Identificador del acorde.
+ * @returns {object | null} Definición del acorde o null si no existe.
+ */
+export function resolveChordDefinition(chordName) {
+    if (!chordName) return null;
+    if (CHORD_LIBRARY[chordName]) return CHORD_LIBRARY[chordName];
+    if (MINI_BARRE_VARIANTS[chordName]) return MINI_BARRE_VARIANTS[chordName];
+    const miniByName = Object.values(MINI_BARRE_VARIANTS).find((v) => v.name === chordName);
+    return miniByName || null;
+}
+
+/**
  * Devuelve un vector binario normalizado de 12 clases de altura para un acorde.
  *
  * @param {string} chordName Nombre del acorde (ej. "Em", "G", "C5").
@@ -205,7 +220,7 @@ export function chordToFretNotes(chordName, tuningName = 'Standard E', options =
     }
 
     const useMini = Boolean(options && options.miniBarre && !isDrop && MINI_BARRE_VARIANTS[chordName]);
-    const chord = useMini ? MINI_BARRE_VARIANTS[chordName] : CHORD_LIBRARY[chordName];
+    const chord = useMini ? MINI_BARRE_VARIANTS[chordName] : resolveChordDefinition(chordName);
     if (!chord) {
         return [];
     }

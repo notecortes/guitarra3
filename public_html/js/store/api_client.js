@@ -5,7 +5,7 @@
 
 import { LocalStore, saveLocalAudioBlob } from './local_store.js';
 import { ensureSongChart } from './srs_engine.js';
-import { SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from './catalog_seed.js';
+import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from './catalog_seed.js';
 import { CURATED_CHANGE_PAIRS } from '../config/chords.js';
 
 const TOKEN_STORAGE_KEY = 'guitarlab_auth_token';
@@ -36,12 +36,12 @@ export function ensureProSong(rawSong) {
 }
 
 /**
- * Garantiza que cualquier lección devuelta por una base MySQL previa incorpore
- * la guía pedagógica v3 (4 secciones obligatorias), dedos pivote, patrón mano péndulo,
- * ejercicio único v2 con bajo/batería y canciones vinculadas.
+ * Garantiza que cualquier lección devuelta por MySQL o LocalStore incorpore el esquema
+ * enriquecido v3 completo (9 módulos / 72 clases: pro_trick, step_by_step_plan,
+ * troubleshooting, pass_criteria, dedos pivote, mano péndulo y ejercicio v3).
  *
  * @param {object} rawLesson Lección procedente de API o LocalStore.
- * @returns {object} Lección enriquecida a versión v3.
+ * @returns {object} Lección enriquecida con esquema v3 completo.
  */
 export function ensureProLesson(rawLesson) {
     if (!rawLesson) return rawLesson;
@@ -50,19 +50,27 @@ export function ensureProLesson(rawLesson) {
 
     const unlockedIds = SEED_UNLOCK_MAP[String(seed.id)] || [];
     const unlockedSongs = SEED_SONGS.filter((s) => unlockedIds.includes(s.id));
-    const hasV3Markdown = typeof rawLesson.theory_md === 'string' && rawLesson.theory_md.includes('## El truco clave');
-    const needsUpgrade = !rawLesson.fretboard_json || (rawLesson.fretboard_json.version || 1) < 2 || !hasV3Markdown;
 
     return {
         ...rawLesson,
+        id: seed.id,
+        module_id: seed.module_id,
+        order_index: seed.order_index,
+        slug: seed.slug,
         title: seed.title,
+        duration_min: seed.duration_min || seed.estimated_minutes || 15,
+        estimated_minutes: seed.duration_min || seed.estimated_minutes || 15,
+        difficulty_tag: seed.difficulty_tag || 'Principiante',
         objective: seed.objective,
-        key_tip: seed.key_tip,
+        pro_trick: seed.pro_trick,
+        step_by_step_plan: seed.step_by_step_plan || [],
+        troubleshooting: seed.troubleshooting || [],
+        pass_criteria: seed.pass_criteria || '',
         pivot_fingers: seed.pivot_fingers || [],
         strum_pattern: seed.strum_pattern || [],
         bpm_default: seed.bpm_default,
-        theory_md: needsUpgrade ? seed.theory_md : rawLesson.theory_md,
-        fretboard_json: needsUpgrade ? seed.fretboard_json : rawLesson.fretboard_json,
+        theory_md: seed.theory_md || rawLesson.theory_md,
+        fretboard_json: seed.fretboard_json || rawLesson.fretboard_json,
         tone_preset_json: seed.tone_preset_json || rawLesson.tone_preset_json,
         unlocked_songs_count: unlockedIds.length,
         unlocked_songs: unlockedSongs,
@@ -243,33 +251,65 @@ class ApiClient {
     }
 
     /**
-     * Obtiene los 6 módulos y 42 lecciones enriquecidas con ejercicios v2.
+     * Obtiene los módulos y lecciones dinámicamente (SEED_MODULES / SEED_LESSONS)
+     * fusionando el progreso de servidor o LocalStore para paridad 100%.
      *
      * @returns {Promise<{modules: Array}>}
      */
     async getCurriculum() {
-        const data = this.backendAvailable
-            ? await this.request('GET', 'curriculum')
-            : LocalStore.getCurriculum();
+        const localData = LocalStore.getCurriculum();
+        if (!this.backendAvailable) {
+            return {
+                modules: localData.modules.map((mod) => ({
+                    ...mod,
+                    lessons: mod.lessons.map((l) => ensureProLesson(l)),
+                })),
+            };
+        }
 
-        return {
-            modules: (data.modules || []).map((mod) => ({
-                ...mod,
-                lessons: (mod.lessons || []).map((l) => ensureProLesson(l)),
-            })),
-        };
+        const srvData = await this.request('GET', 'curriculum');
+        const srvProgressByLesson = new Map();
+        (srvData.modules || []).forEach((m) => {
+            (m.lessons || []).forEach((l) => {
+                if (l.progress) {
+                    srvProgressByLesson.set(Number(l.id), l.progress);
+                }
+            });
+        });
+
+        const localState = LocalStore.loadState();
+        const modules = SEED_MODULES.map((mod) => ({
+            ...mod,
+            lessons: SEED_LESSONS
+                .filter((l) => l.module_id === mod.id)
+                .map((seedLesson) => {
+                    const progress = this.isServerAuthenticated()
+                        ? (srvProgressByLesson.get(seedLesson.id) || localState.lessonProgress[seedLesson.id] || { status: 'available', best_accuracy: 0, attempts_count: 0 })
+                        : (localState.lessonProgress[seedLesson.id] || srvProgressByLesson.get(seedLesson.id) || { status: 'available', best_accuracy: 0, attempts_count: 0 });
+                    return ensureProLesson({ ...seedLesson, progress });
+                }),
+        }));
+
+        return { modules };
     }
 
     /**
-     * Obtiene detalle completo de una lección enriquecida a v2.
+     * Obtiene detalle completo de una lección enriquecida al esquema v3.
      *
      * @param {number} lessonId ID de lección.
      * @returns {Promise<{lesson: object}>}
      */
     async getLesson(lessonId) {
-        const data = this.backendAvailable
-            ? await this.request('GET', `lessons/${lessonId}`)
-            : LocalStore.getLesson(lessonId);
+        if (this.backendAvailable) {
+            try {
+                const data = await this.request('GET', `lessons/${lessonId}`);
+                return { lesson: ensureProLesson(data.lesson) };
+            } catch {
+                const fallback = LocalStore.getLesson(lessonId);
+                return { lesson: ensureProLesson(fallback.lesson) };
+            }
+        }
+        const data = LocalStore.getLesson(lessonId);
         return { lesson: ensureProLesson(data.lesson) };
     }
 
@@ -277,12 +317,15 @@ class ApiClient {
      * Aplica diagnóstico inicial de nivel marcando como completados los módulos previos
      * para que el plan diario y la academia arranquen en el punto exacto del alumno.
      *
-     * @param {number} startModuleLevel Nivel inicial deseado (0..5).
+     * @param {number} startModuleLevel Nivel inicial deseado (0 .. SEED_MODULES.length - 1).
      * @returns {Promise<{nextLessonId: number}>}
      */
     async applyDiagnosticLevel(startModuleLevel) {
-        const lvl = Math.max(0, Math.min(5, Number(startModuleLevel) || 0));
-        const firstLessonId = lvl * 7 + 1;
+        const maxLevel = Math.max(0, SEED_MODULES.length - 1);
+        const lvl = Math.max(0, Math.min(maxLevel, Number(startModuleLevel) || 0));
+        const targetMod = SEED_MODULES.find((m) => m.level === lvl) || SEED_MODULES[0];
+        const firstLesson = SEED_LESSONS.find((l) => l.module_id === targetMod.id) || SEED_LESSONS[0];
+        const firstLessonId = firstLesson.id;
 
         if (this.isServerAuthenticated()) {
             for (let id = 1; id < firstLessonId; id++) {
@@ -322,11 +365,15 @@ class ApiClient {
      */
     async saveLessonProgress(lessonId, payload) {
         if (this.isServerAuthenticated()) {
-            const res = await this.request('POST', `lessons/${lessonId}/progress`, payload);
-            if (res.user_stats) {
-                Object.assign(this.currentUser, res.user_stats);
+            try {
+                const res = await this.request('POST', `lessons/${lessonId}/progress`, payload);
+                if (res.user_stats) {
+                    Object.assign(this.currentUser, res.user_stats);
+                }
+                return res;
+            } catch {
+                // Si la BD remota aún no tiene la fila > 42, guardar en almacenamiento local
             }
-            return res;
         }
         const state = LocalStore.loadState();
         const prev = state.lessonProgress[lessonId] || { status: 'available', best_accuracy: 0, attempts_count: 0 };
@@ -338,7 +385,7 @@ class ApiClient {
             attempts_count: prev.attempts_count + 1,
             last_practiced_at: new Date().toISOString(),
         };
-        if (acc >= 80 && lessonId < 42 && !state.lessonProgress[lessonId + 1]) {
+        if (acc >= 80 && lessonId < SEED_LESSONS.length && !state.lessonProgress[lessonId + 1]) {
             state.lessonProgress[lessonId + 1] = { status: 'available', best_accuracy: 0, attempts_count: 0 };
         }
         if (acc < 85) {
@@ -525,14 +572,14 @@ class ApiClient {
 
         // Elegir canción directamente vinculada a la clase del día filtrada por idioma ES/EN
         const unlockedForLesson = (targetLesson.unlocked_songs || []).filter(matchesLang);
-        const maxDiff = Math.min(4, Math.floor((targetLesson.id - 1) / 8));
+        const maxDiff = Math.min(4, Math.floor(((targetLesson.id - 1) / Math.max(1, SEED_LESSONS.length)) * 5));
         const fallbackPool = SEED_SONGS.filter((s) => s.difficulty_level <= maxDiff && matchesLang(s));
         const chosenPool = unlockedForLesson.length > 0 ? unlockedForLesson : (fallbackPool.length > 0 ? fallbackPool : SEED_SONGS);
         const rawSong = chosenPool[Math.floor(Math.random() * chosenPool.length)] || SEED_SONGS[0];
         const song = ensureSongChart(rawSong);
 
         // Par de cambios en 1 minuto adaptado al nivel de la clase del día
-        const pairPool = targetLesson.id <= 14
+        const pairPool = targetLesson.id <= 16
             ? CURATED_CHANGE_PAIRS.filter((p) => p.level === 1)
             : CURATED_CHANGE_PAIRS;
         const oneMinutePair = pairPool[(targetLesson.id - 1) % pairPool.length] || CURATED_CHANGE_PAIRS[0];
@@ -547,7 +594,7 @@ class ApiClient {
                         title: '1. Calentamiento + SRS + Cambios 1-Min',
                         minutes: warmupMin,
                         percentage: 20,
-                        exercise: targetLesson.id <= 14
+                        exercise: targetLesson.id <= 16
                             ? 'Pulso de púa a 45° + 1 minuto de cambios limpios con dedos pivote'
                             : 'Araña cromática 1-2-3-4 en corcheas + 1 minuto de cambios limpios',
                         one_minute_pair: oneMinutePair,
@@ -604,7 +651,11 @@ class ApiClient {
      */
     async getDashboardStats() {
         if (this.isServerAuthenticated()) {
-            return this.request('GET', 'stats/dashboard');
+            const res = await this.request('GET', 'stats/dashboard');
+            if (res && res.summary) {
+                res.summary.lessons_total = Math.max(SEED_LESSONS.length, Number(res.summary.lessons_total) || 0);
+            }
+            return res;
         }
         const state = LocalStore.loadState();
         const lessonsCompleted = Object.values(state.lessonProgress).filter((p) => p.status === 'completed' || p.status === 'mastered').length;
@@ -617,7 +668,7 @@ class ApiClient {
             user: state.user,
             summary: {
                 lessons_completed: lessonsCompleted,
-                lessons_total: 42,
+                lessons_total: SEED_LESSONS.length,
                 songs_practiced: songsPracticed,
                 songs_total: 200 + state.customSongs.length,
                 total_practice_minutes: Math.round(totalSec / 60),

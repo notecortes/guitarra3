@@ -1006,3 +1006,479 @@ select {
 .fret-note-pivot {
     filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
 }
+
+/* Profesor Visual Animado, Guía desde Cero, 4 Tareas y Traductor en Vivo */
+.zero-beginner-card {
+    background: linear-gradient(135deg, #1b2234 0%, #111827 100%);
+    border-color: rgba(251, 191, 36, 0.45);
+}
+
+.zero-guide-list {
+    margin: 0.4rem 0 0.75rem 1.15rem;
+    padding: 0;
+    line-height: 1.55;
+}
+
+.zero-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.9rem;
+}
+
+.zero-info-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+}
+
+.zero-info-box h4 {
+    margin: 0 0 0.5rem;
+}
+
+.zero-info-box ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.interactive-tab-sandbox {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.tab-demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.lesson-explain-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.15rem;
+    align-items: start;
+}
+
+@media (max-width: 920px) {
+    .lesson-explain-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lesson-visual-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.lesson-anim-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem;
+}
+
+.lesson-anim-head h4 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 0.95rem;
+}
+
+.anim-demo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+}
+
+.lesson-anim-caption {
+    margin: 0.5rem 0 0;
+    font-size: 0.84rem;
+}
+
+.lesson-tasks-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+}
+
+.lesson-tasks-box h4 {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+}
+
+.lesson-tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.lesson-task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+    cursor: pointer;
+}
+
+.lesson-task-item input[type="checkbox"] {
+    margin-top: 0.25rem;
+    accent-color: var(--accent-success);
+    width: 16px;
+    height: 16px;
+}
+
+.lesson-task-item p {
+    margin: 0.15rem 0 0;
+    font-size: 0.84rem;
+}
+
+.live-translator-banner {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--border-strong);
+    color: #e0f2fe;
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.95rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+/* Animaciones SVG suaves sin librerías */
+@keyframes pickStroke {
+    0%, 100% { transform: translateY(0px); }
+    45% { transform: translateY(34px); }
+    55% { transform: translateY(34px); }
+}
+
+@keyframes stringVibrate {
+    0%, 40%, 100% { transform: translateY(0px); }
+    48% { transform: translateY(2.5px); }
+    54% { transform: translateY(-2.5px); }
+    62% { transform: translateY(1.5px); }
+    70% { transform: translateY(-1px); }
+}
+
+@keyframes pulseOk {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+@keyframes playheadScan {
+    0% { transform: translateX(0px); }
+    100% { transform: translateX(260px); }
+}
+
+@keyframes pendulumArm {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(52px); }
+}
+
+@keyframes fingerHop {
+    0%, 35%, 100% { transform: translate(0px, 0px); }
+    55%, 85% { transform: translate(58px, 0px); }
+}
+
+@keyframes slideBox {
+    0%, 30%, 100% { transform: translateX(0px); }
+    55%, 85% { transform: translateX(85px); }
+}
+
+@keyframes bendPush {
+    0%, 25%, 100% { transform: translateY(0px); }
+    55%, 80% { transform: translateY(-20px); }
+}
+
+.anim-pick-stroke { animation: pickStroke 1.6s ease-in-out infinite; }
+.anim-string-vibrate { animation: stringVibrate 1.6s linear infinite; }
+.anim-pulse-ok { animation: pulseOk 1.5s ease-in-out infinite; }
+.anim-playhead-scan { animation: playheadScan 3.2s linear infinite; }
+.anim-pendulum-arm { animation: pendulumArm 1.1s ease-in-out infinite; }
+.anim-finger-hop { animation: fingerHop 2.2s ease-in-out infinite; }
+.anim-palm-rest { animation: pulseOk 1.8s ease-in-out infinite; }
+.anim-slide-box { animation: slideBox 2.4s ease-in-out infinite; }
+.anim-bend-push { animation: bendPush 2.2s ease-in-out infinite; }
+
+/* ============================================================================
+   v4 Fase 1: Tarjeta El Truco Clave, Troubleshooting, Criterio de Superación,
+   Barra Mano Péndulo DOM en Vivo y Widget SVG de Anatomía Eléctrica
+   ============================================================================ */
+
+.step-plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.15rem;
+}
+
+.pro-trick-highlight-card {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.16) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 2px solid rgba(251, 191, 36, 0.65);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1.05rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 6px 18px rgba(251, 191, 36, 0.08);
+}
+
+.pro-trick-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.35rem;
+}
+
+.pro-trick-highlight-card h4 {
+    margin: 0 0 0.25rem;
+    color: #fef08a;
+    font-size: 1.02rem;
+}
+
+.pro-trick-highlight-card p {
+    margin: 0;
+    color: #f8fafc;
+    font-size: 0.92rem;
+    line-height: 1.48;
+}
+
+.troubleshooting-box {
+    background: var(--bg-elevated);
+    border: 1px solid rgba(249, 115, 22, 0.45);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.85rem;
+}
+
+.troubleshooting-box summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #fdba74;
+    font-size: 0.92rem;
+    user-select: none;
+}
+
+.troubleshooting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.65rem;
+}
+
+.troubleshooting-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+}
+
+.troubleshooting-item strong {
+    display: block;
+    color: #fde68a;
+    font-size: 0.88rem;
+    margin-bottom: 0.2rem;
+}
+
+.troubleshooting-item p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.pass-criteria-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.95rem;
+    margin-top: 0.85rem;
+}
+
+.pass-criteria-box p {
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+/* Barra Mano Péndulo DOM sincronizada en vivo */
+.pendulum-strum-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: #10192b;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 0.65rem;
+}
+
+.pendulum-bar-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.82rem;
+}
+
+.pendulum-slots-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.pendulum-slot {
+    min-width: 44px;
+    padding: 0.3rem 0.45rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+}
+
+.pendulum-slot .pendulum-arrow {
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #38bdf8;
+}
+
+.pendulum-slot.is-ghost .pendulum-arrow {
+    color: rgba(148, 163, 184, 0.45);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.pendulum-slot .pendulum-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.pendulum-slot.is-active {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fbbf24;
+    transform: translateY(-2px) scale(1.06);
+}
+
+.pendulum-slot.is-active .pendulum-arrow,
+.pendulum-slot.is-active .pendulum-count {
+    color: #fbbf24;
+}
+
+/* Diagrama Interactivo SVG de Anatomía de la Guitarra Eléctrica */
+.guitar-anatomy-widget {
+    border-color: rgba(56, 189, 248, 0.45);
+    margin-bottom: 1rem;
+}
+
+.anatomy-pills-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.65rem 0;
+}
+
+.anatomy-svg-stage {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
+}
+
+.anatomy-guitar-svg {
+    width: 100%;
+    min-width: 520px;
+    max-height: 230px;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-sm);
+}
+
+.anatomy-clickable {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.anatomy-clickable:hover {
+    opacity: 0.9;
+}
+
+.anatomy-detail-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
+}
+
+.anatomy-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.45rem;
+}
+
+.anatomy-detail-header h4 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.anatomy-what {
+    margin: 0 0 0.7rem;
+    line-height: 1.5;
+}
+
+.anatomy-styles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+}
+
+.anatomy-style-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.75rem;
+}
+
+.anatomy-style-box.indie-box {
+    border-left: 3px solid #38bdf8;
+}
+
+.anatomy-style-box.rock-box {
+    border-left: 3px solid #f97316;
+}
+
+.anatomy-style-box strong {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.anatomy-style-box p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.anatomy-tip {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #fef3c7;
+}

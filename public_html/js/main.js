@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from './store/api_client.js';
+import { SEED_LESSONS } from './store/catalog_seed.js';
 import { TunerModal } from './ui/tuner_modal.js';
 import { DashboardView } from './ui/dashboard_view.js';
 import { AcademyView } from './ui/academy_view.js';
@@ -42,6 +43,10 @@ class AppController {
      * Arranca el cliente API/LocalStore, registra Service Worker y carga la ruta inicial.
      */
     async boot() {
+        const acadNavBtn = document.getElementById('nav-btn-academy');
+        if (acadNavBtn) {
+            acadNavBtn.textContent = `Academia (${SEED_LESSONS.length})`;
+        }
         await apiClient.init();
         this.refreshTopBar();
         this.bindTopBarEvents();

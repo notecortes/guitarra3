@@ -4,7 +4,7 @@
  * con respaldo en caché para uso completamente offline.
  */
 
-const CACHE_NAME = 'guitarlab-shell-v6';
+const CACHE_NAME = 'guitarlab-shell-v8';
 const SHELL_ASSETS = [
     './',
     './index.html',
@@ -14,6 +14,8 @@ const SHELL_ASSETS = [
     './css/components.css',
     './js/main.js',
     './js/store/catalog_seed.js',
+    './js/store/curriculum/index.js',
+    './js/ui/guitar_anatomy_widget.js',
 ];
 
 self.addEventListener('install', (event) => {

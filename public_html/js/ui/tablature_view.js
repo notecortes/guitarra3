@@ -157,21 +157,21 @@ export class TablatureView {
             ctx.fillRect(loopStartX, topY - 12, loopEndX - loopStartX, bottomY - topY + 24);
         }
 
-        // Líneas de las 6 cuerdas (1 arriba .. 6 abajo)
-        const labels = ['e', 'B', 'G', 'D', 'A', 'E'];
-        ctx.font = '600 11px system-ui, sans-serif';
+        // Líneas de las 6 cuerdas con etiqueta clara para principiantes (1ª fina arriba .. 6ª gruesa abajo)
+        const labels = ['1ª e', '2ª B', '3ª G', '4ª D', '5ª A', '6ª E'];
+        ctx.font = '700 10px system-ui, sans-serif';
         for (let s = 1; s <= 6; s++) {
             const y = topY + (s - 1) * stringGap;
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = s === 6 ? 'rgba(148, 163, 184, 0.55)' : 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = s >= 5 ? 1.6 : 1;
             ctx.beginPath();
-            ctx.moveTo(28, y);
+            ctx.moveTo(40, y);
             ctx.lineTo(w, y);
             ctx.stroke();
 
-            ctx.fillStyle = '#94a3b8';
-            ctx.textAlign = 'center';
-            ctx.fillText(labels[s - 1], 14, y + 4);
+            ctx.fillStyle = s === 6 ? '#e2e8f0' : '#94a3b8';
+            ctx.textAlign = 'left';
+            ctx.fillText(labels[s - 1], 6, y + 3.5);
         }
 
         // Líneas divisorias de compás y tiempos
@@ -235,6 +235,12 @@ export class TablatureView {
                 ctx.fillText(`${n.fret}${techText}`, x, y + 4);
             });
         }
+
+        // Leyenda clara en pie para principiantes absolutos
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('TAB: Línea = Cuerda (6ª abajo = la más gruesa) · Número = Traste (0 = al aire sin pisar) · Color = Dedo', 10, h - 5);
 
         // Cursor vertical fijo de reproducción (Playhead)
         ctx.strokeStyle = frame.isWaiting ? '#facc15' : '#38bdf8';
