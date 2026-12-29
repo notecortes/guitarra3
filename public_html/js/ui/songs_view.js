@@ -4,6 +4,7 @@
 
 import { apiClient } from '../store/api_client.js';
 import { TUNINGS } from '../config/tunings.js';
+import { escapeHtml } from './html_utils.js';
 
 export class SongsView {
     /**
@@ -112,11 +113,11 @@ export class SongsView {
                         <span class="badge">${genreLabels[s.genre] || s.genre}</span>
                         ${speedBadge}
                     </div>
-                    <h3>${s.title}</h3>
-                    <p class="muted">${s.artist}</p>
+                    <h3>${escapeHtml(s.title)}</h3>
+                    <p class="muted">${escapeHtml(s.artist)}</p>
                     <div class="song-card-specs">
                         <span>${s.bpm} BPM</span>
-                        <span>${s.tuning}</span>
+                        <span>${escapeHtml(s.tuning)}</span>
                         ${s.capo_fret > 0 ? `<span>Capo ${s.capo_fret}</span>` : ''}
                         <span>Ampli: ${amp}</span>
                     </div>

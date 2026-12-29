@@ -193,7 +193,7 @@ function createMp3Job(PDO $pdo): never
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($file['tmp_name']) ?: 'audio/mpeg';
-    $allowedMimes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'application/octet-stream'];
+    $allowedMimes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/flac', 'audio/mp4', 'audio/x-m4a'];
     if (!in_array($mime, $allowedMimes, true)) {
         sendError('Formato de audio no permitido. Usa MP3, WAV u OGG.', 415);
     }
@@ -281,12 +281,13 @@ function getMp3Job(PDO $pdo, int $jobId): never
 function handleMp3Webhook(PDO $pdo): never
 {
     $raw = file_get_contents('php://input') ?: '';
-    if (REPLICATE_WEBHOOK_SECRET !== '') {
-        $sig = $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ?? '';
-        $expected = hash_hmac('sha256', $raw, REPLICATE_WEBHOOK_SECRET);
-        if (!hash_equals($expected, (string) $sig)) {
-            sendError('Firma de webhook inválida.', 403);
-        }
+    if (REPLICATE_WEBHOOK_SECRET === '') {
+        sendError('Webhook MP3 deshabilitado (REPLICATE_WEBHOOK_SECRET no configurado).', 403);
+    }
+    $sig = $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ?? '';
+    $expected = hash_hmac('sha256', $raw, REPLICATE_WEBHOOK_SECRET);
+    if (!hash_equals($expected, (string) $sig)) {
+        sendError('Firma de webhook inválida.', 403);
     }
 
     $payload = json_decode($raw, true);

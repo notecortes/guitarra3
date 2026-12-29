@@ -13,6 +13,7 @@ import { buildLessonPseudoSong } from './academy_view.js';
 import { renderChordDiagramSvg } from './changes_view.js';
 import { findPivotFingers } from '../config/chords.js';
 import { getStringFretMidi } from '../config/tunings.js';
+import { escapeHtml } from './html_utils.js';
 
 /**
  * Construye un ejercicio interactivo de calentamiento de 4 compases adaptado al nivel actual del alumno.
@@ -286,7 +287,7 @@ export class RoutineView {
             loopBars = 4;
             initialSpeed = 90;
             strumPattern = ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'];
-            stageSubtitle = `${activeBlock.exercise} · Haz primero 1 minuto de cambios abajo y luego 2 minutos con la banda.`;
+            stageSubtitle = `${escapeHtml(activeBlock.exercise)} · Haz primero 1 minuto de cambios abajo y luego 2 minutos con la banda.`;
         } else if (activeBlock.id === 'lesson' && activeBlock.lesson) {
             const built = buildLessonPseudoSong(activeBlock.lesson, user.preferred_tuning || 'Standard E');
             stageSong = built.pseudoSong;
@@ -296,13 +297,13 @@ export class RoutineView {
             pivotFingers = activeBlock.lesson.pivot_fingers || activeBlock.lesson.fretboard_json?.pivot_fingers || [];
             const pt = activeBlock.lesson.pro_trick;
             keyTip = pt ? `${pt.title} (${pt.source_method}): ${pt.body}` : (activeBlock.lesson.key_tip || '');
-            stageSubtitle = `Clase #${activeBlock.lesson.order_index}: ${activeBlock.lesson.objective || activeBlock.lesson.title}`;
+            stageSubtitle = `Clase #${activeBlock.lesson.order_index}: ${escapeHtml(activeBlock.lesson.objective || activeBlock.lesson.title)}`;
         } else if (activeBlock.id === 'repertoire' && activeBlock.song) {
             stageSong = activeBlock.song;
             loopBars = Math.min(16, stageSong.sync_notes_json?.total_bars || 16);
             initialSpeed = 80;
             strumPattern = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'];
-            stageSubtitle = `${stageSong.title} (${stageSong.artist}) · Bucle de 16 compases al 80% con Bajo y Batería (${stageSong.tuning}).`;
+            stageSubtitle = `${escapeHtml(stageSong.title)} (${escapeHtml(stageSong.artist)}) · Bucle de 16 compases al 80% con Bajo y Batería (${escapeHtml(stageSong.tuning)}).`;
         }
 
         const omcPair = activeBlock.id === 'warmup' ? activeBlock.one_minute_pair : null;
@@ -312,7 +313,7 @@ export class RoutineView {
             <div class="card routine-timer-bar">
                 <div>
                     <span class="badge badge-accent">Paso ${this.activeBlockIdx + 1} de 3</span>
-                    <strong id="routine-active-title">${activeBlock.title}</strong>
+                    <strong id="routine-active-title">${escapeHtml(activeBlock.title)}</strong>
                 </div>
                 <div class="routine-timer-controls">
                     <span class="timer-readout" id="routine-clock">${this.formatMmSs(this.remainingSec)}</span>
@@ -329,7 +330,7 @@ export class RoutineView {
                         <div class="block-head">
                             <span class="badge ${idx === this.activeBlockIdx ? 'badge-accent' : ''}">${b.minutes} min (${b.percentage}%)</span>
                             ${this.completedBlockFlags[idx] ? '<span class="badge badge-success">✓ Hecho</span>' : ''}
-                            <h3>${b.title}</h3>
+                            <h3>${escapeHtml(b.title)}</h3>
                         </div>
                         ${b.id === 'warmup' ? `
                             <p class="muted">${b.exercise}</p>
@@ -377,7 +378,7 @@ export class RoutineView {
                 <div class="panel-header-row">
                     <div>
                         <span class="badge badge-accent">${stageSong.bpm} BPM base · ${stageSong.tuning}</span>
-                        <h3>${stageSong.title}</h3>
+                        <h3>${escapeHtml(stageSong.title)}</h3>
                         <p class="muted">${stageSubtitle}</p>
                     </div>
                     <div class="routine-stage-jumps">

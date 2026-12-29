@@ -5,6 +5,7 @@
 
 import { analyzeAudioFileLocally } from '../dsp/mp3_local_analyzer.js';
 import { apiClient } from '../store/api_client.js';
+import { escapeHtml } from './html_utils.js';
 
 export class Mp3ImportView {
     /**
@@ -107,7 +108,7 @@ export class Mp3ImportView {
                 if (this.hooks.onOpenSong) this.hooks.onOpenSong(songId);
             });
         } catch (err) {
-            statusBox.innerHTML = `<p class="error-text">No se pudo procesar el audio: ${err.message}</p>`;
+            statusBox.innerHTML = `<p class="error-text">No se pudo procesar el audio: ${escapeHtml(err.message)}</p>`;
         } finally {
             submitBtn.disabled = false;
         }

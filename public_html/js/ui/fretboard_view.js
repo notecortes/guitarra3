@@ -45,6 +45,7 @@ export class FretboardView {
         this.notesLayer = null;
         this.scaleLayer = null;
         this.capoLayer = null;
+        this.lastNotesMarkup = '';
         this.renderBase();
     }
 
@@ -174,6 +175,7 @@ export class FretboardView {
         this.scaleLayer = this.svg.querySelector('.layer-scale');
         this.capoLayer = this.svg.querySelector('.layer-capo');
         this.notesLayer = this.svg.querySelector('.layer-notes');
+        this.lastNotesMarkup = '';
 
         this.svg.addEventListener('click', (e) => this.handleSvgClick(e));
         this.renderCapoAndScale();
@@ -316,6 +318,9 @@ export class FretboardView {
             `;
         }
 
-        this.notesLayer.innerHTML = markup;
+        if (markup !== this.lastNotesMarkup) {
+            this.lastNotesMarkup = markup;
+            this.notesLayer.innerHTML = markup;
+        }
     }
 }

@@ -14,6 +14,7 @@ import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { apiClient } from '../store/api_client.js';
 import { saveSongRealStems, deleteSongRealStems } from '../store/local_store.js';
+import { escapeHtml } from './html_utils.js';
 
 export class PlayerView {
     /**
@@ -116,14 +117,14 @@ export class PlayerView {
                         <span class="badge badge-accent">Nivel ${s.difficulty_level}</span>
                         <span class="badge">${s.genre.toUpperCase()}</span>
                         <span class="badge">${s.bpm} BPM · ${s.time_signature} · ${totalBars} compases (~${estMinutes}:${String(estSeconds).padStart(2, '0')})</span>
-                        <span class="badge">Afinación: ${s.tuning}</span>
+                        <span class="badge">Afinación: ${escapeHtml(s.tuning)}</span>
                         ${s.capo_fret > 0 ? `<span class="badge badge-warn">Capo Traste ${s.capo_fret}</span>` : ''}
                         ${hasRealAudio ? `<span class="badge badge-success">Audio Real Adjunto</span>` : ''}
                         <span class="badge badge-warn hidden" id="badge-mini-barre">🛡 Versión Mini-Cejilla activa (4 cuerdas)</span>
-                        <h2>${s.title} <span class="muted">— ${s.artist}</span></h2>
+                        <h2>${escapeHtml(s.title)} <span class="muted">— ${escapeHtml(s.artist)}</span></h2>
                     </div>
                     <div class="player-header-actions">
-                        <button type="button" class="btn btn-secondary" id="player-open-tuner">Afinar (${s.tuning})</button>
+                        <button type="button" class="btn btn-secondary" id="player-open-tuner">Afinar (${escapeHtml(s.tuning)})</button>
                         <button type="button" class="btn btn-ghost" id="player-toggle-names">Ver Trastes/Dedos</button>
                     </div>
                 </header>
@@ -270,7 +271,7 @@ export class PlayerView {
                     <div class="panel-header-row">
                         <div>
                             <h3>Audio Original Sin Voces y Sin Guitarra (Stems Locales / Backing Track)</h3>
-                            <p class="muted">Por derechos de autor la web no distribuye MP3 comerciales, pero puedes adjuntar directamente a <strong>${s.title}</strong> tus pistas separadas (Moises, Demucs <code>htdemucs_6s</code>, Lalal.ai) o un MP3 original con atenuación central.</p>
+                            <p class="muted">Por derechos de autor la web no distribuye MP3 comerciales, pero puedes adjuntar directamente a <strong>${escapeHtml(s.title)}</strong> tus pistas separadas (Moises, Demucs <code>htdemucs_6s</code>, Lalal.ai) o un MP3 original con atenuación central.</p>
                         </div>
                         ${hasRealAudio ? `<button type="button" class="btn btn-xs btn-danger-outline" id="btn-clear-real-audio">Quitar Audio Adjunto</button>` : ''}
                     </div>

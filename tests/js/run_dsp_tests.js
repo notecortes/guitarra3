@@ -142,6 +142,17 @@ export function runAllTests() {
         const wordCount = lesson.theory_md.trim().split(/\s+/).length;
         assert(wordCount >= 180, `Fase 2 Lección #${lesson.id}: theory_md tiene ${wordCount} palabras (mínimo 180)`);
         assert(unlockedForL.length >= 2 && unlockedForL.length <= 4, `Fase 2 Lección #${lesson.id}: requiere 2 a 4 canciones vinculadas (tiene ${unlockedForL.length})`);
+        for (const sid of unlockedForL) {
+            const songObj = SEED_SONGS.find((x) => x.id === sid);
+            assert(songObj, `Canción ID ${sid} vinculada a Clase #${lesson.id} no existe`);
+            if (lesson.id <= 16) {
+                assert(songObj.difficulty_level <= 1, `Clase #${lesson.id} (M0–M1) no debe desbloquear "${songObj.title}" (Nivel ${songObj.difficulty_level})`);
+            } else if (lesson.id <= 32) {
+                assert(songObj.difficulty_level <= 2, `Clase #${lesson.id} (M2–M3) no debe desbloquear "${songObj.title}" (Nivel ${songObj.difficulty_level})`);
+            } else if (lesson.id <= 56) {
+                assert(songObj.difficulty_level <= 3, `Clase #${lesson.id} (M4–M6) no debe desbloquear "${songObj.title}" (Nivel ${songObj.difficulty_level})`);
+            }
+        }
 
         const sig = JSON.stringify(fj.events.map((e) => [e.bar, e.beat, e.notes]));
         assert(!lessonSignatures.has(sig), `Ejercicio duplicado detectado en Lección #${lesson.id}`);

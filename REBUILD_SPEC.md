@@ -1,27 +1,32 @@
-# REBUILD_SPEC.md — Especificación Completa de Reconstrucción: GuitarLab Studio
+# REBUILD_SPEC.md — Especificación Completa de Reconstrucción: GuitarLab Studio (v4)
 
 > Documento autocontenido generado por ingeniería inversa a partir del estado **actual** del workspace.
-> Fuente de verdad: código real en disco (`guitarra3`). Cero secretos, tokens ni claves reales incluidos.
+> Fuente de verdad: código real en disco (`guitarra3`, **v4 · 9 módulos / 72 clases profundas**). Cero secretos, tokens ni claves reales incluidos.
 
 ---
 
 ## 1. Resumen del proyecto
 
-- **Nombre:** GuitarLab Studio
-- **Objetivo:** Plataforma web interactiva para aprender guitarra eléctrica de nivel 0 a avanzado en micro-sesiones diarias (10, 15, 20 o 30 minutos), funcionando tanto con backend PHP/MySQL como de forma 100% autónoma en el navegador (modo offline con `localStorage` + `IndexedDB`).
+- **Nombre:** GuitarLab Studio (v4 · Edición Indie & Rock ES/EN para Principiantes Absolutos)
+- **Objetivo:** Plataforma web interactiva para aprender guitarra eléctrica desde **cero absoluto** hasta nivel avanzado en micro-sesiones diarias (15, 20 o 30 minutos), funcionando tanto con backend PHP 8.2 + MySQL 8.0 como de forma 100% autónoma en el navegador (modo offline con `localStorage` + `IndexedDB`).
 - **Descripción funcional real implementada:**
-  - **Academia Curricular (`#/academy`, `#/academy/:id`):** 6 módulos ordenados, 42 clases progresivas con guías didácticas en Markdown seguro, 42 ejercicios únicos `v2` con bajo eléctrico y batería real, tarjeta de *Siguiente Paso Recomendado*, barras de progreso por módulo, *Diagnóstico Rápido de Nivel Inicial* (Niveles 0–5), escalera progresiva de 3 fases (`65% Técnica con Guía` → `85% Fluidez` → `100% Prueba Solo Banda`), claqueta de subdivisión (`Off` / `Negras` / `Corcheas`), *Modo Entrenador Alterno* (`1 vuelta Guía / 1 vuelta Solo Banda`), *Wait Mode* con micrófono y autoevaluación conectada a repetición espaciada SM-2.
-  - **Repertorio de 200 Canciones (`#/songs`, `#/player/:id`):** Catálogo filtrable por nivel (0–4), género (`rock`, `indie_uk`, `indie_es`, `custom`), afinación (8 afinaciones) y búsqueda de texto. Arreglos completos `v2` (64–108 compases) con coherencia armónica guitarra/bajo validada en las 200 canciones, 3 capas dinámicas (`basic`, `standard`, `full`), tablatura deslizante y mástil SVG de 22 trastes sincronizados mediante reloj hardware (`AudioContext.currentTime`).
-  - **Reproductor Avanzado:** Riff Repeater A–B con Auto-Speed (+5% cada 3 vueltas limpias) y bucles guardados, *Solo Acompañamiento (Mute Guitarra 1 Clic)*, mezclador multicanal de 4 stems (`guitar`, `drums`, `bass`, `other`) con Volumen/Mute/Solo, Asistente de Tono (ampli, pastilla, Gain/Bass/Mid/Treble/Reverb/Delay), transposición (-6 a +6 semitonos), velocidad (50%–125%), claqueta de subdivisión, entrenador alterno y carga local en `IndexedDB` de stems reales separados o MP3 único con atenuación central Mid/Side preservando graves (<180 Hz).
-  - **Entrenamiento Diario Guiado (`#/routine`):** Micro-sesión todo-en-uno (10/15/20/30 min) con cronómetro, escenario interactivo integrado (tablatura + mástil + banda) sin perder el reloj al cambiar entre Bloque 1 (Calentamiento + SRS, 20%), Bloque 2 (Clase del día en escalera 70/85/100%, 35%) y Bloque 3 (Canción aplicada desbloqueada, 45%).
-  - **Entrenador de Cambios de Acordes en 1 Minuto (`#/changes`):** Pares curados y libres con diagramas SVG de acordes, detección automática por micrófono (HPCP) o conteo manual, historial SVG y récords personales (PR).
-  - **Importador de MP3 (`#/mp3`):** Análisis DSP local en navegador (sin límite artificial de 32 compases) y soporte opcional en backend PHP para Replicate `htdemucs_6s` (cuando existe `REPLICATE_API_TOKEN`).
-  - **Afinador Cromático Global (`TunerModal`):** Accesible desde cualquier vista mediante el botón superior, algoritmo YIN en tiempo real, calibración A4 (`430–450 Hz`), 8 afinaciones y tonos de referencia por cuerda.
-  - **Gamificación y PWA:** XP, niveles (`floor(sqrt(xp / 120))`), racha diaria, modo zurdos global, compensación de latencia de audio y Service Worker *Network-First* (`guitarlab-shell-v5`).
+  - **Academia Curricular Modular (`#/academy`, `#/academy/:id`):** **9 módulos independientes (`mod_00.js`..`mod_08.js`) y 72 clases únicas `v3`** (8 clases por módulo, IDs `1..72`), cada una con `duration_min` (15–30 min), `difficulty_tag`, `objective`, `pro_trick` (`{ title, source_method, body }`), `theory_md` extenso en español claro (185–320 palabras, media 233), `step_by_step_plan` (exactamente 3 bloques con checklist), `troubleshooting` (mínimo 3 problemas reales y solución física), `pass_criteria`, `pivot_fingers`, `strum_pattern`, y `fretboard_json.version = 3` (ejercicios únicos de 4–8 compases con bajo + batería y 3 `practice_stages`: `65% Guía` → `85% Fluidez` → `100% Solo Banda`).
+  - **Ayudas Visuales para Principiantes:**
+    - **Profesor Visual Animado (`lesson_animator.js`):** Escenas SVG + CSS animadas (`pick_45`, `fret_pressure`, `tab_decoder`, `pivot_fingers`, `pendulum_strum`, `power_chord`, `barre_bridge`, `arpeggio_hand`, `bending_vibrato`, `legato_slide`, `palm_mute`) y traductor en español sencillo en tiempo real (`translateEventToPlainSpanish`).
+    - **Widget Interactivo SVG de Anatomía Eléctrica (`guitar_anatomy_widget.js`):** 8 zonas clicables (clavijero, cejuela, trastes, pastilla mástil, pastilla puente, selector, volumen/tono, puente) con ajustes Indie vs Rock integrado en Módulo 0.
+    - **Guía Visual "Mano Péndulo" (Strumming Bar):** Barra superior sincronizada al reloj de `audio_engine.js` con flechas `↓`, `↑` y golpes fantasma `(↓)`/`(↑)` en gris tenue.
+    - **Tarjeta "El Truco Clave"**, Checklist de sesión de 15–30 min, acordeón *"¿Suena mal? Solución rápida"* y *Criterio de Superación*.
+  - **Repertorio de 200 Canciones (`#/songs`, `#/player/:id`):** Catálogo Indie & Rock ES/EN filtrable por nivel (0–4), género (`rock`, `indie_uk`, `indie_es`, `custom`), afinación (8 afinaciones) y búsqueda de texto. Las 200 canciones están vinculadas en `SEED_UNLOCK_MAP` (2 a 4 canciones por cada una de las 72 clases). Arreglos completos `v2` (64–108 compases) con coherencia armónica guitarra/bajo validada, 3 capas (`basic`, `standard`, `full`), y **Capa Anti-Cejilla (`mini_barre`)** automática para `F`, `Bm`, `F#m` y `Bb` (`*_mini` en 4 cuerdas) compatible con afinaciones Standard/Drop/Open.
+  - **Reproductor Avanzado:** Riff Repeater A–B con Auto-Speed (+5% cada 3 vueltas limpias) y bucles guardados, *Solo Acompañamiento (Mute Guitarra 1 Clic)*, mezclador multicanal de 4 stems (`guitar`, `drums`, `bass`, `other`) con Volumen/Mute/Solo, Asistente de Tono, transposición (-6 a +6 semitonos), velocidad (50%–125%), claqueta de subdivisión, entrenador alterno (`1 Guía / 1 Solo Banda`) y carga local en `IndexedDB` de stems reales separados o MP3 único con atenuación central Mid/Side preservando graves (<180 Hz).
+  - **Entrenamiento Diario Guiado (`#/routine`):** Micro-sesión regla 70/30 (15/20/30 min) con cronómetro, escenario interactivo integrado (tablatura + mástil + banda), Bloque 1 (Calentamiento + SRS + One-Minute Changes, 20%), Bloque 2 (Clase del día en escalera con *Truco Clave*, 30%) y Bloque 3 (Canción Indie/Rock desbloqueada con filtro `Todos / ES / EN`, 50%).
+  - **Entrenador de Cambios de Acordes en 1 Minuto (`#/changes`):** Detección automática de **Dedos Pivote (`Anchor Fingers`)** con halo dorado y etiqueta `"★ Dedo Pivote (no levantar)"`, toggle **"Modo Air Changes"** (caer a tiempo sobre beat 1), detección por micrófono (HPCP) o manual, historial SVG y récords personales (PR).
+  - **Importador de MP3 (`#/mp3`):** Análisis DSP local en navegador y soporte opcional en backend PHP para Replicate `htdemucs_6s`.
+  - **Afinador Cromático Global (`TunerModal`):** Algoritmo YIN en tiempo real, calibración A4 (`430–450 Hz`), 8 afinaciones y tonos de referencia.
+  - **Gamificación y PWA:** XP, niveles (`floor(sqrt(xp / 120))`), racha diaria, modo zurdos global, compensación de latencia y Service Worker *Network-First* (`guitarlab-shell-v9` con precarga completa de los 9 módulos y animaciones).
 - **Alcance final vs. inicial:**
   - Frontend **100% HTML5, CSS3 y Vanilla JavaScript (ES6 Modules)** sin Node.js, npm, bundler, Angular, React ni Tailwind.
-  - Backend **PHP 8.2 + MySQL 8.0** opcional con paridad total de hosting compartido (`.htaccess`), más fallback completo en `LocalStore` (`localStorage` + `IndexedDB`).
-  - Sin MP3 comerciales embebidos (respeto de copyright); incluye síntesis física Karplus-Strong afinada (<10 cents), batería espectral y bajo eléctrico, más carga local de stems/MP3 del usuario y script Python opcional `scripts/separate_stems.py` (Demucs).
+  - Backend **PHP 8.2 + MySQL 8.0** opcional con paridad total de hosting compartido (`.htaccess`) y fallback completo en `LocalStore` (`localStorage` + `IndexedDB`).
+  - Sin MP3 comerciales embebidos; incluye síntesis física Karplus-Strong afinada (<10 cents), batería espectral y bajo eléctrico, más carga local de stems/MP3 del usuario y `scripts/separate_stems.py` (Demucs).
 
 ---
 
@@ -40,15 +45,15 @@
   - Sin Composer ni frameworks PHP
 - **Base de datos:**
   - MySQL `8.0` (`--character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci`)
-  - 11 tablas InnoDB con índices compuestos y `FULLTEXT` sobre `songs(title, artist)`
+  - 12 tablas InnoDB con índices compuestos y `FULLTEXT` sobre `songs(title, artist)`
 - **Contenedores / Runtime local:**
   - Docker Compose (`docker-compose.yml`): servicio `web` (`guitarlab_web`, puerto host `8060` → contenedor `80`) y servicio `database` (`guitarlab_db`, puerto host `3307` → contenedor `3306`)
 - **Utilidades y testing:**
-  - Python 3 (opcional solo para `scripts/separate_stems.py` con `demucs` / modelo `htdemucs_6s`)
-  - Tests JS ESM en navegador: `tests/js/test_runner.html` + `tests/js/run_dsp_tests.js` (ejecutable en Chrome headless sin Node.js)
+  - Python 3: `scripts/sync_curriculum_to_sql.py` (validador estricto y sincronizador de `mod_00..08.js` → `catalog_seed.js` + `sql/03_seed_curriculum.sql`) y `scripts/separate_stems.py` (opcional con `demucs` / `htdemucs_6s`)
+  - Tests JS ESM en navegador: `tests/js/test_runner.html` + `tests/js/run_dsp_tests.js` (**12 suites** en Chrome headless sin Node.js)
   - Tests PHP CLI: `tests/php/run_api_tests.php`
 - **Servicios externos / APIs opcionales:**
-  - Replicate API (`https://api.replicate.com/v1/predictions`) — **opcional**, usada solo si se define `REPLICATE_API_TOKEN` en `.env` para separación de stems MP3 en la nube (`htdemucs_6s`). Si está vacía, funciona al 100% con DSP local en navegador.
+  - Replicate API (`https://api.replicate.com/v1/predictions`) — **opcional**, solo si se define `REPLICATE_API_TOKEN` en `.env`.
 
 ---
 
@@ -56,106 +61,120 @@
 
 ```text
 .
-├── .env  # archivo local (NO incluir valores secretos; actualmente rastreado en git con valores de ejemplo)
-├── .env.example  # plantilla de variables de entorno
-├── .gitignore  # ignora archivos locales de .projectmem
-├── SPEC.md  # especificación original auditada y ampliada
-├── docker/
-├── docker-compose.yml  # orquestación Docker local (PHP 8.2 Apache :8060 + MySQL 8.0 :3307)
-  ├── php/
-    ├── Dockerfile  # imagen php:8.2-apache con pdo_mysql, mbstring, fileinfo, rewrite, headers
+├── .env                                   # archivo local (NO incluir valores secretos)
+├── .env.example                           # plantilla de variables de entorno
+├── .gitignore
+├── REBUILD_SPEC.md                        # este documento de reconstrucción v4
+├── SPEC.md                                # especificación original auditada
+├── docker-compose.yml                     # Docker local (PHP 8.2 Apache :8060 + MySQL 8.0 :3307)
+├── docker/php/Dockerfile                  # imagen php:8.2-apache con pdo_mysql, mbstring, fileinfo, rewrite, headers
 ├── public_html/
-  ├── .htaccess
-  ├── api/
-    ├── auth.php
-    ├── config.php
-    ├── controllers/
-      ├── ChordChangesController.php
-      ├── CurriculumController.php
-      ├── Mp3JobsController.php
-      ├── ProgressController.php
-      ├── RoutineSrsController.php
-      ├── SongsController.php
-    ├── db.php
-    ├── helpers.php
-    ├── index.php
-    ├── storage/
-      ├── .htaccess
-  ├── css/
-    ├── components.css
-    ├── layout.css
-    ├── tokens.css
-  ├── index.html
-  ├── js/
-    ├── audio/
-      ├── audio_engine.js  # reloj hardware Web Audio, claqueta subdivisión, entrenador alterno, Wait Mode
-      ├── stems_mixer.js
-      ├── synth_guitar.js  # síntesis física Karplus-Strong con filtro allpass Thiran (<10 cents)
-      ├── synth_rhythm.js  # batería acústica filtrada, bajo eléctrico, teclado y claqueta de 3 niveles
-      ├── worklet_timeshift.js
-    ├── config/
-      ├── chords.js
-      ├── song_arrangements.js
-      ├── tone_defaults.js
-      ├── tunings.js
-    ├── dsp/
-      ├── chord_hpcp.js
-      ├── mic_input.js
-      ├── mp3_local_analyzer.js
-      ├── pitch_yin.js
-    ├── main.js
-    ├── store/
-      ├── api_client.js  # cliente unificado PHP API / LocalStore + adaptador ensureProLesson v2
-      ├── catalog_seed.js  # espejo JS offline de módulos/lecciones/canciones/unlock map [GENERADO]
-      ├── local_store.js
-      ├── srs_engine.js
-    ├── ui/
-      ├── academy_view.js  # academia 6 módulos / 42 clases, diagnóstico de nivel y escalera 3 fases
-      ├── changes_view.js
-      ├── dashboard_view.js
-      ├── fretboard_view.js
-      ├── mp3_import_view.js
-      ├── player_view.js
-      ├── routine_view.js  # entrenamiento diario guiado 10/15/20/30 min con mástil y banda integrados
-      ├── songs_view.js
-      ├── tablature_view.js
-      ├── tuner_modal.js
-  ├── manifest.json
-  ├── sw.js  # Service Worker Network-First (guitarlab-shell-v5)
+│   ├── .htaccess
+│   ├── index.html                         # shell SPA con contadores dinámicos (72 clases, 200 canciones)
+│   ├── manifest.json
+│   ├── sw.js                              # Service Worker Network-First (guitarlab-shell-v9, precarga mod_00..08 + html_utils + lesson_animator)
+│   ├── api/
+│   │   ├── auth.php
+│   │   ├── config.php
+│   │   ├── db.php
+│   │   ├── helpers.php
+│   │   ├── index.php
+│   │   ├── storage/.htaccess
+│   │   └── controllers/
+│   │       ├── ChordChangesController.php
+│   │       ├── CurriculumController.php
+│   │       ├── Mp3JobsController.php
+│   │       ├── ProgressController.php
+│   │       ├── RoutineSrsController.php   # rutina 70/30 (15/20/30 min)
+│   │       └── SongsController.php
+│   ├── css/
+│   │   ├── components.css                 # estilos v4 (Mano Péndulo, Truco Clave, Anatomía SVG, Pivote, Mini-Cejilla)
+│   │   ├── layout.css
+│   │   └── tokens.css
+│   └── js/
+│       ├── main.js                        # router hash + contadores dinámicos SEED_LESSONS.length
+│       ├── audio/
+│       │   ├── audio_engine.js            # reloj hardware Web Audio, claqueta, entrenador alterno, Wait Mode
+│       │   ├── stems_mixer.js
+│       │   ├── synth_guitar.js            # síntesis Karplus-Strong con filtro allpass Thiran (<10 cents)
+│       │   ├── synth_rhythm.js            # batería espectral, bajo eléctrico, teclado, claqueta 3 niveles
+│       │   └── worklet_timeshift.js
+│       ├── config/
+│       │   ├── chords.js                  # acordes + MINI_BARRE_VARIANTS + resolveChordDefinition + findPivotFingers
+│       │   ├── song_arrangements.js       # arreglos v2 de 200 canciones + SIGNATURE_BLUEPRINTS ES/EN
+│       │   ├── tone_defaults.js
+│       │   └── tunings.js
+│       ├── dsp/
+│       │   ├── chord_hpcp.js
+│       │   ├── mic_input.js
+│       │   ├── mp3_local_analyzer.js
+│       │   └── pitch_yin.js
+│       ├── store/
+│       │   ├── api_client.js              # API / LocalStore + ensureProLesson() v3 (9 módulos / 72 clases)
+│       │   ├── catalog_seed.js            # re-exporta curriculum/index.js + SEED_UNLOCK_MAP + SEED_SONGS [GENERADO]
+│       │   ├── local_store.js
+│       │   ├── srs_engine.js
+│       │   └── curriculum/                # currículo modular v4 (9 archivos independientes + agregador)
+│       │       ├── index.js               # exporta SEED_MODULES (9) y SEED_LESSONS (72)
+│       │       ├── mod_00.js              # Módulo 0: Primer Contacto Eléctrico (Clases 1–8)
+│       │       ├── mod_01.js              # Módulo 1: Primeros Acordes y Cambios Sin Sufrir (Clases 9–16)
+│       │       ├── mod_02.js              # Módulo 2: Mano Péndulo, Ritmo Indie y Acordes Esenciales (Clases 17–24)
+│       │       ├── mod_03.js              # Módulo 3: Guitarra Eléctrica Rock: Power Chords y Palm Mute (Clases 25–32)
+│       │       ├── mod_04.js              # Módulo 4: El Puente Anti-Cejilla (Clases 33–40)
+│       │       ├── mod_05.js              # Módulo 5: Sonido Indie Moderno: Arpegios, Tríadas y Groove (Clases 41–48)
+│       │       ├── mod_06.js              # Módulo 6: Primeros Solos: Pentatónica y Expresión (Clases 49–56)
+│       │       ├── mod_07.js              # Módulo 7: Navegación del Mástil y Técnicas Intermedias (Clases 57–64)
+│       │       └── mod_08.js              # Módulo 8: Dominio Eléctrico y Repertorio Avanzado (Clases 65–72)
+│       └── ui/
+│           ├── academy_view.js            # Academia 9 módulos/72 clases, Truco Clave, Checklist, Mano Péndulo
+│           ├── changes_view.js            # Cambios 1-Min + halo Dedo Pivote + modo Air Changes
+│           ├── dashboard_view.js          # panel con contadores dinámicos
+│           ├── fretboard_view.js          # mástil SVG 22 trastes + dedos pivote
+│           ├── guitar_anatomy_widget.js   # widget SVG interactivo de 8 partes de la guitarra eléctrica
+│           ├── html_utils.js              # utilidad escapeHtml() anti-XSS para vistas UI
+│           ├── lesson_animator.js         # escenas SVG animadas + traductor a español sencillo
+│           ├── mp3_import_view.js
+│           ├── player_view.js             # reproductor 200 canciones + toggle Mini-Cejilla
+│           ├── routine_view.js            # rutina diaria 70/30 (15/20/30 min) con filtro ES/EN
+│           ├── songs_view.js
+│           ├── tablature_view.js          # tablatura deslizante sincronizada con Mano Péndulo
+│           └── tuner_modal.js
 ├── scripts/
-  ├── separate_stems.py  # utilidad opcional local con Meta Demucs htdemucs_6s
-├── seed_songs.sql  # semilla base original de 200 canciones (duplicada en sql/02_seed_songs.sql)
+│   ├── build_v3_curriculum.py             # script histórico v3
+│   ├── build_v4_curriculum.py             # script histórico scaffolding Fase 1 v4
+│   ├── separate_stems.py                  # utilidad opcional local con Meta Demucs htdemucs_6s
+│   └── sync_curriculum_to_sql.py          # validador y sincronizador oficial v4 (mod_00..08 → catalog_seed + SQL)
+├── seed_songs.sql                         # copia original de 02_seed_songs.sql
 ├── sql/
-  ├── 01_schema.sql  # esquema relacional MySQL 8.0 (11 tablas)
-  ├── 02_seed_songs.sql  # semilla SQL de 200 canciones
-  ├── 03_seed_curriculum.sql  # semilla generada: 6 módulos, 42 lecciones v2, 200 enlaces [GENERADO]
-  ├── 04_seed_song_charts.sql  # semilla generada: charts JSON v2 de 200 canciones (10.5 MB) [GENERADO]
-├── tests/
-  ├── js/
-    ├── run_dsp_tests.js  # suite de 8 verificaciones ESM en navegador
-    ├── test_runner.html
-  ├── php/
-    ├── run_api_tests.php  # suite CLI PHP de XP y SM-2
+│   ├── 01_schema.sql                      # esquema relacional MySQL 8.0 (12 tablas)
+│   ├── 02_seed_songs.sql                  # semilla SQL de 200 canciones
+│   ├── 03_seed_curriculum.sql             # semilla generada v4: 9 módulos, 72 clases v3, 246 enlaces [GENERADO]
+│   └── 04_seed_song_charts.sql            # semilla generada: charts JSON v2 de 200 canciones [GENERADO]
+└── tests/
+    ├── js/
+    │   ├── run_dsp_tests.js               # suite de 12 verificaciones ESM en navegador
+    │   └── test_runner.html
+    └── php/
+        └── run_api_tests.php              # suite CLI PHP de XP y SM-2
 ```
 
 ---
 
 ## 4. Código fuente completo
 
-Incluye el contenido **íntegro** de **56 archivos fuente** (494.1 KB sin resumir).
+Incluye el código fuente **íntegro** de todos los módulos lógicos, audio, DSP, UI, PHP, CSS, tests y scripts. Los archivos de datos masivos del currículo (`mod_00.js`..`mod_08.js`), el espejo generado `catalog_seed.js` y `sql/03_seed_curriculum.sql` se resumen por tamaño para mantener el documento legible (el esquema exacto y validador están íntegros en `scripts/sync_curriculum_to_sql.py` y `public_html/js/store/curriculum/index.js`):
 
-> **Archivos de datos generados omitidos literalmente por tamaño** (con su estructura documentada debajo):
-> - `sql/04_seed_song_charts.sql` (10.5 MB, 208 líneas): `UPDATE songs SET sync_notes_json = ... WHERE title = ...;` para las 200 canciones. En frontend, `ensureSongChart(song)` en `public_html/js/store/srs_engine.js` + `public_html/js/config/song_arrangements.js` reconstruyen los mismos arreglos v2 en memoria sin necesitar ese SQL de 10.5 MB.
-> - `sql/03_seed_curriculum.sql` (308 KB, 258 líneas): `INSERT` de 6 `modules`, 42 `lessons` v2 y 200 pares `lesson_unlocked_songs`.
-> - `public_html/js/store/catalog_seed.js` (391 KB, 12 líneas): exporta los mismos 6 módulos, 42 lecciones v2, `SEED_UNLOCK_MAP` y 200 `SEED_SONGS` para modo offline/enriquecimiento cliente.
-> - `SPEC.md` (especificación inicial previa) y `seed_songs.sql` (duplicado exacto de `sql/02_seed_songs.sql`, que sí se incluye íntegro abajo).
-
-### Estructura de `public_html/js/store/catalog_seed.js`
-
-- `SEED_MODULES` (inicio): `[{"id": 1, "order_index": 0, "slug": "primer-contacto", "title": "Módulo 0: Primer Contacto y Control del Instrumento", "level": 0, "description": "Postura, afinación, lectura de tablatura, independencia de dedos y primeros riffs con power chords.", "badge_name": "Chispa Eléctrica"}, {"id": 2, "order_index": 1, "slug": "acordes-abiertos-ritmo", "title": "Módulo 1: Acordes Abiertos y Ritmo Indie", "level": 1, "description": "Acordes mayores/menores abiertos, cambios en 1 minuto, rasgueos indie/ro...`
-- `SEED_LESSONS` (inicio): `[{"id": 1, "module_id": 1, "order_index": 1, "slug": "anatomia-postura-pua", "title": "Anatomía, postura y sujeción de la púa", "objective": "Tocar tus primeras notas graves sin tensión en hombro, muñeca ni pulgar.", "theory_md": "## Objetivo de hoy\nTocar tus primeras notas graves sin tensión en hombro, muñeca ni pulgar.\n\n## Técnica paso a paso\n- **Paso 1:** Apoya la guitarra sobre tu muslo derecho (o izquierdo en postura clásica) manteniendo la espalda recta y el mástil ligeramente inclinad...`
-- `SEED_UNLOCK_MAP` (inicio): `{"1": [4, 8, 20, 24, 28], "2": [18, 36], "3": [21, 23, 25, 29, 33, 37], "4": [10, 22, 30, 34, 38], "5": [1, 2, 3, 16, 26, 27, 32], "6": [7, 11, 12, 15, 17, 19, 31, 35, 39, 40], "7": [5, 6, 9, 13, 14], "8": [42, 58, 62, 66, 74, 76, 80], "9": [41, 61, 69, 75], "10": [46, 48, 56, 60, 64, 68, 70, 72, 78], "11": [43, 45, 47, 57, 59, 63, 65, 71, 73, 79], "12": [44, 50], "13": [49, 51, 77], "14": [52, 53, 54, 55, 67], "15": [92, 96, 100, 112, 116, 120], "16": [85, 89, 101, 109, 113, 117], "17": [103, 1...`
-- `SEED_SONGS` (inicio): `[{"id": 1, "title": "Seven Nation Army", "artist": "The White Stripes", "genre": "rock", "difficulty_level": 0, "bpm": 124, "time_signature": "4/4", "tuning": "Standard E", "capo_fret": 0, "is_custom": 0, "tone_preset_json": {"amp": "fuzz", "pickup": "bridge", "reverb": 15}, "stems_json": {"mode": "synth", "duration_sec": 44, "tracks": {"guitar": {"url": null, "gain": 1.0}, "drums": {"url": null, "gain": 0.9}, "bass": {"url": null, "gain": 0.85}, "other": {"url": null, "gain": 0.65}}}, "sync_not...`
+- `public_html/js/store/curriculum/mod_00.js` (859 líneas, 70,443 bytes)
+- `public_html/js/store/curriculum/mod_01.js` (1787 líneas, 101,277 bytes)
+- `public_html/js/store/curriculum/mod_02.js` (871 líneas, 103,094 bytes)
+- `public_html/js/store/curriculum/mod_03.js` (833 líneas, 87,775 bytes)
+- `public_html/js/store/curriculum/mod_04.js` (817 líneas, 90,323 bytes)
+- `public_html/js/store/curriculum/mod_05.js` (855 líneas, 88,881 bytes)
+- `public_html/js/store/curriculum/mod_06.js` (799 líneas, 71,168 bytes)
+- `public_html/js/store/curriculum/mod_07.js` (832 líneas, 76,624 bytes)
+- `public_html/js/store/curriculum/mod_08.js` (836 líneas, 78,128 bytes)
+- `public_html/js/store/catalog_seed.js` (11 líneas, 56,602 bytes)
+- `sql/03_seed_curriculum.sql` (1081 líneas, 538,645 bytes)
 
 ### `.env.example`
 
@@ -1636,11 +1655,13 @@ function getDashboardStats(PDO $pdo): never
     );
     $sessStmt->execute(['uid' => $uid]);
 
+    $lessonsTotal = max(72, (int) $pdo->query('SELECT COUNT(*) FROM lessons')->fetchColumn());
+
     sendJson([
         'user' => $user,
         'summary' => [
             'lessons_completed' => $lessonsDone,
-            'lessons_total' => 42,
+            'lessons_total' => $lessonsTotal,
             'songs_practiced' => $songsPracticed,
             'songs_total' => 200,
             'total_practice_minutes' => (int) round($totalPracticeSec / 60),
@@ -1649,7 +1670,6 @@ function getDashboardStats(PDO $pdo): never
         'recent_activity' => $sessStmt->fetchAll(),
     ]);
 }
-
 ```
 
 ### `public_html/api/controllers/SongsController.php`
@@ -3265,6 +3285,534 @@ select {
     border-radius: var(--radius-sm);
 }
 
+/* v3: Dedos Pivote, Truco Clave, Air Changes y 1-Min Changes integrado */
+.badge-pivot {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.55);
+}
+
+.pivot-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+}
+
+.key-tip-banner {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fef3c7;
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.air-changes-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.85rem;
+}
+
+.inline-omc-card {
+    border-color: rgba(251, 191, 36, 0.45);
+}
+
+.inline-omc-diagrams {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.fret-note-pivot {
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+}
+
+/* Profesor Visual Animado, Guía desde Cero, 4 Tareas y Traductor en Vivo */
+.zero-beginner-card {
+    background: linear-gradient(135deg, #1b2234 0%, #111827 100%);
+    border-color: rgba(251, 191, 36, 0.45);
+}
+
+.zero-guide-list {
+    margin: 0.4rem 0 0.75rem 1.15rem;
+    padding: 0;
+    line-height: 1.55;
+}
+
+.zero-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.9rem;
+}
+
+.zero-info-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+}
+
+.zero-info-box h4 {
+    margin: 0 0 0.5rem;
+}
+
+.zero-info-box ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.interactive-tab-sandbox {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.tab-demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.lesson-explain-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.15rem;
+    align-items: start;
+}
+
+@media (max-width: 920px) {
+    .lesson-explain-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lesson-visual-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.lesson-anim-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem;
+}
+
+.lesson-anim-head h4 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 0.95rem;
+}
+
+.anim-demo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+}
+
+.lesson-anim-caption {
+    margin: 0.5rem 0 0;
+    font-size: 0.84rem;
+}
+
+.lesson-tasks-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+}
+
+.lesson-tasks-box h4 {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+}
+
+.lesson-tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.lesson-task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+    cursor: pointer;
+}
+
+.lesson-task-item input[type="checkbox"] {
+    margin-top: 0.25rem;
+    accent-color: var(--accent-success);
+    width: 16px;
+    height: 16px;
+}
+
+.lesson-task-item p {
+    margin: 0.15rem 0 0;
+    font-size: 0.84rem;
+}
+
+.live-translator-banner {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--border-strong);
+    color: #e0f2fe;
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.95rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+/* Animaciones SVG suaves sin librerías */
+@keyframes pickStroke {
+    0%, 100% { transform: translateY(0px); }
+    45% { transform: translateY(34px); }
+    55% { transform: translateY(34px); }
+}
+
+@keyframes stringVibrate {
+    0%, 40%, 100% { transform: translateY(0px); }
+    48% { transform: translateY(2.5px); }
+    54% { transform: translateY(-2.5px); }
+    62% { transform: translateY(1.5px); }
+    70% { transform: translateY(-1px); }
+}
+
+@keyframes pulseOk {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+@keyframes playheadScan {
+    0% { transform: translateX(0px); }
+    100% { transform: translateX(260px); }
+}
+
+@keyframes pendulumArm {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(52px); }
+}
+
+@keyframes fingerHop {
+    0%, 35%, 100% { transform: translate(0px, 0px); }
+    55%, 85% { transform: translate(58px, 0px); }
+}
+
+@keyframes slideBox {
+    0%, 30%, 100% { transform: translateX(0px); }
+    55%, 85% { transform: translateX(85px); }
+}
+
+@keyframes bendPush {
+    0%, 25%, 100% { transform: translateY(0px); }
+    55%, 80% { transform: translateY(-20px); }
+}
+
+.anim-pick-stroke { animation: pickStroke 1.6s ease-in-out infinite; }
+.anim-string-vibrate { animation: stringVibrate 1.6s linear infinite; }
+.anim-pulse-ok { animation: pulseOk 1.5s ease-in-out infinite; }
+.anim-playhead-scan { animation: playheadScan 3.2s linear infinite; }
+.anim-pendulum-arm { animation: pendulumArm 1.1s ease-in-out infinite; }
+.anim-finger-hop { animation: fingerHop 2.2s ease-in-out infinite; }
+.anim-palm-rest { animation: pulseOk 1.8s ease-in-out infinite; }
+.anim-slide-box { animation: slideBox 2.4s ease-in-out infinite; }
+.anim-bend-push { animation: bendPush 2.2s ease-in-out infinite; }
+
+/* ============================================================================
+   v4 Fase 1: Tarjeta El Truco Clave, Troubleshooting, Criterio de Superación,
+   Barra Mano Péndulo DOM en Vivo y Widget SVG de Anatomía Eléctrica
+   ============================================================================ */
+
+.step-plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.15rem;
+}
+
+.pro-trick-highlight-card {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.16) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 2px solid rgba(251, 191, 36, 0.65);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1.05rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 6px 18px rgba(251, 191, 36, 0.08);
+}
+
+.pro-trick-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.35rem;
+}
+
+.pro-trick-highlight-card h4 {
+    margin: 0 0 0.25rem;
+    color: #fef08a;
+    font-size: 1.02rem;
+}
+
+.pro-trick-highlight-card p {
+    margin: 0;
+    color: #f8fafc;
+    font-size: 0.92rem;
+    line-height: 1.48;
+}
+
+.troubleshooting-box {
+    background: var(--bg-elevated);
+    border: 1px solid rgba(249, 115, 22, 0.45);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.85rem;
+}
+
+.troubleshooting-box summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #fdba74;
+    font-size: 0.92rem;
+    user-select: none;
+}
+
+.troubleshooting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.65rem;
+}
+
+.troubleshooting-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+}
+
+.troubleshooting-item strong {
+    display: block;
+    color: #fde68a;
+    font-size: 0.88rem;
+    margin-bottom: 0.2rem;
+}
+
+.troubleshooting-item p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.pass-criteria-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.95rem;
+    margin-top: 0.85rem;
+}
+
+.pass-criteria-box p {
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+/* Barra Mano Péndulo DOM sincronizada en vivo */
+.pendulum-strum-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: #10192b;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 0.65rem;
+}
+
+.pendulum-bar-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.82rem;
+}
+
+.pendulum-slots-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.pendulum-slot {
+    min-width: 44px;
+    padding: 0.3rem 0.45rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+}
+
+.pendulum-slot .pendulum-arrow {
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #38bdf8;
+}
+
+.pendulum-slot.is-ghost .pendulum-arrow {
+    color: rgba(148, 163, 184, 0.45);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.pendulum-slot .pendulum-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.pendulum-slot.is-active {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fbbf24;
+    transform: translateY(-2px) scale(1.06);
+}
+
+.pendulum-slot.is-active .pendulum-arrow,
+.pendulum-slot.is-active .pendulum-count {
+    color: #fbbf24;
+}
+
+/* Diagrama Interactivo SVG de Anatomía de la Guitarra Eléctrica */
+.guitar-anatomy-widget {
+    border-color: rgba(56, 189, 248, 0.45);
+    margin-bottom: 1rem;
+}
+
+.anatomy-pills-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.65rem 0;
+}
+
+.anatomy-svg-stage {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
+}
+
+.anatomy-guitar-svg {
+    width: 100%;
+    min-width: 520px;
+    max-height: 230px;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-sm);
+}
+
+.anatomy-clickable {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.anatomy-clickable:hover {
+    opacity: 0.9;
+}
+
+.anatomy-detail-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
+}
+
+.anatomy-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.45rem;
+}
+
+.anatomy-detail-header h4 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.anatomy-what {
+    margin: 0 0 0.7rem;
+    line-height: 1.5;
+}
+
+.anatomy-styles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+}
+
+.anatomy-style-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.75rem;
+}
+
+.anatomy-style-box.indie-box {
+    border-left: 3px solid #38bdf8;
+}
+
+.anatomy-style-box.rock-box {
+    border-left: 3px solid #f97316;
+}
+
+.anatomy-style-box strong {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.anatomy-style-box p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.anatomy-tip {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #fef3c7;
+}
 ```
 
 ### `public_html/css/layout.css`
@@ -3464,7 +4012,7 @@ body {
 
             <nav class="main-nav" aria-label="Navegación principal">
                 <button type="button" class="nav-btn" data-route="dashboard">Panel</button>
-                <button type="button" class="nav-btn" data-route="academy">Academia (42)</button>
+                <button type="button" class="nav-btn" data-route="academy" id="nav-btn-academy">Academia (72)</button>
                 <button type="button" class="nav-btn" data-route="songs">Repertorio (200)</button>
                 <button type="button" class="nav-btn" data-route="routine">Rutina Hoy</button>
                 <button type="button" class="nav-btn" data-route="changes">Cambios 1-Min</button>
@@ -3487,7 +4035,6 @@ body {
     <script type="module" src="./js/main.js"></script>
 </body>
 </html>
-
 ```
 
 ### `public_html/js/audio/audio_engine.js`
@@ -5320,7 +5867,7 @@ export async function createTimePitchWorklet(audioCtx) {
 
 ### `public_html/js/config/chords.js`
 
-```javascript
+```js
 /**
  * Diccionario de acordes, digitaciones para diagrama/mástil, clases de altura (chroma)
  * para detección polifónica y pares curados del Entrenador de Cambios en 1 Minuto.
@@ -5369,6 +5916,20 @@ export const CHORD_LIBRARY = {
     'Bb5': { name: 'Bb5', label: 'Power Chord Bb5', frets: [-1, 1, 3, 3, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['Bb', 'F'] },
     'Ab5': { name: 'Ab5', label: 'Power Chord Ab5', frets: [4, 6, 6, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], pitchClasses: ['Ab', 'Eb'] },
     'Db5': { name: 'Db5', label: 'Power Chord Db5', frets: [-1, 4, 6, 6, -1, -1], fingers: [0, 1, 3, 4, 0, 0], pitchClasses: ['C#', 'Ab'] },
+    Fmaj7: { name: 'Fmaj7', label: 'Fa maj7 (puente sin cejilla)', frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], pitchClasses: ['F', 'A', 'C', 'E'] },
+    Asus2: { name: 'Asus2', label: 'La sus2 (Indie)', frets: [-1, 0, 2, 2, 0, 0], fingers: [0, 0, 1, 2, 0, 0], pitchClasses: ['A', 'B', 'E'] },
+    Asus4: { name: 'Asus4', label: 'La sus4', frets: [-1, 0, 2, 2, 3, 0], fingers: [0, 0, 1, 2, 3, 0], pitchClasses: ['A', 'D', 'E'] },
+};
+
+/**
+ * Variantes simplificadas Anti-Cejilla (Mini-Cejilla en 4 cuerdas agudas) para principiantes.
+ * Se activan automáticamente en la capa básica del reproductor sin alterar afinaciones Drop/Open.
+ */
+export const MINI_BARRE_VARIANTS = {
+    F: { name: 'F_mini', base: 'F', label: 'Fa Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 3, 2, 1, 1], fingers: [0, 0, 3, 2, 1, 1], pitchClasses: ['F', 'A', 'C'] },
+    Bm: { name: 'Bm_mini', base: 'Bm', label: 'Sim Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 4, 4, 3, 2], fingers: [0, 0, 3, 4, 2, 1], pitchClasses: ['B', 'D', 'F#'] },
+    'F#m': { name: 'F#m_mini', base: 'F#m', label: 'Fa#m Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 4, 2, 2, 2], fingers: [0, 0, 3, 1, 1, 1], pitchClasses: ['F#', 'A', 'C#'] },
+    Bb: { name: 'Bb_mini', base: 'Bb', label: 'Sib Mini-Cejilla (4 cuerdas)', frets: [-1, -1, 3, 3, 3, 1], fingers: [0, 0, 2, 3, 4, 1], pitchClasses: ['Bb', 'D', 'F'] },
 };
 
 export const CURATED_CHANGE_PAIRS = [
@@ -5382,6 +5943,21 @@ export const CURATED_CHANGE_PAIRS = [
     { a: 'Bm', b: 'G', level: 2, hint: 'Prepara el índice en traste 2 antes de apoyar el resto de dedos de Bm.' },
     { a: 'Cadd9', b: 'G', level: 2, hint: 'Los dedos 3 y 4 quedan anclados en trastes 3 de cuerdas 1 y 2.' },
 ];
+
+/**
+ * Resuelve la definición de un acorde por su nombre estándar (ej. "F") o por su variante
+ * explícita Anti-Cejilla (ej. "F_mini", "Bm_mini", "F#m_mini", "Bb_mini").
+ *
+ * @param {string} chordName Identificador del acorde.
+ * @returns {object | null} Definición del acorde o null si no existe.
+ */
+export function resolveChordDefinition(chordName) {
+    if (!chordName) return null;
+    if (CHORD_LIBRARY[chordName]) return CHORD_LIBRARY[chordName];
+    if (MINI_BARRE_VARIANTS[chordName]) return MINI_BARRE_VARIANTS[chordName];
+    const miniByName = Object.values(MINI_BARRE_VARIANTS).find((v) => v.name === chordName);
+    return miniByName || null;
+}
 
 /**
  * Devuelve un vector binario normalizado de 12 clases de altura para un acorde.
@@ -5406,14 +5982,86 @@ export function getChordChromaTemplate(chordName) {
 }
 
 /**
+ * Detecta dedos pivote (ancla fija en misma cuerda/traste o dedo guía en mismo traste/cuerda)
+ * entre dos acordes para acelerar los cambios en 1 minuto.
+ *
+ * @param {string} chordA Primer acorde.
+ * @param {string} chordB Segundo acorde.
+ * @returns {Array<{finger: number, stringA: number, fretA: number, stringB: number, fretB: number, type: 'anchor'|'guide'}>}
+ */
+export function findPivotFingers(chordA, chordB) {
+    const a = CHORD_LIBRARY[chordA];
+    const b = CHORD_LIBRARY[chordB];
+    if (!a || !b || chordA === chordB) {
+        return [];
+    }
+
+    const posA = [];
+    const posB = [];
+    for (let i = 0; i < 6; i++) {
+        if (a.frets[i] > 0 && a.fingers[i] > 0) {
+            posA.push({ string: 6 - i, fret: a.frets[i], finger: a.fingers[i] });
+        }
+        if (b.frets[i] > 0 && b.fingers[i] > 0) {
+            posB.push({ string: 6 - i, fret: b.frets[i], finger: b.fingers[i] });
+        }
+    }
+
+    const pivots = [];
+    const usedFingers = new Set();
+
+    // 1. Anclas exactas: mismo dedo en exactamente la misma cuerda y traste (ej. Am <-> C, Cadd9 <-> G)
+    for (const pa of posA) {
+        const exact = posB.find((pb) => pb.finger === pa.finger && pb.string === pa.string && pb.fret === pa.fret);
+        if (exact && !usedFingers.has(pa.finger)) {
+            usedFingers.add(pa.finger);
+            pivots.push({
+                finger: pa.finger,
+                stringA: pa.string,
+                fretA: pa.fret,
+                stringB: exact.string,
+                fretB: exact.fret,
+                type: 'anchor',
+            });
+        }
+    }
+
+    // 2. Dedos guía: mismo dedo en el mismo traste en cuerda adyacente o misma cuerda (ej. G <-> D dedo 3 en traste 3, D <-> A dedo 1 en cuerda 3 traste 2)
+    for (const pa of posA) {
+        if (usedFingers.has(pa.finger)) continue;
+        const guide = posB.find(
+            (pb) => pb.finger === pa.finger && (
+                (pb.fret === pa.fret && Math.abs(pb.string - pa.string) <= 1) ||
+                (pb.string === pa.string && Math.abs(pb.fret - pa.fret) <= 1)
+            )
+        );
+        if (guide) {
+            usedFingers.add(pa.finger);
+            pivots.push({
+                finger: pa.finger,
+                stringA: pa.string,
+                fretA: pa.fret,
+                stringB: guide.string,
+                fretB: guide.fret,
+                type: 'guide',
+            });
+        }
+    }
+
+    return pivots;
+}
+
+/**
  * Convierte una definición de acorde en lista de notas {string, fret, finger} adaptada
- * a la afinación de la canción (Drop D, Drop C, Open D, Open G) para evitar disonancias.
+ * a la afinación de la canción (Drop D, Drop C, Open D, Open G) y con soporte opcional
+ * de capa Anti-Cejilla (miniBarre) para F, Bm, F#m y Bb.
  *
  * @param {string} chordName Nombre del acorde.
  * @param {string} tuningName Afinación activa de la canción.
+ * @param {{miniBarre?: boolean}} options Opciones de simplificación.
  * @returns {Array<{string: number, fret: number, finger: number, tech: string}>}
  */
-export function chordToFretNotes(chordName, tuningName = 'Standard E') {
+export function chordToFretNotes(chordName, tuningName = 'Standard E', options = {}) {
     // En afinaciones abiertas (Open D / Open G), usar cejillas completas consonantes
     if (tuningName === 'Open D' || tuningName === 'Open G') {
         const openOffsets = { D: 0, E: 2, F: 3, G: 5, A: 7, B: 9, C: 10 };
@@ -5429,11 +6077,6 @@ export function chordToFretNotes(chordName, tuningName = 'Standard E') {
         }));
     }
 
-    const chord = CHORD_LIBRARY[chordName];
-    if (!chord) {
-        return [];
-    }
-
     const isDrop = tuningName === 'Drop D' || tuningName === 'Drop C';
     // Power chords con barra en afinaciones Drop (cuerdas 6, 5 y 4 al mismo traste)
     const dropPowerFrets = { D5: 0, E5: 2, F5: 3, 'F#5': 4, G5: 5, Ab5: 6, A5: 7, Bb5: 8, B5: 9, C5: 10, Db5: 11 };
@@ -5444,6 +6087,12 @@ export function chordToFretNotes(chordName, tuningName = 'Standard E') {
             { string: 5, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
             { string: 4, fret: f, finger: f === 0 ? 0 : 1, tech: 'normal' },
         ];
+    }
+
+    const useMini = Boolean(options && options.miniBarre && !isDrop && MINI_BARRE_VARIANTS[chordName]);
+    const chord = useMini ? MINI_BARRE_VARIANTS[chordName] : resolveChordDefinition(chordName);
+    if (!chord) {
+        return [];
     }
 
     const result = [];
@@ -5465,7 +6114,6 @@ export function chordToFretNotes(chordName, tuningName = 'Standard E') {
     }
     return result;
 }
-
 ```
 
 ### `public_html/js/config/song_arrangements.js`
@@ -6911,13 +7559,14 @@ export function detectPitchYin(buffer, sampleRate, options = {}) {
 
 ### `public_html/js/main.js`
 
-```javascript
+```js
 /**
  * Punto de entrada principal de la aplicación SPA en Vanilla JS (ES6 Modules).
  * Coordina navegación por rutas, barra superior persistente, afinador global y PWA.
  */
 
 import { apiClient } from './store/api_client.js';
+import { SEED_LESSONS } from './store/catalog_seed.js';
 import { TunerModal } from './ui/tuner_modal.js';
 import { DashboardView } from './ui/dashboard_view.js';
 import { AcademyView } from './ui/academy_view.js';
@@ -6956,6 +7605,10 @@ class AppController {
      * Arranca el cliente API/LocalStore, registra Service Worker y carga la ruta inicial.
      */
     async boot() {
+        const acadNavBtn = document.getElementById('nav-btn-academy');
+        if (acadNavBtn) {
+            acadNavBtn.textContent = `Academia (${SEED_LESSONS.length})`;
+        }
         await apiClient.init();
         this.refreshTopBar();
         this.bindTopBarEvents();
@@ -7056,12 +7709,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const app = new AppController();
     app.boot();
 });
-
 ```
 
 ### `public_html/js/store/api_client.js`
 
-```javascript
+```js
 /**
  * Cliente unificado de datos: conecta con la API PHP 8.2 cuando está disponible
  * y conmuta automáticamente a LocalStore cuando se ejecuta en modo estático u offline.
@@ -7069,16 +7721,43 @@ window.addEventListener('DOMContentLoaded', () => {
 
 import { LocalStore, saveLocalAudioBlob } from './local_store.js';
 import { ensureSongChart } from './srs_engine.js';
-import { SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from './catalog_seed.js';
+import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from './catalog_seed.js';
+import { CURATED_CHANGE_PAIRS } from '../config/chords.js';
 
 const TOKEN_STORAGE_KEY = 'guitarlab_auth_token';
 
 /**
- * Garantiza que cualquier lección devuelta por una base MySQL previa incorpore
- * la guía pedagógica completa, el ejercicio único v2 con bajo/batería y las canciones vinculadas.
+ * Sincroniza una canción devuelta por una BD MySQL previa con el catálogo curado v3
+ * (asegurando los clásicos Indie & Rock ES/EN sin perder la maestría del alumno).
+ *
+ * @param {object} rawSong Canción procedente de API o LocalStore.
+ * @returns {object} Canción actualizada con metadatos v3.
+ */
+export function ensureProSong(rawSong) {
+    if (!rawSong || rawSong.is_custom) return rawSong;
+    const seed = SEED_SONGS.find((s) => Number(s.id) === Number(rawSong.id));
+    if (!seed) return rawSong;
+    return {
+        ...rawSong,
+        title: seed.title,
+        artist: seed.artist,
+        genre: seed.genre,
+        difficulty_level: seed.difficulty_level,
+        bpm: seed.bpm,
+        time_signature: seed.time_signature || rawSong.time_signature || '4/4',
+        tuning: seed.tuning,
+        capo_fret: seed.capo_fret,
+        tone_preset_json: seed.tone_preset_json || rawSong.tone_preset_json,
+    };
+}
+
+/**
+ * Garantiza que cualquier lección devuelta por MySQL o LocalStore incorpore el esquema
+ * enriquecido v3 completo (9 módulos / 72 clases: pro_trick, step_by_step_plan,
+ * troubleshooting, pass_criteria, dedos pivote, mano péndulo y ejercicio v3).
  *
  * @param {object} rawLesson Lección procedente de API o LocalStore.
- * @returns {object} Lección enriquecida a versión 2.
+ * @returns {object} Lección enriquecida con esquema v3 completo.
  */
 export function ensureProLesson(rawLesson) {
     if (!rawLesson) return rawLesson;
@@ -7087,15 +7766,27 @@ export function ensureProLesson(rawLesson) {
 
     const unlockedIds = SEED_UNLOCK_MAP[String(seed.id)] || [];
     const unlockedSongs = SEED_SONGS.filter((s) => unlockedIds.includes(s.id));
-    const needsUpgrade = !rawLesson.fretboard_json || (rawLesson.fretboard_json.version || 1) < 2;
 
     return {
         ...rawLesson,
+        id: seed.id,
+        module_id: seed.module_id,
+        order_index: seed.order_index,
+        slug: seed.slug,
         title: seed.title,
+        duration_min: seed.duration_min || seed.estimated_minutes || 15,
+        estimated_minutes: seed.duration_min || seed.estimated_minutes || 15,
+        difficulty_tag: seed.difficulty_tag || 'Principiante',
         objective: seed.objective,
+        pro_trick: seed.pro_trick,
+        step_by_step_plan: seed.step_by_step_plan || [],
+        troubleshooting: seed.troubleshooting || [],
+        pass_criteria: seed.pass_criteria || '',
+        pivot_fingers: seed.pivot_fingers || [],
+        strum_pattern: seed.strum_pattern || [],
         bpm_default: seed.bpm_default,
-        theory_md: needsUpgrade ? seed.theory_md : (rawLesson.theory_md || seed.theory_md),
-        fretboard_json: needsUpgrade ? seed.fretboard_json : rawLesson.fretboard_json,
+        theory_md: seed.theory_md || rawLesson.theory_md,
+        fretboard_json: seed.fretboard_json || rawLesson.fretboard_json,
         tone_preset_json: seed.tone_preset_json || rawLesson.tone_preset_json,
         unlocked_songs_count: unlockedIds.length,
         unlocked_songs: unlockedSongs,
@@ -7276,33 +7967,65 @@ class ApiClient {
     }
 
     /**
-     * Obtiene los 6 módulos y 42 lecciones enriquecidas con ejercicios v2.
+     * Obtiene los módulos y lecciones dinámicamente (SEED_MODULES / SEED_LESSONS)
+     * fusionando el progreso de servidor o LocalStore para paridad 100%.
      *
      * @returns {Promise<{modules: Array}>}
      */
     async getCurriculum() {
-        const data = this.backendAvailable
-            ? await this.request('GET', 'curriculum')
-            : LocalStore.getCurriculum();
+        const localData = LocalStore.getCurriculum();
+        if (!this.backendAvailable) {
+            return {
+                modules: localData.modules.map((mod) => ({
+                    ...mod,
+                    lessons: mod.lessons.map((l) => ensureProLesson(l)),
+                })),
+            };
+        }
 
-        return {
-            modules: (data.modules || []).map((mod) => ({
-                ...mod,
-                lessons: (mod.lessons || []).map((l) => ensureProLesson(l)),
-            })),
-        };
+        const srvData = await this.request('GET', 'curriculum');
+        const srvProgressByLesson = new Map();
+        (srvData.modules || []).forEach((m) => {
+            (m.lessons || []).forEach((l) => {
+                if (l.progress) {
+                    srvProgressByLesson.set(Number(l.id), l.progress);
+                }
+            });
+        });
+
+        const localState = LocalStore.loadState();
+        const modules = SEED_MODULES.map((mod) => ({
+            ...mod,
+            lessons: SEED_LESSONS
+                .filter((l) => l.module_id === mod.id)
+                .map((seedLesson) => {
+                    const progress = this.isServerAuthenticated()
+                        ? (srvProgressByLesson.get(seedLesson.id) || localState.lessonProgress[seedLesson.id] || { status: 'available', best_accuracy: 0, attempts_count: 0 })
+                        : (localState.lessonProgress[seedLesson.id] || srvProgressByLesson.get(seedLesson.id) || { status: 'available', best_accuracy: 0, attempts_count: 0 });
+                    return ensureProLesson({ ...seedLesson, progress });
+                }),
+        }));
+
+        return { modules };
     }
 
     /**
-     * Obtiene detalle completo de una lección enriquecida a v2.
+     * Obtiene detalle completo de una lección enriquecida al esquema v3.
      *
      * @param {number} lessonId ID de lección.
      * @returns {Promise<{lesson: object}>}
      */
     async getLesson(lessonId) {
-        const data = this.backendAvailable
-            ? await this.request('GET', `lessons/${lessonId}`)
-            : LocalStore.getLesson(lessonId);
+        if (this.backendAvailable) {
+            try {
+                const data = await this.request('GET', `lessons/${lessonId}`);
+                return { lesson: ensureProLesson(data.lesson) };
+            } catch {
+                const fallback = LocalStore.getLesson(lessonId);
+                return { lesson: ensureProLesson(fallback.lesson) };
+            }
+        }
+        const data = LocalStore.getLesson(lessonId);
         return { lesson: ensureProLesson(data.lesson) };
     }
 
@@ -7310,12 +8033,15 @@ class ApiClient {
      * Aplica diagnóstico inicial de nivel marcando como completados los módulos previos
      * para que el plan diario y la academia arranquen en el punto exacto del alumno.
      *
-     * @param {number} startModuleLevel Nivel inicial deseado (0..5).
+     * @param {number} startModuleLevel Nivel inicial deseado (0 .. SEED_MODULES.length - 1).
      * @returns {Promise<{nextLessonId: number}>}
      */
     async applyDiagnosticLevel(startModuleLevel) {
-        const lvl = Math.max(0, Math.min(5, Number(startModuleLevel) || 0));
-        const firstLessonId = lvl * 7 + 1;
+        const maxLevel = Math.max(0, SEED_MODULES.length - 1);
+        const lvl = Math.max(0, Math.min(maxLevel, Number(startModuleLevel) || 0));
+        const targetMod = SEED_MODULES.find((m) => m.level === lvl) || SEED_MODULES[0];
+        const firstLesson = SEED_LESSONS.find((l) => l.module_id === targetMod.id) || SEED_LESSONS[0];
+        const firstLessonId = firstLesson.id;
 
         if (this.isServerAuthenticated()) {
             for (let id = 1; id < firstLessonId; id++) {
@@ -7355,11 +8081,15 @@ class ApiClient {
      */
     async saveLessonProgress(lessonId, payload) {
         if (this.isServerAuthenticated()) {
-            const res = await this.request('POST', `lessons/${lessonId}/progress`, payload);
-            if (res.user_stats) {
-                Object.assign(this.currentUser, res.user_stats);
+            try {
+                const res = await this.request('POST', `lessons/${lessonId}/progress`, payload);
+                if (res.user_stats) {
+                    Object.assign(this.currentUser, res.user_stats);
+                }
+                return res;
+            } catch {
+                // Si la BD remota aún no tiene la fila > 42, guardar en almacenamiento local
             }
-            return res;
         }
         const state = LocalStore.loadState();
         const prev = state.lessonProgress[lessonId] || { status: 'available', best_accuracy: 0, attempts_count: 0 };
@@ -7371,7 +8101,7 @@ class ApiClient {
             attempts_count: prev.attempts_count + 1,
             last_practiced_at: new Date().toISOString(),
         };
-        if (acc >= 80 && lessonId < 42 && !state.lessonProgress[lessonId + 1]) {
+        if (acc >= 80 && lessonId < SEED_LESSONS.length && !state.lessonProgress[lessonId + 1]) {
             state.lessonProgress[lessonId + 1] = { status: 'available', best_accuracy: 0, attempts_count: 0 };
         }
         if (acc < 85) {
@@ -7386,7 +8116,7 @@ class ApiClient {
     }
 
     /**
-     * Lista canciones según filtros activos.
+     * Lista canciones según filtros activos sincronizadas con el catálogo curado v3.
      *
      * @param {object} filters Filtros (level, genre, tuning, q).
      * @returns {Promise<{total: number, songs: Array}>}
@@ -7397,7 +8127,8 @@ class ApiClient {
             Object.entries(filters).forEach(([k, v]) => {
                 if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
             });
-            return this.request('GET', `songs?${qs.toString()}`);
+            const res = await this.request('GET', `songs?${qs.toString()}`);
+            return { ...res, songs: (res.songs || []).map((s) => ensureProSong(s)) };
         }
         return LocalStore.getSongs(filters);
     }
@@ -7411,7 +8142,7 @@ class ApiClient {
     async getSong(songId) {
         if (this.backendAvailable) {
             const res = await this.request('GET', `songs/${songId}`);
-            res.song = ensureSongChart(res.song);
+            res.song = ensureSongChart(ensureProSong(res.song));
             return res;
         }
         return LocalStore.getSong(songId);
@@ -7517,22 +8248,23 @@ class ApiClient {
     }
 
     /**
-     * Genera la rutina diaria guiada (Calentamiento + Clase en Escalera + Canción Desbloqueada).
+     * Genera la micro-sesión diaria inteligente (15 / 20 / 30 min · regla 20% / 30% / 50%)
+     * con filtro rápido de idioma Indie-Rock (all | es | en) y par de One-Minute Changes integrado.
      *
-     * @param {number} minutes Duración total en minutos (10, 15, 20 o 30).
-     * @param {string} genre Género preferido.
+     * @param {number} minutes Duración total en minutos (15, 20 o 30).
+     * @param {string} langFilter Filtro idioma/género ('all' | 'es' | 'en' | 'rock' | 'indie_uk' | 'indie_es').
      * @returns {Promise<{routine: object}>}
      */
-    async generateRoutine(minutes = 15, genre = 'all') {
-        const warmupMin = Math.max(2, Math.round(minutes * 0.2));
-        const lessonMin = Math.max(3, Math.round(minutes * 0.35));
-        const songMin = Math.max(4, minutes - warmupMin - lessonMin);
+    async generateRoutine(minutes = 15, langFilter = 'all') {
+        const warmupMin = Math.max(3, Math.round(minutes * 0.2));
+        const lessonMin = Math.max(4, Math.round(minutes * 0.3));
+        const songMin = Math.max(5, minutes - warmupMin - lessonMin);
 
         let due = [];
         let targetLesson = null;
 
         if (this.backendAvailable && this.isServerAuthenticated()) {
-            const srv = await this.request('GET', `routine/generate?minutes=${minutes}&genre=${encodeURIComponent(genre)}`);
+            const srv = await this.request('GET', `routine/generate?minutes=${minutes}&genre=${encodeURIComponent(langFilter)}`);
             const rawBlocks = srv.routine?.blocks || [];
             due = rawBlocks[0]?.srs_items || [];
             targetLesson = ensureProLesson(rawBlocks[1]?.lesson || SEED_LESSONS[0]);
@@ -7547,40 +8279,55 @@ class ApiClient {
             targetLesson = ensureProLesson(found);
         }
 
-        // Elegir canción directamente vinculada a la técnica de hoy (o del nivel actual filtrada por género)
-        const unlockedForLesson = (targetLesson.unlocked_songs || []).filter((s) => genre === 'all' || s.genre === genre);
-        const maxDiff = Math.min(4, Math.floor((targetLesson.id - 1) / 8));
-        const fallbackPool = SEED_SONGS.filter((s) => s.difficulty_level <= maxDiff && (genre === 'all' || s.genre === genre));
+        const matchesLang = (s) => {
+            if (langFilter === 'all') return true;
+            if (langFilter === 'es' || langFilter === 'indie_es') return s.genre === 'indie_es';
+            if (langFilter === 'en') return s.genre === 'rock' || s.genre === 'indie_uk';
+            return s.genre === langFilter;
+        };
+
+        // Elegir canción directamente vinculada a la clase del día filtrada por idioma ES/EN
+        const unlockedForLesson = (targetLesson.unlocked_songs || []).filter(matchesLang);
+        const maxDiff = Math.min(4, Math.floor(((targetLesson.id - 1) / Math.max(1, SEED_LESSONS.length)) * 5));
+        const fallbackPool = SEED_SONGS.filter((s) => s.difficulty_level <= maxDiff && matchesLang(s));
         const chosenPool = unlockedForLesson.length > 0 ? unlockedForLesson : (fallbackPool.length > 0 ? fallbackPool : SEED_SONGS);
         const rawSong = chosenPool[Math.floor(Math.random() * chosenPool.length)] || SEED_SONGS[0];
         const song = ensureSongChart(rawSong);
 
+        // Par de cambios en 1 minuto adaptado al nivel de la clase del día
+        const pairPool = targetLesson.id <= 16
+            ? CURATED_CHANGE_PAIRS.filter((p) => p.level === 1)
+            : CURATED_CHANGE_PAIRS;
+        const oneMinutePair = pairPool[(targetLesson.id - 1) % pairPool.length] || CURATED_CHANGE_PAIRS[0];
+
         return {
             routine: {
                 total_minutes: minutes,
+                lang_filter: langFilter,
                 blocks: [
                     {
                         id: 'warmup',
-                        title: '1. Calentamiento Técnico + SRS',
+                        title: '1. Calentamiento + SRS + Cambios 1-Min',
                         minutes: warmupMin,
                         percentage: 20,
-                        exercise: targetLesson.id <= 14
-                            ? 'Pulso de púa controlada y sincronización 1-2-3-4 sobre bajo y batería'
-                            : 'Independencia cromática 1-2-3-4 con púa alterna estricta y subdivisión',
+                        exercise: targetLesson.id <= 16
+                            ? 'Pulso de púa a 45° + 1 minuto de cambios limpios con dedos pivote'
+                            : 'Araña cromática 1-2-3-4 en corcheas + 1 minuto de cambios limpios',
+                        one_minute_pair: oneMinutePair,
                         srs_items: due,
                     },
                     {
                         id: 'lesson',
                         title: '2. Clase del Día (Escalera 65% → 100%)',
                         minutes: lessonMin,
-                        percentage: 35,
+                        percentage: 30,
                         lesson: targetLesson,
                     },
                     {
                         id: 'repertoire',
-                        title: '3. Canción Aplicada con Banda',
+                        title: '3. Canción Indie/Rock Aplicada',
                         minutes: songMin,
-                        percentage: 45,
+                        percentage: 50,
                         song,
                     },
                 ],
@@ -7620,7 +8367,11 @@ class ApiClient {
      */
     async getDashboardStats() {
         if (this.isServerAuthenticated()) {
-            return this.request('GET', 'stats/dashboard');
+            const res = await this.request('GET', 'stats/dashboard');
+            if (res && res.summary) {
+                res.summary.lessons_total = Math.max(SEED_LESSONS.length, Number(res.summary.lessons_total) || 0);
+            }
+            return res;
         }
         const state = LocalStore.loadState();
         const lessonsCompleted = Object.values(state.lessonProgress).filter((p) => p.status === 'completed' || p.status === 'mastered').length;
@@ -7633,7 +8384,7 @@ class ApiClient {
             user: state.user,
             summary: {
                 lessons_completed: lessonsCompleted,
-                lessons_total: 42,
+                lessons_total: SEED_LESSONS.length,
                 songs_practiced: songsPracticed,
                 songs_total: 200 + state.customSongs.length,
                 total_practice_minutes: Math.round(totalSec / 60),
@@ -7694,7 +8445,6 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient();
-
 ```
 
 ### `public_html/js/store/local_store.js`
@@ -8164,22 +8914,31 @@ export function ensureSongChart(song) {
 
 ### `public_html/js/ui/academy_view.js`
 
-```javascript
+```js
 /**
- * Vista de Academia Curricular Profesional:
- * - Ruta ordenada de 6 Módulos y 42 Clases con tarjeta "Tu Siguiente Clase Recomendada"
- * - Diagnóstico Rápido de Nivel Inicial para colocarse en el módulo adecuado
- * - Entrenador de Clase en 3 Fases Progresivas (65% Guía -> 85% Fluidez -> 100% Solo Banda)
- * - Acompañamiento activo con Bajo + Batería + Claqueta de Subdivisión + Modo Entrenador Alterno + Wait Mode
+ * Vista de Academia Curricular Profesional (GuitarLab Studio v4 · 9 Módulos / 72 Clases):
+ * - Ruta progresiva dinámica con tarjeta "Siguiente Paso Recomendado" y Diagnóstico de Nivel (0..8)
+ * - Diagrama Interactivo SVG de Anatomía Eléctrica en Módulo 0 (Clases 1–8)
+ * - Plan de Sesión de 15–30 min con Checklist + Desplegable "¿Suena mal? Solución rápida"
+ * - Tarjeta destacada "El Truco Clave" encima del mástil + Barra sincronizada "Mano Péndulo" en vivo
+ * - Criterio de Superación ("¿Cuándo pasar a la siguiente clase?") + Escalera 65% → 85% → 100% Solo Banda
  */
 
 import { apiClient } from '../store/api_client.js';
+import { SEED_MODULES, SEED_LESSONS } from '../store/catalog_seed.js';
 import { audioEngine } from '../audio/audio_engine.js';
 import { micInput } from '../dsp/mic_input.js';
 import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
 import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { getStringFretMidi } from '../config/tunings.js';
+import {
+    mountZeroBeginnerGuide,
+    pickAnimationForLesson,
+    renderLessonAnimationCard,
+    translateEventToPlainSpanish,
+} from './lesson_animator.js';
+import { mountGuitarAnatomyWidget } from './guitar_anatomy_widget.js';
 
 /**
  * Convierte un texto Markdown sencillo y seguro (títulos, listas, negritas y código inline) en HTML escapado.
@@ -8203,7 +8962,10 @@ export function renderSafeMarkdown(md) {
             .replace(/\*(.+?)\*/g, '<em>$1</em>')
             .replace(/`(.+?)`/g, '<code>$1</code>');
 
-        if (line.startsWith('## ')) {
+        if (line.startsWith('### ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h4>${line.slice(4)}</h4>`;
+        } else if (line.startsWith('## ')) {
             if (inList) { html += '</ul>'; inList = false; }
             html += `<h3>${line.slice(3)}</h3>`;
         } else if (line.startsWith('- ')) {
@@ -8221,9 +8983,71 @@ export function renderSafeMarkdown(md) {
 }
 
 /**
- * Construye un objeto pseudo-canción compatible con AudioEngine a partir de una lección v2.
+ * Genera la barra visual HTML "Mano Péndulo" (Strumming Bar) para mostrar flechas grandes ↓, ↑
+ * y golpes fantasma en el aire (↓)/(↑) sincronizados con el reloj de audio.
  *
- * @param {object} lesson Lección enriquecida v2.
+ * @param {string[]} strumPattern Patrón de rasgueo (ej. ["D", "-", "D", "U", "-", "U", "D", "U"]).
+ * @param {string} timeSignature Compás activo ("4/4", "6/8", "7/8").
+ * @returns {string} HTML de la barra o cadena vacía si la lección no tiene patrón.
+ */
+export function renderPendulumStrummingBarHtml(strumPattern, timeSignature = '4/4') {
+    if (!Array.isArray(strumPattern) || strumPattern.length === 0) return '';
+    const beatsPerBar = Number(String(timeSignature).split('/')[0]) || 4;
+    const isSubdivided = strumPattern.length === beatsPerBar * 2;
+
+    const slotsHtml = strumPattern.map((token, idx) => {
+        const isDownSlot = idx % 2 === 0;
+        const isGhost = token === '-';
+        const arrow = isGhost
+            ? (isDownSlot ? '(↓)' : '(↑)')
+            : (token === 'U' ? '↑' : '↓');
+        const beatLabel = isSubdivided
+            ? (isDownSlot ? String(Math.floor(idx / 2) + 1) : '&')
+            : String(idx + 1);
+        return `
+            <div class="pendulum-slot ${isGhost ? 'is-ghost' : 'is-hit'}" data-pendulum-slot="${idx}">
+                <span class="pendulum-arrow">${arrow}</span>
+                <span class="pendulum-count">${beatLabel}</span>
+            </div>
+        `;
+    }).join('');
+
+    return `
+        <div class="pendulum-strum-bar" id="lesson-pendulum-bar" aria-label="Guía visual Mano Péndulo">
+            <div class="pendulum-bar-label">
+                <strong>👋 MANO PÉNDULO</strong>
+                <span class="muted">↓ Abajo · ↑ Arriba · (↓)/(↑) Pasa en el aire sin tocar</span>
+            </div>
+            <div class="pendulum-slots-row">
+                ${slotsHtml}
+            </div>
+        </div>
+    `;
+}
+
+/**
+ * Ilumina en tiempo real el pulso exacto de la barra "Mano Péndulo" según el beat actual de AudioEngine.
+ *
+ * @param {HTMLElement | null} barEl Contenedor #lesson-pendulum-bar.
+ * @param {number} currentBeat Beat actual del reloj maestro.
+ * @param {number} beatsPerBar Pulsos por compás.
+ * @param {number} patternLength Número de casillas del patrón.
+ */
+function updatePendulumStrummingBarDom(barEl, currentBeat, beatsPerBar, patternLength) {
+    if (!barEl || !patternLength) return;
+    const safeBeats = Math.max(1, beatsPerBar || 4);
+    const beatInBar = ((currentBeat % safeBeats) + safeBeats) % safeBeats;
+    const activeIdx = Math.floor((beatInBar / safeBeats) * patternLength) % patternLength;
+
+    barEl.querySelectorAll('[data-pendulum-slot]').forEach((slotEl) => {
+        slotEl.classList.toggle('is-active', Number(slotEl.dataset.pendulumSlot) === activeIdx);
+    });
+}
+
+/**
+ * Construye un objeto pseudo-canción compatible con AudioEngine a partir de una lección v3.
+ *
+ * @param {object} lesson Lección enriquecida v3.
  * @param {string} preferredTuning Afinación preferida del usuario.
  * @returns {{pseudoSong: object, totalBars: number, stages: Array<object>}}
  */
@@ -8250,7 +9074,7 @@ export function buildLessonPseudoSong(lesson, preferredTuning = 'Standard E') {
         capo_fret: 0,
         tone_preset_json: lesson.tone_preset_json,
         sync_notes_json: {
-            version: 2,
+            version: 3,
             time_signature: ex.time_signature || '4/4',
             total_bars: totalBars,
             backing: {
@@ -8317,35 +9141,40 @@ export class AcademyView {
     }
 
     /**
-     * Dibuja el mapa ordenado de 6 módulos y 42 clases con recomendación siguiente y diagnóstico de nivel.
+     * Dibuja el mapa ordenado de los módulos y lecciones (dinámico según SEED_MODULES / SEED_LESSONS).
      *
      * @param {Array<object>} modules Lista de módulos con sus lecciones enriquecidas.
      */
     renderModulesMap(modules) {
         const allLessons = modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title, moduleLevel: m.level })));
+        const totalLessons = allLessons.length || SEED_LESSONS.length;
         const totalDone = allLessons.filter((l) => l.progress?.status === 'completed' || l.progress?.status === 'mastered').length;
-        const pctTotal = Math.round((totalDone / Math.max(1, allLessons.length)) * 100);
+        const pctTotal = Math.round((totalDone / Math.max(1, totalLessons)) * 100);
         const nextRecommended = allLessons.find((l) => l.progress?.status !== 'completed' && l.progress?.status !== 'mastered') || allLessons[allLessons.length - 1];
 
-        const diagnosticLevels = [
-            { level: 0, label: 'Nivel 0 · Desde Cero', desc: 'Empieza en Clase #1 (Postura, púa y riffs en 1 cuerda)' },
-            { level: 1, label: 'Nivel 1 · Acordes Básicos', desc: 'Salta a Clase #8 (Acordes mayores, quintas y Palm Mute)' },
-            { level: 2, label: 'Nivel 2 · Cejillas y Riffs', desc: 'Salta a Clase #15 (Cejilla F/Bm, síncopas y Drop D)' },
-            { level: 3, label: 'Nivel 3 · Solista Pentatónico', desc: 'Salta a Clase #22 (Pentatónica, bends, ligados y fraseo)' },
-            { level: 4, label: 'Nivel 4 · Indie & Expresión', desc: 'Salta a Clase #29 (Tríadas, jangle, modos y tapping)' },
-            { level: 5, label: 'Nivel 5 · Avanzado', desc: 'Salta a Clase #36 (Hybrid/Sweep picking, 7/8 y solos)' },
-        ];
+        const diagnosticLevels = SEED_MODULES.map((m) => {
+            const firstL = SEED_LESSONS.find((l) => l.module_id === m.id);
+            const shortName = m.title.replace(/^Módulo\s+\d+:\s*/i, '');
+            return {
+                level: m.level,
+                label: `Mód. ${m.level} · ${shortName.split(':')[0].slice(0, 22)}`,
+                desc: `Salta a Clase #${firstL ? firstL.order_index : 1} (${m.title})`,
+            };
+        });
 
         this.container.innerHTML = `
             <section class="academy-shell">
+                <div id="zero-beginner-guide-mount"></div>
+
                 <div class="academy-hero-grid">
                     <article class="card recommended-lesson-card">
                         <div class="lesson-head-row">
                             <div>
                                 <span class="badge badge-accent">Siguiente Paso Recomendado</span>
-                                <span class="badge">Módulo ${nextRecommended.moduleLevel + 1}: ${nextRecommended.moduleTitle}</span>
+                                <span class="badge">${nextRecommended.moduleTitle}</span>
+                                <span class="badge">${nextRecommended.difficulty_tag || 'Principiante'} · ${nextRecommended.duration_min || 15} min</span>
                                 <h2>Clase #${nextRecommended.order_index}: ${nextRecommended.title}</h2>
-                                <p class="muted">${nextRecommended.objective || ' Domina la técnica paso a paso en 3 velocidades con banda real.'}</p>
+                                <p class="muted">${nextRecommended.objective || 'Domina la técnica paso a paso en 3 velocidades con banda real.'}</p>
                             </div>
                             <button type="button" class="btn btn-primary" data-lesson-id="${nextRecommended.id}">
                                 ▶ Empezar Clase #${nextRecommended.order_index} (${nextRecommended.bpm_default} BPM)
@@ -8353,16 +9182,16 @@ export class AcademyView {
                         </div>
                         <div class="module-progress-wrap">
                             <div class="module-progress-labels">
-                                <span>Progreso Global del Plan Eléctrico</span>
-                                <strong>${totalDone} / 42 clases superadas (${pctTotal}%)</strong>
+                                <span>Progreso Global del Plan Eléctrico (${modules.length} Módulos)</span>
+                                <strong>${totalDone} / ${totalLessons} clases superadas (${pctTotal}%)</strong>
                             </div>
                             <div class="module-progress-track"><div class="module-progress-fill" style="width:${pctTotal}%"></div></div>
                         </div>
                     </article>
 
                     <article class="card diagnostic-card">
-                        <h3>¿Ya tocas algo? Ubica tu Nivel Inicial</h3>
-                        <p class="muted">Coloca tu ruta diaria en tu nivel real (todas las clases siguen abiertas para explorar en cualquier momento):</p>
+                        <h3>¿Ya tocas algo? Ubica tu Módulo Inicial</h3>
+                        <p class="muted">Coloca tu ruta diaria en tu nivel real (las ${totalLessons} clases siguen abiertas para explorar libremente):</p>
                         <div class="diagnostic-bar">
                             ${diagnosticLevels.map((d) => `
                                 <button type="button" class="btn btn-xs btn-secondary" data-diag-level="${d.level}" title="${d.desc}">
@@ -8381,7 +9210,7 @@ export class AcademyView {
                             <article class="card module-card">
                                 <div class="module-header">
                                     <div>
-                                        <span class="badge badge-accent">Módulo ${m.level + 1} · Nivel ${m.level}</span>
+                                        <span class="badge badge-accent">Módulo ${m.level}</span>
                                         <span class="badge">${m.badge_name}</span>
                                         <span class="badge ${modDone === m.lessons.length ? 'badge-success' : ''}">${modDone}/${m.lessons.length} clases</span>
                                         <h3>${m.title}</h3>
@@ -8402,12 +9231,12 @@ export class AcademyView {
                                         return `
                                             <button type="button" class="lesson-tile status-${st} ${isNext ? 'status-recommended' : ''}" data-lesson-id="${l.id}">
                                                 <div class="lesson-tile-top">
-                                                    <span class="lesson-num">Clase #${l.order_index}</span>
+                                                    <span class="lesson-num">Clase #${l.order_index} · ${l.duration_min || 15}m</span>
                                                     <span class="lesson-status-pill">${badgeTxt}${bestAcc}</span>
                                                 </div>
                                                 <span class="lesson-title">${l.title}</span>
                                                 <span class="lesson-objective">${l.objective || ''}</span>
-                                                <span class="lesson-meta">${l.bpm_default} BPM · 3 fases · ${l.unlocked_songs_count} canciones</span>
+                                                <span class="lesson-meta">${l.difficulty_tag || 'Paso a paso'} · ${l.bpm_default} BPM · ${l.unlocked_songs_count} canciones</span>
                                             </button>
                                         `;
                                     }).join('')}
@@ -8421,6 +9250,12 @@ export class AcademyView {
 
         this.container.querySelectorAll('[data-lesson-id]').forEach((btn) => {
             btn.addEventListener('click', () => this.openLesson(Number(btn.dataset.lessonId)));
+        });
+
+        mountZeroBeginnerGuide(this.container.querySelector('#zero-beginner-guide-mount'), async (str, fret) => {
+            await audioEngine.ensureContext(true);
+            const midi = getStringFretMidi(str, fret, 'Standard E', 0, 0);
+            audioEngine.guitarSynth.triggerNote(midi, audioEngine.ctx.currentTime, 0.9, 'normal', audioEngine.a4Hz);
         });
 
         this.container.querySelectorAll('[data-diag-level]').forEach((btn) => {
@@ -8437,9 +9272,10 @@ export class AcademyView {
     }
 
     /**
-     * Abre una clase individual con su guía pedagógica, escalera de práctica en 3 fases y acompañamiento activo.
+     * Abre una clase individual con su guía sin jerga, checklist 15-30 min, troubleshooting,
+     * tarjeta "El Truco Clave", barra Mano Péndulo en vivo, criterio de superación y banda activa.
      *
-     * @param {number} lessonId Identificador de clase (1..42).
+     * @param {number} lessonId Identificador de clase (1 .. SEED_LESSONS.length).
      */
     async openLesson(lessonId) {
         this.unmount();
@@ -8449,31 +9285,85 @@ export class AcademyView {
         this.stageLoopsCompleted = [0, 0, 0];
         this.lessonOpenedAtMs = Date.now();
 
+        const totalLessons = SEED_LESSONS.length;
         const user = apiClient.currentUser || {};
         const { pseudoSong, totalBars, stages } = buildLessonPseudoSong(lesson, user.preferred_tuning);
         const ex = lesson.fretboard_json || {};
+        const strumPattern = lesson.strum_pattern || ex.strum_pattern || [];
+        const pivotFingers = lesson.pivot_fingers || ex.pivot_fingers || [];
+        const proTrick = lesson.pro_trick || (lesson.key_tip ? { title: 'Consejo técnico clave', source_method: 'GuitarLab Coach', body: lesson.key_tip } : null);
+        const stepPlan = Array.isArray(lesson.step_by_step_plan) && lesson.step_by_step_plan.length > 0 ? lesson.step_by_step_plan : [];
+        const troubleshooting = Array.isArray(lesson.troubleshooting) && lesson.troubleshooting.length > 0 ? lesson.troubleshooting : [];
+        const passCriteria = lesson.pass_criteria || 'Completar 2 vueltas limpias al 85% sin detener la mano derecha.';
+        const animScene = pickAnimationForLesson(lesson.id);
+        const isModuleZero = Number(lesson.module_id) === 1;
 
         this.container.innerHTML = `
             <section class="lesson-detail-shell">
                 <div class="lesson-topbar">
-                    <button type="button" class="btn btn-secondary" id="btn-back-academy">← Mapa de 42 Clases</button>
+                    <button type="button" class="btn btn-secondary" id="btn-back-academy">← Mapa de ${totalLessons} Clases</button>
                     <div class="lesson-nav-btns">
                         ${lesson.id > 1 ? `<button type="button" class="btn btn-ghost" id="btn-prev-lesson">← Clase #${lesson.id - 1}</button>` : ''}
-                        ${lesson.id < 42 ? `<button type="button" class="btn btn-ghost" id="btn-next-lesson">Clase #${lesson.id + 1} →</button>` : ''}
+                        ${lesson.id < totalLessons ? `<button type="button" class="btn btn-ghost" id="btn-next-lesson">Clase #${lesson.id + 1} →</button>` : ''}
                     </div>
                 </div>
+
+                ${isModuleZero ? '<div id="lesson-anatomy-mount"></div>' : ''}
 
                 <article class="card lesson-theory-card">
                     <div class="lesson-head-row">
                         <div>
-                            <span class="badge badge-accent">Clase #${lesson.order_index} de 42</span>
+                            <span class="badge badge-accent">Clase #${lesson.order_index} de ${totalLessons}</span>
+                            <span class="badge">${lesson.difficulty_tag || 'Paso a paso'} · ${lesson.duration_min || 15} min</span>
                             <span class="badge">${lesson.bpm_default} BPM objetivo · ${pseudoSong.time_signature}</span>
                             <span class="badge">Afinación: ${pseudoSong.tuning}</span>
                             <h2>${lesson.title}</h2>
                             <p class="muted"><strong>Objetivo de hoy:</strong> ${lesson.objective || ''}</p>
                         </div>
+                        <button type="button" class="btn btn-xs btn-secondary" id="btn-toggle-lesson-help">❓ ¿No entiendes los números? Ver Guía Cero</button>
                     </div>
-                    <div class="markdown-body">${renderSafeMarkdown(lesson.theory_md)}</div>
+                    <div id="lesson-inline-help-mount" class="hidden"></div>
+
+                    <div class="lesson-explain-grid">
+                        <div class="markdown-body">${renderSafeMarkdown(lesson.theory_md)}</div>
+                        <div class="lesson-visual-col">
+                            ${renderLessonAnimationCard(animScene)}
+
+                            ${stepPlan.length > 0 ? `
+                                <div class="lesson-tasks-box" id="lesson-step-plan-box">
+                                    <h4>⏱️ Plan de Sesión de ${lesson.duration_min || 15} min (marca al completar)</h4>
+                                    <div class="lesson-tasks-list">
+                                        ${stepPlan.map((st, idx) => `
+                                            <label class="lesson-task-item">
+                                                <input type="checkbox" class="task-chk" data-step-chk="${idx}">
+                                                <div>
+                                                    <div class="step-plan-head">
+                                                        <span class="badge badge-accent">${st.minutes}</span>
+                                                        <strong>${st.title}</strong>
+                                                    </div>
+                                                    <p class="muted">${st.task}</p>
+                                                </div>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            ${troubleshooting.length > 0 ? `
+                                <details class="troubleshooting-box" id="lesson-troubleshooting-box">
+                                    <summary>🛠️ ¿Suena mal? Solución rápida (${troubleshooting.length} respuestas)</summary>
+                                    <div class="troubleshooting-list">
+                                        ${troubleshooting.map((item) => `
+                                            <div class="troubleshooting-item">
+                                                <strong>❓ ${item.problem}</strong>
+                                                <p>✅ ${item.fix}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </details>
+                            ` : ''}
+                        </div>
+                    </div>
                 </article>
 
                 <article class="card lesson-trainer-card">
@@ -8485,7 +9375,7 @@ export class AcademyView {
                         <span class="badge badge-accent" id="lbl-coach-turn">🎸 Guitarra Guía + Banda Activa</span>
                     </div>
 
-                    <!-- Escalera de 3 Fases inspirada en entrenadores profesionales -->
+                    <!-- Escalera de 3 Fases -->
                     <div class="practice-ladder-bar" id="lesson-stages-bar">
                         ${stages.map((st, idx) => `
                             <button type="button" class="ladder-step-btn ${idx === 0 ? 'active' : ''}" data-stage-idx="${idx}">
@@ -8521,8 +9411,32 @@ export class AcademyView {
                         <span id="lesson-wait-heard" class="muted">Escuchando...</span>
                     </div>
 
+                    <!-- Tarjeta destacada "El Truco Clave" justo encima del mástil/tablatura -->
+                    ${proTrick ? `
+                        <div class="pro-trick-highlight-card" id="lesson-pro-trick-card">
+                            <div class="pro-trick-head">
+                                <span class="badge badge-pivot">💡 EL TRUCO CLAVE · ${proTrick.source_method}</span>
+                                ${pivotFingers.length ? `<span class="badge badge-pivot">★ Dedo Pivote (no levantar): ${pivotFingers.join(', ')}</span>` : ''}
+                            </div>
+                            <h4>${proTrick.title}</h4>
+                            <p>${proTrick.body}</p>
+                        </div>
+                    ` : ''}
+
+                    <div class="live-translator-banner" id="lesson-live-translator">
+                        👉 Pulsa <strong>▶ Practicar Fase</strong> o haz clic en cualquier traste del mástil para ver aquí en español qué cuerda y dedo toca en cada instante.
+                    </div>
+
+                    ${renderPendulumStrummingBarHtml(strumPattern, pseudoSong.time_signature)}
+
                     <div id="lesson-tab-mount" class="tablature-mount"></div>
                     <div id="lesson-fret-mount" class="fretboard-mount"></div>
+
+                    <!-- Criterio de Superación justo antes de los botones de autoevaluación -->
+                    <div class="pass-criteria-box" id="lesson-pass-criteria">
+                        <span class="badge badge-success">🎯 ¿Cuándo pasar a la siguiente clase?</span>
+                        <p><strong>Criterio de superación:</strong> ${passCriteria}</p>
+                    </div>
 
                     <div class="lesson-eval-bar">
                         <div>
@@ -8539,7 +9453,7 @@ export class AcademyView {
 
                 <article class="card">
                     <h3>Aplica esta Técnica en Canciones Reales (${(lesson.unlocked_songs || []).length})</h3>
-                    <p class="muted">Estas canciones del catálogo usan directamente lo trabajado en la Clase #${lesson.order_index}:</p>
+                    <p class="muted">Estas canciones del catálogo Indie & Rock ES/EN usan directamente lo trabajado en la Clase #${lesson.order_index}:</p>
                     <div class="unlocked-songs-grid">
                         ${(lesson.unlocked_songs || []).map((s) => `
                             <button type="button" class="unlocked-song-chip" data-open-song="${s.id}">
@@ -8552,6 +9466,20 @@ export class AcademyView {
             </section>
         `;
 
+        if (isModuleZero) {
+            const anatomyByLesson = {
+                1: 'selector',
+                2: 'trastes',
+                3: 'clavijero',
+                4: 'puente',
+                5: 'trastes',
+                6: 'cejuela',
+                7: 'pastilla_puente',
+                8: 'volumen_tono',
+            };
+            mountGuitarAnatomyWidget(this.container.querySelector('#lesson-anatomy-mount'), anatomyByLesson[lesson.id] || 'selector');
+        }
+
         await audioEngine.loadSong(pseudoSong, 'standard');
         audioEngine.loopEnabled = true;
         audioEngine.loopStartBar = 1;
@@ -8561,6 +9489,7 @@ export class AcademyView {
         const turnBadge = this.container.querySelector('#lbl-coach-turn');
         const spdSlider = this.container.querySelector('#rng-lesson-spd');
         const spdLabel = this.container.querySelector('#lbl-lesson-spd');
+        const pendulumBarEl = this.container.querySelector('#lesson-pendulum-bar');
 
         const applyStage = (idx) => {
             this.activeStageIdx = idx;
@@ -8595,16 +9524,26 @@ export class AcademyView {
             leftHanded: Boolean(user.left_handed_mode),
             tuning: pseudoSong.tuning,
             scaleOverlay: ex.scale_overlay || null,
+            pivotFingers,
         });
         this.tablature = new TablatureView(this.container.querySelector('#lesson-tab-mount'));
 
+        const translatorEl = this.container.querySelector('#lesson-live-translator');
+        const updateLiveTranslator = (beat, events) => {
+            if (!translatorEl) return;
+            const curEv = events.find((ev) => beat >= ev.startBeat && beat < ev.endBeat) || events[0] || null;
+            translatorEl.textContent = translateEventToPlainSpanish(curEv);
+        };
+
         const drawStatic = () => {
+            const evs = audioEngine.getActiveEvents();
             const frame = {
                 currentBeat: audioEngine.currentBeat,
                 beatDurationSec: audioEngine.getBeatDurationSec(),
                 beatsPerBar: audioEngine.beatsPerBar,
                 totalBeats: audioEngine.totalBeats,
-                events: audioEngine.getActiveEvents(),
+                events: evs,
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: totalBars,
@@ -8613,20 +9552,43 @@ export class AcademyView {
             };
             this.fretboard.renderFrame(frame);
             this.tablature.renderFrame(frame);
+            updateLiveTranslator(audioEngine.currentBeat, evs);
+            updatePendulumStrummingBarDom(pendulumBarEl, audioEngine.currentBeat, audioEngine.beatsPerBar, strumPattern.length);
         };
         drawStatic();
 
         audioEngine.callbacks.onFrame = (frameData) => {
+            const evs = audioEngine.getActiveEvents();
             const full = {
                 ...frameData,
-                events: audioEngine.getActiveEvents(),
+                events: evs,
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: totalBars,
             };
             this.fretboard.renderFrame(full);
             this.tablature.renderFrame(full);
+            updateLiveTranslator(frameData.currentBeat, evs);
+            updatePendulumStrummingBarDom(pendulumBarEl, frameData.currentBeat, frameData.beatsPerBar, strumPattern.length);
         };
+
+        const helpBtn = this.container.querySelector('#btn-toggle-lesson-help');
+        const helpMount = this.container.querySelector('#lesson-inline-help-mount');
+        let helpMounted = false;
+        if (helpBtn && helpMount) {
+            helpBtn.addEventListener('click', () => {
+                helpMount.classList.toggle('hidden');
+                if (!helpMounted) {
+                    helpMounted = true;
+                    mountZeroBeginnerGuide(helpMount, async (str, fret) => {
+                        await audioEngine.ensureContext(true);
+                        const midi = getStringFretMidi(str, fret, pseudoSong.tuning, 0, 0);
+                        audioEngine.guitarSynth.triggerNote(midi, audioEngine.ctx.currentTime, 0.9, 'normal', audioEngine.a4Hz);
+                    });
+                }
+            });
+        }
 
         audioEngine.callbacks.onWaitStateChange = (isWaiting, event) => {
             const banner = this.container.querySelector('#lesson-wait-banner');
@@ -8736,10 +9698,10 @@ export class AcademyView {
                 const hint = this.container.querySelector('#lbl-eval-hint');
                 if (accuracy < 80) {
                     hint.textContent = `Añadida a tu cola de Repaso Espaciado (SRS) para mañana · +${res.xp_gained} XP.`;
-                } else if (lesson.id < 42) {
-                    hint.innerHTML = `¡Clase #${lesson.order_index} registrada (${accuracy}%)! <strong>+${res.xp_gained} XP</strong> · Ya puedes pasar a la Clase #${lesson.id + 1} o tocar una canción desbloqueada.`;
+                } else if (lesson.id < totalLessons) {
+                    hint.innerHTML = `¡Clase #${lesson.order_index} registrada (${accuracy}%)! <strong>+${res.xp_gained} XP</strong> · Ya puedes avanzar a la Clase #${lesson.id + 1} o tocar una canción desbloqueada.`;
                 } else {
-                    hint.textContent = `¡Has completado la Clase #42 (${accuracy}%)! +${res.xp_gained} XP.`;
+                    hint.textContent = `¡Has completado la Clase #${totalLessons} (${accuracy}%)! +${res.xp_gained} XP.`;
                 }
             });
         });
@@ -8788,40 +9750,42 @@ export class AcademyView {
         }
     }
 }
-
 ```
 
 ### `public_html/js/ui/changes_view.js`
 
-```javascript
+```js
 /**
- * Entrenador de Cambios en 1 Minuto (One-Minute Changes) estilo JustinGuitar:
- * diagramas SVG lado a lado con indicación de dedos pivote, detección por micrófono
- * (Chromagrama) o modo manual/Espacio, gráfica histórica SVG y récords personales.
+ * Entrenador de Cambios en 1 Minuto (One-Minute Changes) estilo JustinGuitar & Fender Play:
+ * - Diagramas SVG lado a lado con halo dorado automático en Dedos Pivote (Anchor / Guide Fingers)
+ * - Modo "Air Changes": pulso lento guiado para formar el acorde en el aire y caer a tiempo en el beat 1
+ * - Detección automática por micrófono (Chromagrama) o modo manual/Espacio, gráfica histórica SVG y récords
  */
 
-import { CHORD_LIBRARY, CURATED_CHANGE_PAIRS } from '../config/chords.js';
+import { CHORD_LIBRARY, CURATED_CHANGE_PAIRS, findPivotFingers, resolveChordDefinition } from '../config/chords.js';
+import { audioEngine } from '../audio/audio_engine.js';
 import { micInput } from '../dsp/mic_input.js';
 import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
 import { apiClient } from '../store/api_client.js';
 
 /**
- * Genera un diagrama SVG vertical de un acorde para el entrenador de cambios.
+ * Genera un diagrama SVG vertical de un acorde resaltando los dedos pivote con halo dorado.
  *
  * @param {string} chordName Nombre del acorde dentro de CHORD_LIBRARY.
  * @param {boolean} leftHanded True para invertir orden de cuerdas en modo zurdos.
+ * @param {number[]} pivotFingerNums Lista de dedos (1..4) que actúan como pivote en este par.
  * @returns {string} SVG completo del diagrama.
  */
-function renderChordDiagramSvg(chordName, leftHanded = false) {
-    const chord = CHORD_LIBRARY[chordName] || CHORD_LIBRARY.Em;
+export function renderChordDiagramSvg(chordName, leftHanded = false, pivotFingerNums = []) {
+    const chord = resolveChordDefinition(chordName) || CHORD_LIBRARY.Em;
     const minFret = Math.max(1, Math.min(...chord.frets.filter((f) => f > 0), 1));
     const startFret = minFret > 2 ? minFret : 1;
 
-    const w = 150;
-    const h = 175;
-    const padX = 25;
-    const padY = 32;
-    const gridW = 100;
+    const w = 158;
+    const h = 188;
+    const padX = 28;
+    const padY = 34;
+    const gridW = 102;
     const gridH = 115;
     const colGap = gridW / 5;
     const rowGap = gridH / 4;
@@ -8836,6 +9800,7 @@ function renderChordDiagramSvg(chordName, leftHanded = false) {
     }
 
     // 6 cuerdas verticales
+    let hasPivotShown = false;
     for (let i = 0; i < 6; i++) {
         const visualCol = leftHanded ? 5 - i : i;
         const x = padX + visualCol * colGap;
@@ -8851,13 +9816,21 @@ function renderChordDiagramSvg(chordName, leftHanded = false) {
             const relRow = fret - startFret + 0.5;
             const cy = padY + relRow * rowGap;
             const colors = { 1: '#3B82F6', 2: '#22C55E', 3: '#F97316', 4: '#A855F7' };
-            svg += `<circle cx="${x}" cy="${cy}" r="8.5" fill="${colors[finger] || '#3B82F6'}"/>`;
+            const isPivot = finger > 0 && pivotFingerNums.includes(finger);
+            if (isPivot) {
+                hasPivotShown = true;
+                svg += `<circle cx="${x}" cy="${cy}" r="12.5" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3 2"/>`;
+            }
+            svg += `<circle cx="${x}" cy="${cy}" r="8.5" fill="${colors[finger] || '#3B82F6'}" stroke="${isPivot ? '#fef08a' : 'none'}" stroke-width="${isPivot ? 2 : 0}"/>`;
             svg += `<text x="${x}" y="${cy + 3.5}" text-anchor="middle" fill="#0b0f17" font-size="10" font-weight="800">${finger || ''}</text>`;
         }
     }
 
     if (startFret > 1) {
-        svg += `<text x="10" y="${padY + rowGap * 0.6}" fill="#fbbf24" font-size="11" font-weight="700">${startFret}fr</text>`;
+        svg += `<text x="9" y="${padY + rowGap * 0.6}" fill="#fbbf24" font-size="11" font-weight="700">${startFret}fr</text>`;
+    }
+    if (hasPivotShown) {
+        svg += `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="800">★ Dedo Pivote (no levantar)</text>`;
     }
     svg += `</svg>`;
     return svg;
@@ -8873,8 +9846,8 @@ export class ChangesView {
     constructor(container, hooks = {}) {
         this.container = container;
         this.hooks = hooks;
-        this.chordA = 'Em';
-        this.chordB = 'Am';
+        this.chordA = 'Am';
+        this.chordB = 'C';
         this.timeLeft = 60;
         this.count = 0;
         this.isRunning = false;
@@ -8884,6 +9857,12 @@ export class ChangesView {
         this.unsubscribeMic = null;
         this.lastSwitchMs = 0;
         this.keyListener = null;
+
+        // Estado del Modo Air Changes (pulso lento guiado)
+        this.airChangesEnabled = false;
+        this.airChangesBpm = 56;
+        this.airTimerId = null;
+        this.airBeatIndex = 0;
     }
 
     /**
@@ -8896,10 +9875,11 @@ export class ChangesView {
     }
 
     /**
-     * Detiene temporizadores y micrófono al abandonar la vista.
+     * Detiene temporizadores, pulso Air Changes y micrófono al abandonar la vista.
      */
     unmount() {
         clearInterval(this.timerId);
+        this.stopAirChangesLoop();
         this.isRunning = false;
         if (this.unsubscribeMic) {
             this.unsubscribeMic();
@@ -8912,19 +9892,21 @@ export class ChangesView {
     }
 
     /**
-     * Dibuja los selectores, diagramas de acordes, temporizador y gráfica histórica.
+     * Dibuja los selectores, diagramas con halo dorado en dedos pivote, Modo Air Changes y gráfica histórica.
      */
     render() {
         const chordOpts = Object.keys(CHORD_LIBRARY).map((c) => `<option value="${c}">${c}</option>`).join('');
         const user = apiClient.currentUser || {};
         const leftHanded = Boolean(user.left_handed_mode);
+        const pivots = findPivotFingers(this.chordA, this.chordB);
+        const pivotNums = pivots.map((p) => p.finger);
 
         this.container.innerHTML = `
             <section class="changes-shell">
                 <header class="section-header">
                     <div>
                         <h2>Entrenador de Cambios en 1 Minuto</h2>
-                        <p class="muted">Meta sólida: 30 cambios/min · Meta dominada: 60+ cambios/min</p>
+                        <p class="muted">Meta sólida: 30 cambios/min · Meta dominada: 60+ cambios/min · Halo dorado = Dedo Pivote</p>
                     </div>
                 </header>
 
@@ -8942,12 +9924,26 @@ export class ChangesView {
                                 <option value="mic">Automático por Micrófono (Chromagrama)</option>
                             </select>
                         </label>
+                        <label class="toggle-chip" title="Pulso lento guiado: levanta la mano, forma el acorde en el aire y cae limpio en el tiempo 1">
+                            <input type="checkbox" id="chk-air-changes" ${this.airChangesEnabled ? 'checked' : ''}> Modo Air Changes
+                        </label>
+                        <label id="air-bpm-wrap" class="${this.airChangesEnabled ? '' : 'hidden'}">
+                            Pulso Air: <strong id="lbl-air-bpm">${this.airChangesBpm} BPM</strong>
+                            <input type="range" id="rng-air-bpm" min="40" max="80" step="4" value="${this.airChangesBpm}">
+                        </label>
                     </div>
 
+                    <div id="pivot-badge-row" class="pivot-badge-row"></div>
                     <p class="muted" id="pair-hint-text"></p>
 
+                    <div class="air-changes-banner ${this.airChangesEnabled ? '' : 'hidden'}" id="air-changes-banner">
+                        <span class="badge badge-warn" id="air-beat-pill">Pulso 1 / 4</span>
+                        <strong id="air-cue-text">Pulsa "Iniciar Air Changes" para practicar caídas limpias en bloque sobre el tiempo 1.</strong>
+                        <button type="button" class="btn btn-xs btn-primary" id="btn-toggle-air-loop">▶ Iniciar Air Changes</button>
+                    </div>
+
                     <div class="changes-diagrams-row">
-                        <div class="diagram-box active-target" id="box-chord-a">${renderChordDiagramSvg(this.chordA, leftHanded)}</div>
+                        <div class="diagram-box active-target" id="box-chord-a">${renderChordDiagramSvg(this.chordA, leftHanded, pivotNums)}</div>
                         <div class="changes-counter-core">
                             <div class="timer-circle" id="lbl-timer">60s</div>
                             <div class="counter-big" id="lbl-count">0</div>
@@ -8957,7 +9953,7 @@ export class ChangesView {
                                 <button type="button" class="btn btn-secondary" id="btn-tap-change" disabled>+1 Cambio (Espacio)</button>
                             </div>
                         </div>
-                        <div class="diagram-box" id="box-chord-b">${renderChordDiagramSvg(this.chordB, leftHanded)}</div>
+                        <div class="diagram-box" id="box-chord-b">${renderChordDiagramSvg(this.chordB, leftHanded, pivotNums)}</div>
                     </div>
                 </div>
 
@@ -8971,14 +9967,30 @@ export class ChangesView {
 
         this.container.querySelector('#sel-chord-a').value = this.chordA;
         this.container.querySelector('#sel-chord-b').value = this.chordB;
-        this.updatePairHint();
+        this.updatePairHintAndPivots();
         this.bindEvents();
     }
 
     /**
-     * Actualiza la pista de dedo pivote si el par coincide con un par curado.
+     * Actualiza la pista pedagógica y las etiquetas doradas de Dedos Pivote detectados automáticamente.
      */
-    updatePairHint() {
+    updatePairHintAndPivots() {
+        const pivots = findPivotFingers(this.chordA, this.chordB);
+        const pivotRow = this.container.querySelector('#pivot-badge-row');
+        if (pivotRow) {
+            if (pivots.length > 0) {
+                pivotRow.innerHTML = pivots.map((p) => `
+                    <span class="badge badge-pivot">
+                        ★ ${p.type === 'anchor'
+                            ? `Dedo Pivote (no levantar) · Dedo #${p.finger} fijo en cuerda ${p.stringA} traste ${p.fretA}`
+                            : `Dedo Pivote/Guía #${p.finger} (desliza en traste ${p.fretA})`}
+                    </span>
+                `).join('');
+            } else {
+                pivotRow.innerHTML = '<span class="badge">Sin dedo fijo común: usa Modo Air Changes para caer en bloque</span>';
+            }
+        }
+
         const pair = CURATED_CHANGE_PAIRS.find(
             (p) => (p.a === this.chordA && p.b === this.chordB) || (p.a === this.chordB && p.b === this.chordA)
         );
@@ -8989,7 +10001,67 @@ export class ChangesView {
     }
 
     /**
-     * Conecta los controles de pares, cronómetro, teclado y detección automática.
+     * Inicia o detiene el pulso lento del Modo Air Changes (Beats 2-4 en el aire, Beat 1 caída a tiempo).
+     */
+    async startAirChangesLoop() {
+        this.stopAirChangesLoop();
+        await audioEngine.ensureContext(true);
+        this.airBeatIndex = 0;
+        this.expectedTarget = 'A';
+
+        const tick = () => {
+            const beatInBar = (this.airBeatIndex % 4) + 1;
+            const targetChord = this.expectedTarget === 'A' ? this.chordA : this.chordB;
+            const nextChord = this.expectedTarget === 'A' ? this.chordB : this.chordA;
+
+            if (audioEngine.rhythmSynth) {
+                audioEngine.rhythmSynth.triggerSubdivisionClick(
+                    audioEngine.ctx.currentTime + 0.01,
+                    beatInBar === 1 ? 'downbeat' : 'beat'
+                );
+            }
+
+            const pill = this.container.querySelector('#air-beat-pill');
+            const cue = this.container.querySelector('#air-cue-text');
+            if (pill) pill.textContent = `Pulso ${beatInBar} / 4`;
+
+            if (beatInBar === 1) {
+                if (cue) cue.textContent = `🎸 Pulso 1: ¡CAE A TIEMPO sobre ${targetChord} y rasguea limpio!`;
+                this.container.querySelector('#box-chord-a')?.classList.toggle('active-target', this.expectedTarget === 'A');
+                this.container.querySelector('#box-chord-b')?.classList.toggle('active-target', this.expectedTarget === 'B');
+            } else if (beatInBar === 2) {
+                if (cue) cue.textContent = `✋ Pulso 2: Levanta todos los dedos del mástil y suelta tensión...`;
+            } else if (beatInBar === 3) {
+                if (cue) cue.textContent = `🖐 Pulso 3: Forma ${nextChord} EN EL AIRE antes de tocar las cuerdas...`;
+            } else {
+                if (cue) cue.textContent = `🎯 Pulso 4: ¡Preparado para caer a tiempo en ${nextChord} sobre el Pulso 1!`;
+                this.expectedTarget = this.expectedTarget === 'A' ? 'B' : 'A';
+            }
+
+            this.airBeatIndex += 1;
+        };
+
+        tick();
+        const intervalMs = Math.round((60 / this.airChangesBpm) * 1000);
+        this.airTimerId = setInterval(tick, intervalMs);
+        const btn = this.container.querySelector('#btn-toggle-air-loop');
+        if (btn) btn.textContent = '■ Detener Air Changes';
+    }
+
+    /**
+     * Detiene el bucle de pulso guiado Air Changes.
+     */
+    stopAirChangesLoop() {
+        if (this.airTimerId) {
+            clearInterval(this.airTimerId);
+            this.airTimerId = null;
+        }
+        const btn = this.container.querySelector('#btn-toggle-air-loop');
+        if (btn) btn.textContent = '▶ Iniciar Air Changes';
+    }
+
+    /**
+     * Conecta los controles de pares, cronómetro, Air Changes, teclado y detección automática.
      */
     bindEvents() {
         const leftHanded = Boolean(apiClient.currentUser?.left_handed_mode);
@@ -8997,9 +10069,10 @@ export class ChangesView {
         const refreshDiagrams = () => {
             this.chordA = this.container.querySelector('#sel-chord-a').value;
             this.chordB = this.container.querySelector('#sel-chord-b').value;
-            this.container.querySelector('#box-chord-a').innerHTML = renderChordDiagramSvg(this.chordA, leftHanded);
-            this.container.querySelector('#box-chord-b').innerHTML = renderChordDiagramSvg(this.chordB, leftHanded);
-            this.updatePairHint();
+            const pivotNums = findPivotFingers(this.chordA, this.chordB).map((p) => p.finger);
+            this.container.querySelector('#box-chord-a').innerHTML = renderChordDiagramSvg(this.chordA, leftHanded, pivotNums);
+            this.container.querySelector('#box-chord-b').innerHTML = renderChordDiagramSvg(this.chordB, leftHanded, pivotNums);
+            this.updatePairHintAndPivots();
             this.loadHistory();
         };
 
@@ -9007,6 +10080,24 @@ export class ChangesView {
         this.container.querySelector('#sel-chord-b').addEventListener('change', refreshDiagrams);
         this.container.querySelector('#sel-change-mode').addEventListener('change', (e) => {
             this.mode = e.target.value;
+        });
+
+        this.container.querySelector('#chk-air-changes').addEventListener('change', (e) => {
+            this.airChangesEnabled = e.target.checked;
+            this.container.querySelector('#air-changes-banner').classList.toggle('hidden', !this.airChangesEnabled);
+            this.container.querySelector('#air-bpm-wrap').classList.toggle('hidden', !this.airChangesEnabled);
+            if (!this.airChangesEnabled) this.stopAirChangesLoop();
+        });
+
+        this.container.querySelector('#rng-air-bpm').addEventListener('input', (e) => {
+            this.airChangesBpm = Number(e.target.value);
+            this.container.querySelector('#lbl-air-bpm').textContent = `${this.airChangesBpm} BPM`;
+            if (this.airTimerId) this.startAirChangesLoop();
+        });
+
+        this.container.querySelector('#btn-toggle-air-loop').addEventListener('click', () => {
+            if (this.airTimerId) this.stopAirChangesLoop();
+            else this.startAirChangesLoop();
         });
 
         this.container.querySelectorAll('[data-pair-a]').forEach((btn) => {
@@ -9038,6 +10129,7 @@ export class ChangesView {
             return;
         }
         clearInterval(this.timerId);
+        this.stopAirChangesLoop();
         this.timeLeft = 60;
         this.count = 0;
         this.expectedTarget = 'A';
@@ -9159,12 +10251,11 @@ export class ChangesView {
         `).join('');
     }
 }
-
 ```
 
 ### `public_html/js/ui/dashboard_view.js`
 
-```javascript
+```js
 /**
  * Panel Principal (Dashboard): muestra estadísticas de XP, Nivel, Racha,
  * cola de Repetición Espaciada (SRS), ajustes de perfil (zurdos, calibración A4/latencia)
@@ -9172,6 +10263,7 @@ export class ChangesView {
  */
 
 import { apiClient } from '../store/api_client.js';
+import { SEED_MODULES, SEED_LESSONS } from '../store/catalog_seed.js';
 import { TUNINGS } from '../config/tunings.js';
 
 export class DashboardView {
@@ -9206,7 +10298,10 @@ export class DashboardView {
      */
     render(data) {
         const u = data.user || apiClient.currentUser;
-        const s = data.summary || { lessons_completed: 0, lessons_total: 42, songs_practiced: 0, songs_total: 200, total_practice_minutes: 0, due_srs_count: 0 };
+        const totalLessons = SEED_LESSONS.length;
+        const totalModules = SEED_MODULES.length;
+        const s = data.summary || { lessons_completed: 0, lessons_total: totalLessons, songs_practiced: 0, songs_total: 200, total_practice_minutes: 0, due_srs_count: 0 };
+        const lessonsTotalDisplay = Math.max(totalLessons, Number(s.lessons_total) || totalLessons);
         const tuningOpts = Object.keys(TUNINGS).map((t) => `<option value="${t}" ${u.preferred_tuning === t ? 'selected' : ''}>${t}</option>`).join('');
         const isServerAuth = apiClient.isServerAuthenticated();
 
@@ -9220,7 +10315,7 @@ export class DashboardView {
                     </div>
                     <div class="hero-actions">
                         <button type="button" class="btn btn-primary" data-nav="routine">▶ Rutina de Hoy (${u.daily_goal_minutes}m)</button>
-                        <button type="button" class="btn btn-secondary" data-nav="academy">Explorar 42 Lecciones</button>
+                        <button type="button" class="btn btn-secondary" data-nav="academy">Explorar ${totalLessons} Lecciones</button>
                         <button type="button" class="btn btn-secondary" data-nav="songs">Catálogo 200 Canciones</button>
                     </div>
                 </article>
@@ -9228,8 +10323,8 @@ export class DashboardView {
                 <div class="kpi-grid">
                     <article class="card kpi-card">
                         <span class="muted">Currículo Completado</span>
-                        <strong>${s.lessons_completed} / ${s.lessons_total}</strong>
-                        <small class="muted">6 Módulos de 0 a Avanzado</small>
+                        <strong>${s.lessons_completed} / ${lessonsTotalDisplay}</strong>
+                        <small class="muted">${totalModules} Módulos de 0 a Avanzado</small>
                     </article>
                     <article class="card kpi-card">
                         <span class="muted">Repertorio Practicado</span>
@@ -9366,7 +10461,6 @@ export class DashboardView {
         }
     }
 }
-
 ```
 
 ### `public_html/js/ui/fretboard_view.js`
@@ -9815,7 +10909,7 @@ export class Mp3ImportView {
 
 ### `public_html/js/ui/player_view.js`
 
-```javascript
+```js
 /**
  * Vista principal del Reproductor de Canciones:
  * integra Tablatura + Mástil 2D sincronizados, línea temporal por secciones/compases,
@@ -9937,6 +11031,7 @@ export class PlayerView {
                         <span class="badge">Afinación: ${s.tuning}</span>
                         ${s.capo_fret > 0 ? `<span class="badge badge-warn">Capo Traste ${s.capo_fret}</span>` : ''}
                         ${hasRealAudio ? `<span class="badge badge-success">Audio Real Adjunto</span>` : ''}
+                        <span class="badge badge-warn hidden" id="badge-mini-barre">🛡 Versión Mini-Cejilla activa (4 cuerdas)</span>
                         <h2>${s.title} <span class="muted">— ${s.artist}</span></h2>
                     </div>
                     <div class="player-header-actions">
@@ -10139,6 +11234,10 @@ export class PlayerView {
      */
     drawCurrentStaticFrame() {
         const events = audioEngine.getActiveEvents();
+        const miniBadge = this.container.querySelector('#badge-mini-barre');
+        if (miniBadge) {
+            miniBadge.classList.toggle('hidden', !audioEngine.isMiniBarreActive());
+        }
         const frame = {
             currentBeat: audioEngine.currentBeat,
             beatDurationSec: audioEngine.getBeatDurationSec(),
@@ -10309,6 +11408,10 @@ export class PlayerView {
 
         this.container.querySelector('#sel-tier').addEventListener('change', (e) => {
             audioEngine.setTier(e.target.value);
+            const miniBadge = this.container.querySelector('#badge-mini-barre');
+            if (miniBadge) {
+                miniBadge.classList.toggle('hidden', !audioEngine.isMiniBarreActive());
+            }
             if (!audioEngine.isPlaying) this.drawCurrentStaticFrame();
         });
 
@@ -10594,17 +11697,16 @@ export class PlayerView {
         }
     }
 }
-
 ```
 
 ### `public_html/js/ui/routine_view.js`
 
-```javascript
+```js
 /**
- * Entrenamiento Diario Guiado Todo-en-Uno (Micro-Práctica 10 / 15 / 20 / 30 min):
- * Integra el cronómetro diario con un escenario interactivo en vivo (Tablatura + Mástil 2D + Banda)
- * para que el alumno practique Calentamiento, Clase del Día (escalera 65%->100%) y Canción Aplicada
- * sin abandonar la sesión ni perder su temporizador.
+ * Micro-Sesión Diaria Inteligente (15 / 20 / 30 min · Regla 20% / 30% / 50%):
+ * - Bloque 1 (20%): Calentamiento + SRS + 1 minuto integrado de One-Minute Changes con halo dorado en dedos pivote
+ * - Bloque 2 (30%): Clase del Día en escalera (65% Guía -> 85% Fluidez -> 100% Solo Banda) con "El truco clave" visible
+ * - Bloque 3 (50%): Canción Indie/Rock desbloqueada vinculada a la clase del día con filtro rápido ES / EN
  */
 
 import { apiClient } from '../store/api_client.js';
@@ -10612,6 +11714,8 @@ import { audioEngine } from '../audio/audio_engine.js';
 import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { buildLessonPseudoSong } from './academy_view.js';
+import { renderChordDiagramSvg } from './changes_view.js';
+import { findPivotFingers } from '../config/chords.js';
 import { getStringFretMidi } from '../config/tunings.js';
 
 /**
@@ -10622,11 +11726,10 @@ import { getStringFretMidi } from '../config/tunings.js';
  * @returns {object} Pseudo-canción lista para AudioEngine.
  */
 function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
-    const isBeginner = currentLessonId <= 14;
+    const isBeginner = currentLessonId <= 16;
     const events = [];
 
     if (isBeginner) {
-        // Pulso controlado en cuerdas 6 y 5 (trastes 0-2-3-2) con púa abajo/arriba sobre E - A
         const pattern = [
             [1, 6, [0, 2, 3, 2], 'Em'],
             [2, 6, [0, 2, 3, 0], 'Em'],
@@ -10640,13 +11743,12 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
                     beat: idx + 1,
                     duration: 1,
                     chord: idx === 0 ? lbl : null,
-                    pick: idx % 2 === 0 ? 'D' : 'U',
+                    strum: idx % 2 === 0 ? 'D' : 'U',
                     notes: [{ string: str, fret: fr, finger: fr === 0 ? 0 : Math.min(4, fr), tech: 'normal' }],
                 });
             });
         }
     } else {
-        // Araña cromática 1-2-3-4 cruzando cuerdas 6->5->4->3 en corcheas limpias
         const barStrings = [[1, 6, 5], [2, 4, 3], [3, 5, 4], [4, 6, 5]];
         for (const [bar, strA, strB] of barStrings) {
             [1, 2, 3, 4].forEach((f, idx) => {
@@ -10654,7 +11756,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
                     bar,
                     beat: 1 + idx * 0.5,
                     duration: 0.5,
-                    pick: idx % 2 === 0 ? 'D' : 'U',
+                    strum: idx % 2 === 0 ? 'D' : 'U',
                     notes: [{ string: strA, fret: 4 + f, finger: f, tech: 'normal' }],
                 });
             });
@@ -10663,7 +11765,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
                     bar,
                     beat: 3 + idx * 0.5,
                     duration: 0.5,
-                    pick: idx % 2 === 0 ? 'D' : 'U',
+                    strum: idx % 2 === 0 ? 'D' : 'U',
                     notes: [{ string: strB, fret: 4 + f, finger: f, tech: 'normal' }],
                 });
             });
@@ -10677,7 +11779,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
 
     return {
         id: 0,
-        title: isBeginner ? 'Calentamiento: Pulso y Sincronía de Manos' : 'Calentamiento: Araña Cromática 1-2-3-4 en Corcheas',
+        title: isBeginner ? 'Calentamiento: Pulso de Púa a 45° y Sincronía' : 'Calentamiento: Araña Cromática 1-2-3-4 en Corcheas',
         artist: 'Entrenador Diario',
         bpm: isBeginner ? 76 : 92,
         time_signature: '4/4',
@@ -10696,7 +11798,7 @@ function buildWarmupPseudoSong(currentLessonId, tuning = 'Standard E') {
 
 export class RoutineView {
     /**
-     * Inicializa la vista de Entrenamiento Diario Guiado.
+     * Inicializa la vista de Micro-Sesión Diaria Inteligente.
      *
      * @param {HTMLElement} container Contenedor destino.
      * @param {{onOpenLesson: Function, onOpenSong: Function, onUserUpdated: Function}} hooks
@@ -10708,28 +11810,35 @@ export class RoutineView {
         this.activeBlockIdx = 0;
         this.remainingSec = 0;
         this.timerId = null;
+        this.omcTimerId = null;
+        this.omcTimeLeft = 60;
+        this.omcCount = 0;
         this.fretboard = null;
         this.tablature = null;
         this.completedBlockFlags = [false, false, false];
+        this.chosenMin = 15;
+        this.langFilter = 'all';
     }
 
     /**
-     * Monta el entrenador diario con la meta del usuario (10, 15, 20 o 30 min).
+     * Monta el entrenador diario con la meta del usuario (15, 20 o 30 min).
      */
     async mount() {
         this.unmount();
         const rawGoal = Number(apiClient.currentUser?.daily_goal_minutes) || 15;
-        const defaultMin = [10, 15, 20, 30].includes(rawGoal) ? rawGoal : 15;
-        this.renderControls(defaultMin);
-        await this.generate(defaultMin, 'all');
+        this.chosenMin = [15, 20, 30].includes(rawGoal) ? rawGoal : 15;
+        this.renderControls();
+        await this.generate(this.chosenMin, this.langFilter);
     }
 
     /**
-     * Detiene cronómetro y motor de audio al salir de la pantalla.
+     * Detiene cronómetros y motor de audio al salir de la pantalla.
      */
     unmount() {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
         audioEngine.setCoachDropOut(false);
         audioEngine.setMetronomeMode('off');
@@ -10739,72 +11848,82 @@ export class RoutineView {
     }
 
     /**
-     * Dibuja la barra superior de configuración rápida (10 / 15 / 20 / 30 min + género).
-     *
-     * @param {number} defaultMin Minutos seleccionados por defecto.
+     * Dibuja los selectores de duración (15 / 20 / 30 min) y filtro rápido de idioma (Todos / ES / EN).
      */
-    renderControls(defaultMin) {
+    renderControls() {
         const presets = [
-            { min: 10, label: '10 min · Express' },
             { min: 15, label: '15 min · Hábito Diario' },
             { min: 20, label: '20 min · Estándar' },
             { min: 30, label: '30 min · Intensivo' },
+        ];
+        const langs = [
+            { id: 'all', label: 'Todos (ES + EN)' },
+            { id: 'es', label: 'Indie-Rock ES' },
+            { id: 'en', label: 'Indie-Rock EN' },
         ];
 
         this.container.innerHTML = `
             <section class="routine-shell">
                 <header class="section-header">
                     <div>
-                        <h2>Entrenamiento Diario Guiado (Micro-Sesión Interactiva)</h2>
-                        <p class="muted">Toca los 3 bloques directamente aquí con banda y claqueta sin perder tu cronómetro: Calentamiento → Clase del Día → Canción Real</p>
+                        <h2>Entrenamiento Diario Guiado (Micro-Sesión 15–30 min)</h2>
+                        <p class="muted">Regla 20% Calentamiento/1-Min Changes · 30% Clase del Día · 50% Canción Indie/Rock aplicada</p>
                     </div>
                 </header>
 
                 <div class="card routine-config-bar">
                     <div class="duration-pills">
-                        ${presets.map((p) => `<button type="button" class="btn ${p.min === defaultMin ? 'btn-primary' : 'btn-secondary'}" data-dur="${p.min}">${p.label}</button>`).join('')}
+                        ${presets.map((p) => `<button type="button" class="btn ${p.min === this.chosenMin ? 'btn-primary' : 'btn-secondary'}" data-dur="${p.min}">${p.label}</button>`).join('')}
                     </div>
-                    <select id="routine-genre">
-                        <option value="all">Repertorio: Mixto (Rock + Indie)</option>
-                        <option value="rock">Rock Clásico / Alternativo</option>
-                        <option value="indie_uk">Indie Inglés</option>
-                        <option value="indie_es">Indie Español</option>
-                    </select>
-                    <button type="button" class="btn btn-accent-outline" id="btn-regen-routine">↻ Cambiar Canción</button>
+                    <div class="duration-pills">
+                        ${langs.map((lg) => `<button type="button" class="btn btn-xs ${lg.id === this.langFilter ? 'btn-primary' : 'btn-ghost'}" data-lang="${lg.id}">${lg.label}</button>`).join('')}
+                    </div>
+                    <button type="button" class="btn btn-accent-outline btn-xs" id="btn-regen-routine">↻ Otra Canción</button>
                 </div>
 
                 <div id="routine-plan-mount"></div>
             </section>
         `;
 
-        let chosenMin = defaultMin;
         this.container.querySelectorAll('[data-dur]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                chosenMin = Number(btn.dataset.dur);
+                this.chosenMin = Number(btn.dataset.dur);
                 this.container.querySelectorAll('[data-dur]').forEach((b) => {
-                    b.className = Number(b.dataset.dur) === chosenMin ? 'btn btn-primary' : 'btn btn-secondary';
+                    b.className = Number(b.dataset.dur) === this.chosenMin ? 'btn btn-primary' : 'btn btn-secondary';
                 });
-                this.generate(chosenMin, this.container.querySelector('#routine-genre').value);
+                this.generate(this.chosenMin, this.langFilter);
+            });
+        });
+
+        this.container.querySelectorAll('[data-lang]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.langFilter = btn.dataset.lang;
+                this.container.querySelectorAll('[data-lang]').forEach((b) => {
+                    b.className = b.dataset.lang === this.langFilter ? 'btn btn-xs btn-primary' : 'btn btn-xs btn-ghost';
+                });
+                this.generate(this.chosenMin, this.langFilter);
             });
         });
 
         this.container.querySelector('#btn-regen-routine').addEventListener('click', () => {
-            this.generate(chosenMin, this.container.querySelector('#routine-genre').value);
+            this.generate(this.chosenMin, this.langFilter);
         });
     }
 
     /**
-     * Genera la sesión de hoy y carga el Bloque 1 en el mástil interactivo integrado.
+     * Genera la sesión diaria y carga el bloque inicial en el mástil interactivo integrado.
      *
      * @param {number} minutes Duración total.
-     * @param {string} genre Género musical.
+     * @param {string} langFilter Filtro idioma ('all' | 'es' | 'en').
      */
-    async generate(minutes, genre) {
+    async generate(minutes, langFilter) {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
 
-        const res = await apiClient.generateRoutine(minutes, genre);
+        const res = await apiClient.generateRoutine(minutes, langFilter);
         this.routine = res.routine;
         this.activeBlockIdx = 0;
         this.completedBlockFlags = [false, false, false];
@@ -10843,37 +11962,55 @@ export class RoutineView {
     }
 
     /**
-     * Renderiza las 3 tarjetas de progreso y monta el ejercicio o canción del bloque activo en el escenario integrado.
+     * Renderiza los 3 bloques y monta el escenario activo (con One-Minute Changes en Bloque 1 y Truco Clave en Bloque 2).
      */
     async renderPlanAndLoadStage() {
+        clearInterval(this.omcTimerId);
+        this.omcTimerId = null;
+        this.omcTimeLeft = 60;
+        this.omcCount = 0;
+
         const mount = this.container.querySelector('#routine-plan-mount');
         const blocks = this.routine.blocks;
         const activeBlock = blocks[this.activeBlockIdx];
         const lessonBlock = blocks[1];
         const user = apiClient.currentUser || {};
+        const leftHanded = Boolean(user.left_handed_mode);
 
         let stageSong = null;
         let loopBars = 4;
         let initialSpeed = 100;
         let stageSubtitle = '';
+        let strumPattern = [];
+        let pivotFingers = [];
+        let keyTip = '';
 
         if (activeBlock.id === 'warmup') {
             stageSong = buildWarmupPseudoSong(lessonBlock.lesson?.id || 1, user.preferred_tuning || 'Standard E');
             loopBars = 4;
             initialSpeed = 90;
-            stageSubtitle = `${activeBlock.exercise} · Claqueta activa para fijar tu mano derecha.`;
+            strumPattern = ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'];
+            stageSubtitle = `${activeBlock.exercise} · Haz primero 1 minuto de cambios abajo y luego 2 minutos con la banda.`;
         } else if (activeBlock.id === 'lesson' && activeBlock.lesson) {
             const built = buildLessonPseudoSong(activeBlock.lesson, user.preferred_tuning || 'Standard E');
             stageSong = built.pseudoSong;
             loopBars = built.totalBars;
-            initialSpeed = 70;
+            initialSpeed = 65;
+            strumPattern = activeBlock.lesson.strum_pattern || activeBlock.lesson.fretboard_json?.strum_pattern || [];
+            pivotFingers = activeBlock.lesson.pivot_fingers || activeBlock.lesson.fretboard_json?.pivot_fingers || [];
+            const pt = activeBlock.lesson.pro_trick;
+            keyTip = pt ? `${pt.title} (${pt.source_method}): ${pt.body}` : (activeBlock.lesson.key_tip || '');
             stageSubtitle = `Clase #${activeBlock.lesson.order_index}: ${activeBlock.lesson.objective || activeBlock.lesson.title}`;
         } else if (activeBlock.id === 'repertoire' && activeBlock.song) {
             stageSong = activeBlock.song;
             loopBars = Math.min(16, stageSong.sync_notes_json?.total_bars || 16);
             initialSpeed = 80;
+            strumPattern = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'];
             stageSubtitle = `${stageSong.title} (${stageSong.artist}) · Bucle de 16 compases al 80% con Bajo y Batería (${stageSong.tuning}).`;
         }
+
+        const omcPair = activeBlock.id === 'warmup' ? activeBlock.one_minute_pair : null;
+        const omcPivots = omcPair ? findPivotFingers(omcPair.a, omcPair.b).map((p) => p.finger) : [];
 
         mount.innerHTML = `
             <div class="card routine-timer-bar">
@@ -10900,21 +12037,44 @@ export class RoutineView {
                         </div>
                         ${b.id === 'warmup' ? `
                             <p class="muted">${b.exercise}</p>
+                            ${b.one_minute_pair ? `<small class="badge badge-pivot">★ 1-Min Changes: ${b.one_minute_pair.a} ↔ ${b.one_minute_pair.b}</small>` : ''}
                             ${b.srs_items && b.srs_items.length > 0
-                                ? `<small class="badge badge-warn">${b.srs_items.length} repaso(s) SRS incluidos</small>`
+                                ? `<small class="badge badge-warn">${b.srs_items.length} repaso(s) SRS hoy</small>`
                                 : '<small class="muted">Cola SRS al día ✓</small>'}
                         ` : ''}
                         ${b.id === 'lesson' && b.lesson ? `
                             <p><strong>Clase #${b.lesson.order_index}:</strong> ${b.lesson.title}</p>
-                            <p class="muted">${b.lesson.bpm_default} BPM · 3 velocidades</p>
+                            <p class="muted">${b.lesson.bpm_default} BPM · 65% → 85% → 100% Solo Banda</p>
                         ` : ''}
                         ${b.id === 'repertoire' && b.song ? `
                             <p><strong>${b.song.title}</strong> — ${b.song.artist}</p>
-                            <p class="muted">${b.song.bpm} BPM · ${b.song.tuning}</p>
+                            <p class="muted">${b.song.genre === 'indie_es' ? '🇪🇸 Indie/Rock ES' : '🇬🇧🇺🇸 Indie/Rock EN'} · ${b.song.bpm} BPM · ${b.song.tuning}</p>
                         ` : ''}
                     </article>
                 `).join('')}
             </div>
+
+            ${omcPair ? `
+                <article class="card inline-omc-card">
+                    <div class="panel-header-row">
+                        <div>
+                            <span class="badge badge-pivot">⚡ Reto 1-Minuto Integrado</span>
+                            <h3>Cambios Limpios: ${omcPair.a} ↔ ${omcPair.b}</h3>
+                            <p class="muted">${omcPair.hint}</p>
+                        </div>
+                        <div class="routine-timer-controls">
+                            <span class="badge badge-warn" id="inline-omc-clock">60s</span>
+                            <strong id="inline-omc-count" style="font-size:1.35rem;color:var(--accent-primary);">0</strong>
+                            <button type="button" class="btn btn-xs btn-primary" id="btn-inline-omc-start">▶ Iniciar 60s</button>
+                            <button type="button" class="btn btn-xs btn-secondary" id="btn-inline-omc-tap" disabled>+1 Cambio</button>
+                        </div>
+                    </div>
+                    <div class="inline-omc-diagrams">
+                        <div class="diagram-box">${renderChordDiagramSvg(omcPair.a, leftHanded, omcPivots)}</div>
+                        <div class="diagram-box">${renderChordDiagramSvg(omcPair.b, leftHanded, omcPivots)}</div>
+                    </div>
+                </article>
+            ` : ''}
 
             <!-- Escenario Interactivo Integrado (sin salir de la rutina) -->
             <article class="card routine-stage-card">
@@ -10930,11 +12090,13 @@ export class RoutineView {
                     </div>
                 </div>
 
+                ${keyTip ? `<div class="key-tip-banner"><strong>💡 El truco clave de hoy:</strong> ${keyTip}</div>` : ''}
+
                 <div class="transport-main-btns">
                     <button type="button" class="btn btn-primary" id="btn-stage-play">▶ Tocar Ahora con Banda</button>
                     <button type="button" class="btn btn-secondary" id="btn-stage-stop">■ Detener</button>
                     <div class="stage-speed-pills">
-                        <button type="button" class="btn btn-xs ${initialSpeed <= 70 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="70" data-mute="0">70% Guía</button>
+                        <button type="button" class="btn btn-xs ${initialSpeed <= 65 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="65" data-mute="0">65% Guía</button>
                         <button type="button" class="btn btn-xs ${initialSpeed === 85 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="85" data-mute="0">85% Fluidez</button>
                         <button type="button" class="btn btn-xs btn-secondary" data-spd-pill="100" data-mute="1">100% Solo Banda</button>
                     </div>
@@ -10953,6 +12115,48 @@ export class RoutineView {
             </article>
         `;
 
+        // Conectar widget inline de One-Minute Changes (Bloque 1)
+        if (omcPair) {
+            const omcStartBtn = mount.querySelector('#btn-inline-omc-start');
+            const omcTapBtn = mount.querySelector('#btn-inline-omc-tap');
+            const omcClk = mount.querySelector('#inline-omc-clock');
+            const omcCnt = mount.querySelector('#inline-omc-count');
+
+            omcStartBtn.addEventListener('click', () => {
+                clearInterval(this.omcTimerId);
+                this.omcTimeLeft = 60;
+                this.omcCount = 0;
+                omcCnt.textContent = '0';
+                omcClk.textContent = '60s';
+                omcTapBtn.disabled = false;
+                omcStartBtn.disabled = true;
+                this.ensureBlockTimerRunning();
+
+                this.omcTimerId = setInterval(async () => {
+                    this.omcTimeLeft -= 1;
+                    omcClk.textContent = `${this.omcTimeLeft}s`;
+                    if (this.omcTimeLeft <= 0) {
+                        clearInterval(this.omcTimerId);
+                        this.omcTimerId = null;
+                        omcTapBtn.disabled = true;
+                        omcStartBtn.disabled = false;
+                        await apiClient.saveChordChange({
+                            chord_a: omcPair.a,
+                            chord_b: omcPair.b,
+                            changes_per_minute: this.omcCount,
+                            detection_mode: 'manual',
+                        }).catch(() => {});
+                        if (this.hooks.onUserUpdated) this.hooks.onUserUpdated();
+                    }
+                }, 1000);
+            });
+
+            omcTapBtn.addEventListener('click', () => {
+                this.omcCount += 1;
+                omcCnt.textContent = String(this.omcCount);
+            });
+        }
+
         await audioEngine.loadSong(stageSong, 'standard');
         audioEngine.loopEnabled = true;
         audioEngine.loopStartBar = 1;
@@ -10969,10 +12173,11 @@ export class RoutineView {
             },
         });
         this.fretboard.configure({
-            leftHanded: Boolean(user.left_handed_mode),
+            leftHanded,
             tuning: stageSong.tuning,
             capoFret: stageSong.capo_fret || 0,
             scaleOverlay: activeBlock.lesson?.fretboard_json?.scale_overlay || null,
+            pivotFingers,
         });
         this.tablature = new TablatureView(mount.querySelector('#routine-tab-mount'));
 
@@ -10983,6 +12188,7 @@ export class RoutineView {
                 beatsPerBar: audioEngine.beatsPerBar,
                 totalBeats: audioEngine.totalBeats,
                 events: audioEngine.getActiveEvents(),
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: loopBars,
@@ -10998,6 +12204,7 @@ export class RoutineView {
             const full = {
                 ...frameData,
                 events: audioEngine.getActiveEvents(),
+                strumPattern,
                 loopEnabled: true,
                 loopStartBar: 1,
                 loopEndBar: loopBars,
@@ -11085,11 +12292,13 @@ export class RoutineView {
     }
 
     /**
-     * Registra el progreso real del bloque completado (clase o canción) y pasa al siguiente paso.
+     * Registra el progreso real del bloque completado y avanza al siguiente paso.
      */
     async completeCurrentBlockAndAdvance() {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
 
         const block = this.routine.blocks[this.activeBlockIdx];
@@ -11124,14 +12333,16 @@ export class RoutineView {
      */
     async finishRoutine() {
         clearInterval(this.timerId);
+        clearInterval(this.omcTimerId);
         this.timerId = null;
+        this.omcTimerId = null;
         audioEngine.stop();
 
         const lessonDone = this.routine.blocks[1]?.lesson;
         const songDone = this.routine.blocks[2]?.song;
         const res = await apiClient.savePracticeSession({
             duration_seconds: this.routine.total_minutes * 60,
-            routine_config: { minutes: this.routine.total_minutes },
+            routine_config: { minutes: this.routine.total_minutes, lang: this.langFilter },
             completed_blocks: this.routine.blocks.map((b) => b.id),
         });
         if (this.hooks.onUserUpdated) this.hooks.onUserUpdated();
@@ -11159,7 +12370,6 @@ export class RoutineView {
         }
     }
 }
-
 ```
 
 ### `public_html/js/ui/songs_view.js`
@@ -11304,7 +12514,7 @@ export class SongsView {
 
 ### `public_html/js/ui/tablature_view.js`
 
-```javascript
+```js
 /**
  * Tablatura deslizante sincronizada en Canvas de alta resolución via requestAnimationFrame.
  * Muestra las 6 cuerdas, compases, técnicas (PM, h, p, /, b, ~), flechas de rasgueo y bucle A-B.
@@ -11359,7 +12569,7 @@ export class TablatureView {
         const rect = this.container.getBoundingClientRect();
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = Math.max(320, rect.width || 900);
-        const h = 195;
+        const h = 225;
         this.canvas.width = Math.floor(w * dpr);
         this.canvas.height = Math.floor(h * dpr);
         this.canvas.style.width = `${w}px`;
@@ -11370,9 +12580,72 @@ export class TablatureView {
     }
 
     /**
+     * Dibuja la fila superior "Mano Péndulo" (Strumming Guide) sincronizada con el pulso activo.
+     * Muestra flechas grandes ↓ (Down), ↑ (Up) y (↓)/(↑) en gris tenue para golpes fantasma en el aire.
+     *
+     * @param {CanvasRenderingContext2D} ctx Contexto 2D.
+     * @param {number} w Ancho lógico.
+     * @param {object} frame Estado actual del reloj de audio.
+     */
+    renderPendulumStrip(ctx, w, frame) {
+        const pattern = Array.isArray(frame.strumPattern) && frame.strumPattern.length > 0 ? frame.strumPattern : null;
+        if (!pattern) return 0;
+
+        const stripH = 30;
+        ctx.fillStyle = '#141e30';
+        ctx.fillRect(0, 0, w, stripH);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, stripH);
+        ctx.lineTo(w, stripH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('MANO PÉNDULO', 10, 19);
+
+        const beatsInBar = frame.beatsPerBar || 4;
+        const beatMod = ((frame.currentBeat % beatsInBar) + beatsInBar) % beatsInBar;
+        const stepsPerBeat = pattern.length / beatsInBar;
+        const activeIdx = Math.floor(beatMod * stepsPerBeat) % pattern.length;
+
+        const startX = 118;
+        const usableW = Math.min(480, Math.max(200, w - startX - 16));
+        const slotW = usableW / pattern.length;
+
+        pattern.forEach((token, idx) => {
+            const cx = startX + idx * slotW + slotW / 2;
+            const isActive = idx === activeIdx;
+            const isDownSlot = idx % 2 === 0;
+            const isGhost = token === '-';
+            const glyph = isGhost
+                ? (isDownSlot ? '(↓)' : '(↑)')
+                : (token === 'U' ? '↑' : '↓');
+
+            if (isActive) {
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.beginPath();
+                ctx.roundRect(cx - 18, 3, 36, 24, 6);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = isActive
+                ? '#fbbf24'
+                : (isGhost ? 'rgba(148, 163, 184, 0.42)' : '#38bdf8');
+            ctx.font = `${isActive ? '900 16px' : (isGhost ? '600 13px' : '800 15px')} system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(glyph, cx, 20);
+        });
+
+        return stripH;
+    }
+
+    /**
      * Dibuja el fotograma actual de la tablatura deslizante sincronizado con currentBeat.
      *
-     * @param {{currentBeat: number, beatsPerBar: number, totalBeats: number, events: Array, loopEnabled: boolean, loopStartBar: number, loopEndBar: number, isWaiting: boolean}} frame
+     * @param {{currentBeat: number, beatsPerBar: number, totalBeats: number, events: Array, loopEnabled: boolean, loopStartBar: number, loopEndBar: number, isWaiting: boolean, strumPattern?: string[]}} frame
      */
     renderFrame(frame) {
         const ctx = this.ctx;
@@ -11386,8 +12659,9 @@ export class TablatureView {
         ctx.fillStyle = '#0f1623';
         ctx.fillRect(0, 0, w, h);
 
-        const topY = 44;
-        const bottomY = h - 28;
+        const stripOffset = this.renderPendulumStrip(ctx, w, frame);
+        const topY = stripOffset + 40;
+        const bottomY = h - 26;
         const stringGap = (bottomY - topY) / 5;
         const pxPerBeat = this.pixelsPerBeat;
         const originX = this.playheadX - frame.currentBeat * pxPerBeat;
@@ -11400,21 +12674,21 @@ export class TablatureView {
             ctx.fillRect(loopStartX, topY - 12, loopEndX - loopStartX, bottomY - topY + 24);
         }
 
-        // Líneas de las 6 cuerdas (1 arriba .. 6 abajo)
-        const labels = ['e', 'B', 'G', 'D', 'A', 'E'];
-        ctx.font = '600 11px system-ui, sans-serif';
+        // Líneas de las 6 cuerdas con etiqueta clara para principiantes (1ª fina arriba .. 6ª gruesa abajo)
+        const labels = ['1ª e', '2ª B', '3ª G', '4ª D', '5ª A', '6ª E'];
+        ctx.font = '700 10px system-ui, sans-serif';
         for (let s = 1; s <= 6; s++) {
             const y = topY + (s - 1) * stringGap;
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = s === 6 ? 'rgba(148, 163, 184, 0.55)' : 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = s >= 5 ? 1.6 : 1;
             ctx.beginPath();
-            ctx.moveTo(28, y);
+            ctx.moveTo(40, y);
             ctx.lineTo(w, y);
             ctx.stroke();
 
-            ctx.fillStyle = '#94a3b8';
-            ctx.textAlign = 'center';
-            ctx.fillText(labels[s - 1], 14, y + 4);
+            ctx.fillStyle = s === 6 ? '#e2e8f0' : '#94a3b8';
+            ctx.textAlign = 'left';
+            ctx.fillText(labels[s - 1], 6, y + 3.5);
         }
 
         // Líneas divisorias de compás y tiempos
@@ -11435,7 +12709,7 @@ export class TablatureView {
                 ctx.fillStyle = '#64748b';
                 ctx.font = '600 11px system-ui, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText(`Compás ${bar}`, x + 5, 18);
+                ctx.fillText(`Compás ${bar}`, x + 5, stripOffset + 15);
             }
         }
 
@@ -11449,7 +12723,7 @@ export class TablatureView {
                 ctx.fillStyle = isCurrent ? '#fbbf24' : '#e2e8f0';
                 ctx.font = '700 13px system-ui, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(ev.chord, x, 31);
+                ctx.fillText(ev.chord, x, stripOffset + 28);
             }
 
             if (ev.strum) {
@@ -11463,10 +12737,6 @@ export class TablatureView {
                 const y = topY + (n.string - 1) * stringGap;
                 const color = FINGER_COLORS[n.finger] || FINGER_COLORS[1];
 
-                ctx.fillStyle = isCurrent ? color : '#1e293b';
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
                 ctx.roundRect(x - 12, y - 10, 24, 20, 5);
                 ctx.fill();
                 ctx.stroke();
@@ -11479,6 +12749,12 @@ export class TablatureView {
             });
         }
 
+        // Leyenda clara en pie para principiantes absolutos
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('TAB: Línea = Cuerda (6ª abajo = la más gruesa) · Número = Traste (0 = al aire sin pisar) · Color = Dedo', 10, h - 5);
+
         // Cursor vertical fijo de reproducción (Playhead)
         ctx.strokeStyle = frame.isWaiting ? '#facc15' : '#38bdf8';
         ctx.lineWidth = 2.5;
@@ -11488,7 +12764,6 @@ export class TablatureView {
         ctx.stroke();
     }
 }
-
 ```
 
 ### `public_html/js/ui/tuner_modal.js`
@@ -11729,14 +13004,14 @@ export class TunerModal {
 
 ### `public_html/sw.js`
 
-```javascript
+```js
 /**
  * Service Worker nativo sin dependencias:
  * Network-First para el App Shell y API (evita cachés obsoletas al actualizar código)
  * con respaldo en caché para uso completamente offline.
  */
 
-const CACHE_NAME = 'guitarlab-shell-v5';
+const CACHE_NAME = 'guitarlab-shell-v8';
 const SHELL_ASSETS = [
     './',
     './index.html',
@@ -11746,6 +13021,8 @@ const SHELL_ASSETS = [
     './css/components.css',
     './js/main.js',
     './js/store/catalog_seed.js',
+    './js/store/curriculum/index.js',
+    './js/ui/guitar_anatomy_widget.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -11791,7 +13068,6 @@ self.addEventListener('fetch', (event) => {
             .catch(() => caches.match(req))
     );
 });
-
 ```
 
 ### `scripts/separate_stems.py`
@@ -12293,21 +13569,24 @@ COMMIT;
 
 ### `tests/js/run_dsp_tests.js`
 
-```javascript
+```js
 /**
  * Suite de pruebas unitarias pura en ES6 Modules (cero Node.js, ejecutable en navegador).
- * Verifica las 8 afinaciones, algoritmo YIN, Chromagrama HPCP, SM-2 y las 200 canciones/42 lecciones.
+ * Verifica las 8 afinaciones, algoritmo YIN, Chromagrama HPCP, SM-2, 200 canciones
+ * y la arquitectura modular v4 (9 módulos independientes, 72 lecciones v3 y widget de anatomía).
  */
 
 import { TUNINGS, getStringFretMidi, freqToNoteInfo, midiToFreq } from '../../public_html/js/config/tunings.js';
-import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes } from '../../public_html/js/config/chords.js';
+import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFingers, MINI_BARRE_VARIANTS, resolveChordDefinition } from '../../public_html/js/config/chords.js';
 import { detectPitchYin } from '../../public_html/js/dsp/pitch_yin.js';
 import { matchChordSpectrum } from '../../public_html/js/dsp/chord_hpcp.js';
 import { synthesizeKarplusSamples } from '../../public_html/js/audio/synth_guitar.js';
 import { computeSm2Schedule, calculateLevelFromXp, ensureSongChart } from '../../public_html/js/store/srs_engine.js';
 import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from '../../public_html/js/store/catalog_seed.js';
+import { SEED_MODULES as INDEX_MODULES, SEED_LESSONS as INDEX_LESSONS } from '../../public_html/js/store/curriculum/index.js';
 import { ensureProLesson } from '../../public_html/js/store/api_client.js';
 import { audioEngine } from '../../public_html/js/audio/audio_engine.js';
+import { GUITAR_ANATOMY_PARTS, renderElectricGuitarSvg } from '../../public_html/js/ui/guitar_anatomy_widget.js';
 
 /**
  * Aserción mínima sin dependencias externas.
@@ -12322,7 +13601,7 @@ function assert(condition, message) {
 }
 
 /**
- * Ejecuta todas las pruebas DSP, SM-2 y de integridad del catálogo y devuelve el resumen.
+ * Ejecuta todas las pruebas DSP, SM-2 y de integridad del catálogo v4 y devuelve el resumen.
  *
  * @returns {{passed: number, details: string[]}}
  */
@@ -12356,7 +13635,6 @@ export function runAllTests() {
     for (const midi of [40, 45, 50, 55, 59, 64, 76]) {
         const targetFreq = midiToFreq(midi, 440);
         const ks = synthesizeKarplusSamples(sampleRate, targetFreq, 12000);
-        // Analizar tramo estable tras el transitorio inicial de púa
         const slice = ks.subarray(2048, 6144);
         const yin = detectPitchYin(slice, sampleRate, { rmsMin: 0.002 });
         assert(yin !== null, `YIN debe detectar cuerda Karplus MIDI ${midi}`);
@@ -12381,34 +13659,118 @@ export function runAllTests() {
     assert(calculateLevelFromXp(480) === 2, '480 XP debe ser nivel 2');
     details.push('✓ Algoritmo SM-2 y cálculo XP verificados');
 
-    // 5. Catálogo completo: 6 módulos, 42 lecciones, 200 canciones jugables sin huérfanas
-    assert(SEED_MODULES.length === 6, 'Deben existir 6 módulos');
-    assert(SEED_LESSONS.length === 42, 'Deben existir 42 lecciones');
+    // 5. Currículo modular v4: 9 módulos independientes (mod_00..mod_08), 72 lecciones v3 y 200 canciones
+    assert(SEED_MODULES === INDEX_MODULES && SEED_LESSONS === INDEX_LESSONS, 'catalog_seed.js debe re-exportar SEED_MODULES y SEED_LESSONS desde ./curriculum/index.js');
+    assert(SEED_MODULES.length === 9, `Deben existir 9 módulos, encontrados ${SEED_MODULES.length}`);
+    assert(SEED_LESSONS.length === 72, `Deben existir 72 lecciones, encontradas ${SEED_LESSONS.length}`);
     assert(SEED_SONGS.length === 200, 'Deben existir 200 canciones');
 
-    const unlockedSet = new Set(Object.values(SEED_UNLOCK_MAP).flat());
-    assert(unlockedSet.size === 200, 'Las 200 canciones deben estar vinculadas al currículo');
+    for (let mIdx = 0; mIdx < 9; mIdx++) {
+        const mod = SEED_MODULES[mIdx];
+        assert(mod.id === mIdx + 1 && mod.level === mIdx, `Módulo ${mIdx} con id/level incoherente`);
+        const modLessons = SEED_LESSONS.filter((l) => l.module_id === mod.id);
+        assert(modLessons.length === 8, `Módulo ${mIdx} debe tener 8 clases, tiene ${modLessons.length}`);
+    }
 
-    // 5b. Verificar calidad pedagógica pro de las 42 clases (42 ejercicios únicos + bajo + 3 fases + guía rica)
+    const unlockedSet = new Set(Object.values(SEED_UNLOCK_MAP).flat());
+    assert(unlockedSet.size === 200, 'Las 200 canciones deben estar vinculadas al currículo de 72 clases');
+
+    // 5b. Verificar esquema obligatorio v3 en las 72 lecciones
     const lessonSignatures = new Set();
-    for (const lesson of SEED_LESSONS) {
-        assert(lesson.theory_md && lesson.theory_md.length >= 450, `Lección #${lesson.id} tiene guía demasiado corta`);
-        assert(lesson.objective && lesson.objective.length >= 20, `Lección #${lesson.id} sin objetivo claro`);
+    const lessonSlugs = new Set();
+    for (let i = 0; i < SEED_LESSONS.length; i++) {
+        const lesson = SEED_LESSONS[i];
+        const expectedId = i + 1;
+        assert(lesson.id === expectedId && lesson.order_index === expectedId, `Lección en posición ${i} debe tener id/order_index ${expectedId}`);
+        assert(lesson.slug && !lessonSlugs.has(lesson.slug), `Slug inválido o duplicado en Lección #${lesson.id}`);
+        lessonSlugs.add(lesson.slug);
+
+        assert(lesson.duration_min >= 15 && lesson.duration_min <= 30, `Lección #${lesson.id}: duration_min fuera de 15..30`);
+        assert(typeof lesson.difficulty_tag === 'string' && lesson.difficulty_tag.length >= 4, `Lección #${lesson.id}: falta difficulty_tag`);
+        assert(typeof lesson.objective === 'string' && lesson.objective.length >= 20, `Lección #${lesson.id}: falta objective claro`);
+        assert(lesson.pro_trick && lesson.pro_trick.title && lesson.pro_trick.source_method && lesson.pro_trick.body, `Lección #${lesson.id}: falta pro_trick completo`);
+        assert(typeof lesson.theory_md === 'string' && lesson.theory_md.length >= 120, `Lección #${lesson.id}: theory_md demasiado breve`);
+        assert(Array.isArray(lesson.step_by_step_plan) && lesson.step_by_step_plan.length === 3, `Lección #${lesson.id}: step_by_step_plan debe tener 3 bloques`);
+        assert(lesson.step_by_step_plan.every((s) => s.minutes && s.title && s.task), `Lección #${lesson.id}: bloque incompleto en step_by_step_plan`);
+        assert(Array.isArray(lesson.troubleshooting) && lesson.troubleshooting.length >= 3, `Lección #${lesson.id}: troubleshooting debe tener al menos 3 ítems`);
+        assert(lesson.troubleshooting.every((t) => t.problem && t.fix), `Lección #${lesson.id}: ítem incompleto en troubleshooting`);
+        assert(typeof lesson.pass_criteria === 'string' && lesson.pass_criteria.length >= 20, `Lección #${lesson.id}: falta pass_criteria`);
+        assert(Array.isArray(lesson.pivot_fingers), `Lección #${lesson.id}: pivot_fingers debe ser array`);
+        assert(
+            lesson.strum_pattern === null ||
+            lesson.strum_pattern === undefined ||
+            (Array.isArray(lesson.strum_pattern) && lesson.strum_pattern.length >= 6),
+            `Lección #${lesson.id}: strum_pattern inválido`
+        );
+
         const fj = lesson.fretboard_json;
-        assert(fj && fj.version === 2, `Lección #${lesson.id} debe ser fretboard_json v2`);
+        assert(fj && fj.version === 3, `Lección #${lesson.id} debe tener fretboard_json.version === 3`);
+        assert(fj.time_signature && fj.total_bars >= 4 && fj.total_bars <= 8, `Lección #${lesson.id}: time_signature/total_bars inválido`);
         assert(Array.isArray(fj.events) && fj.events.length >= 4, `Lección #${lesson.id} sin suficientes eventos`);
         assert(Array.isArray(fj.backing?.bass_events) && fj.backing.bass_events.length >= 4, `Lección #${lesson.id} sin acompañamiento de bajo`);
-        assert(Array.isArray(fj.practice_stages) && fj.practice_stages.length === 3, `Lección #${lesson.id} debe tener 3 fases progresivas`);
+        assert(Array.isArray(fj.practice_stages) && fj.practice_stages.length === 3, `Lección #${lesson.id} debe tener 3 practice_stages`);
+
         const unlockedForL = SEED_UNLOCK_MAP[String(lesson.id)] || [];
-        assert(unlockedForL.length >= 2, `Lección #${lesson.id} debe desbloquear al menos 2 canciones`);
+        const wordCount = lesson.theory_md.trim().split(/\s+/).length;
+        assert(wordCount >= 180, `Fase 2 Lección #${lesson.id}: theory_md tiene ${wordCount} palabras (mínimo 180)`);
+        assert(unlockedForL.length >= 2 && unlockedForL.length <= 4, `Fase 2 Lección #${lesson.id}: requiere 2 a 4 canciones vinculadas (tiene ${unlockedForL.length})`);
 
         const sig = JSON.stringify(fj.events.map((e) => [e.bar, e.beat, e.notes]));
         assert(!lessonSignatures.has(sig), `Ejercicio duplicado detectado en Lección #${lesson.id}`);
         lessonSignatures.add(sig);
     }
-    const upgradedLegacy = ensureProLesson({ id: 9, title: 'Vieja', fretboard_json: { version: 1, events: [] } });
-    assert(upgradedLegacy.fretboard_json.version === 2 && upgradedLegacy.unlocked_songs.length >= 2, 'ensureProLesson debe actualizar lecciones MySQL v1 a v2');
-    details.push('✓ 42 clases profesionales verificadas (42 ejercicios únicos con bajo, batería y escalera 65%→85%→100%)');
+
+    const upgradedLegacy = ensureProLesson({ id: 15, title: 'Vieja', fretboard_json: { version: 1, events: [] } });
+    assert(
+        upgradedLegacy.fretboard_json.version === 3 &&
+        upgradedLegacy.pro_trick?.title &&
+        upgradedLegacy.step_by_step_plan.length === 3 &&
+        upgradedLegacy.unlocked_songs.length >= 1,
+        'ensureProLesson debe enriquecer cualquier fila previa al esquema v3 completo'
+    );
+    details.push('✓ 9 módulos (mod_00..mod_08) y 72 clases v3 verificadas con esquema completo y ejercicios únicos');
+
+    // 5b1. Verificar widget SVG de Anatomía Eléctrica (Módulo 0)
+    assert(GUITAR_ANATOMY_PARTS.length === 8, 'Widget de anatomía debe cubrir las 8 partes clave de la guitarra eléctrica');
+    const anatomySvg = renderElectricGuitarSvg('pastilla_puente');
+    assert(anatomySvg.includes('<svg') && anatomySvg.includes('data-guitar-part="clavijero"') && anatomySvg.includes('data-guitar-part="puente"'), 'SVG de anatomía eléctrica incompleto');
+    details.push('✓ Widget interactivo SVG de Anatomía de la Guitarra Eléctrica verificado (8 zonas clicables)');
+
+    // 5b2. Verificar variantes Anti-Cejilla (mini_barre) sin romper afinaciones Drop / Open
+    for (const barreChord of Object.keys(MINI_BARRE_VARIANTS)) {
+        const miniNotes = chordToFretNotes(barreChord, 'Standard E', { miniBarre: true });
+        assert(miniNotes.length === 4 && miniNotes.every((n) => n.string <= 4), `Mini-cejilla ${barreChord} debe usar solo cuerdas 1-4`);
+        assert(resolveChordDefinition(`${barreChord}_mini`) !== null, `resolveChordDefinition debe resolver ${barreChord}_mini`);
+        const dropNotes = chordToFretNotes(barreChord, 'Drop D', { miniBarre: true });
+        assert(dropNotes.length >= 5, `Drop D no debe romper el acorde ${barreChord}`);
+        const openNotes = chordToFretNotes(barreChord, 'Open D', { miniBarre: true });
+        assert(openNotes.length === 6, `Open D debe mantener cejilla consonante en ${barreChord}`);
+    }
+    details.push('✓ Capa Anti-Cejilla (mini_barre para F, Bm, F#m, Bb) compatible con afinaciones Standard/Drop/Open');
+
+    // 5b3. Verificar cálculo automático de Dedos Pivote en pares curados
+    const pivAmC = findPivotFingers('Am', 'C').map((p) => p.finger);
+    assert(pivAmC.includes(1) && pivAmC.includes(2), `Am <-> C debe detectar dedos pivote 1 y 2 (obtenido: ${pivAmC})`);
+    const pivGD = findPivotFingers('G', 'D').map((p) => p.finger);
+    assert(pivGD.includes(3), `G <-> D debe detectar dedo pivote/guía 3 (obtenido: ${pivGD})`);
+    const pivCadd9G = findPivotFingers('Cadd9', 'G').map((p) => p.finger);
+    assert(pivCadd9G.includes(3), `Cadd9 <-> G debe detectar dedo pivote 3 (obtenido: ${pivCadd9G})`);
+    details.push('✓ Detección automática de Dedos Pivote verificada (Am↔C, G↔D, Cadd9↔G)');
+
+    // 5b4. Verificar presencia de clásicos Indie & Rock ES/EN curados en las 200 canciones
+    const songTitles = new Set(SEED_SONGS.map((s) => s.title));
+    for (const mustHave of [
+        'Copenhague (Intro/Base)', 'La Mujer de Verde', 'Supersubmarina', 'Bienvenidos al Temporal',
+        'Los Perros', 'Club de Fans de John Boy (Base)', 'So Payaso', 'Standby',
+        'El Roce de tu Cuerpo', 'Soldadito Marinero', 'Entre Dos Tierras', 'Maldito Duende',
+        'Años 80', 'La Chica de Ayer', 'Seven Nation Army', 'Come As You Are',
+        'Smells Like Teen Spirit', 'Wonderwall', 'Do I Wanna Know?', 'Take Me Out',
+        'Last Nite', 'Creep', '2 + 2 = 5', 'Everlong', 'Californication',
+        'Under the Bridge', 'Back in Black', 'We Will Rock You',
+    ]) {
+        assert(songTitles.has(mustHave), `Falta canción imprescindible en catálogo: ${mustHave}`);
+    }
+    details.push('✓ Repertorio Indie & Rock ES/EN imprescindible verificado en catálogo');
 
     // 5c. Verificar modos de acompañamiento activo del AudioEngine (Claqueta subdivisión + Entrenador Alterno)
     audioEngine.setMetronomeMode('eighths');
@@ -12454,17 +13816,15 @@ export function runAllTests() {
         }
     }
 
-    // Verificar arreglo específico de Come As You Are (108 compases + bajo fiel)
     const caya = ensureSongChart(SEED_SONGS.find((s) => s.title === 'Come As You Are'));
     assert(caya.sync_notes_json.total_bars === 108, `Come As You Are debe tener 108 compases, tiene ${caya.sync_notes_json.total_bars}`);
     const cayaBassMidis = new Set(caya.sync_notes_json.backing.bass_events.slice(0, 16).map((b) => b.midi));
     assert(cayaBassMidis.has(38) && cayaBassMidis.has(39) && cayaBassMidis.has(40) && cayaBassMidis.has(43), 'Bajo de Come As You Are debe seguir el riff cromático');
 
-    details.push('✓ 6 módulos, 42 lecciones y 200 canciones completas (coherencia armónica 100% validada)');
+    details.push('✓ 9 módulos, 72 lecciones v3 y 200 canciones completas (coherencia armónica 100% validada)');
 
     return { passed: details.length, details };
 }
-
 ```
 
 ### `tests/js/test_runner.html`
@@ -12523,7 +13883,1200 @@ echo "ALL_PHP_UNIT_TESTS_PASSED\n";
 ```
 
 
----
+### `public_html/js/store/curriculum/index.js`
+
+```js
+/**
+ * Agregador modular del currículo GuitarLab Studio v4:
+ * Combina los 9 módulos independientes (mod_00.js .. mod_08.js) con 72 lecciones en total.
+ */
+
+import { MODULE_00, LESSONS_00 } from './mod_00.js';
+import { MODULE_01, LESSONS_01 } from './mod_01.js';
+import { MODULE_02, LESSONS_02 } from './mod_02.js';
+import { MODULE_03, LESSONS_03 } from './mod_03.js';
+import { MODULE_04, LESSONS_04 } from './mod_04.js';
+import { MODULE_05, LESSONS_05 } from './mod_05.js';
+import { MODULE_06, LESSONS_06 } from './mod_06.js';
+import { MODULE_07, LESSONS_07 } from './mod_07.js';
+import { MODULE_08, LESSONS_08 } from './mod_08.js';
+
+export const SEED_MODULES = [
+    MODULE_00,
+    MODULE_01,
+    MODULE_02,
+    MODULE_03,
+    MODULE_04,
+    MODULE_05,
+    MODULE_06,
+    MODULE_07,
+    MODULE_08,
+];
+
+export const SEED_LESSONS = [
+    ...LESSONS_00,
+    ...LESSONS_01,
+    ...LESSONS_02,
+    ...LESSONS_03,
+    ...LESSONS_04,
+    ...LESSONS_05,
+    ...LESSONS_06,
+    ...LESSONS_07,
+    ...LESSONS_08,
+];
+```
+
+### `public_html/js/ui/guitar_anatomy_widget.js`
+
+```js
+/**
+ * Diagrama Interactivo SVG de Anatomía de la Guitarra Eléctrica (Módulo 0 · Principiante Absoluto).
+ * Permite hacer clic sobre cada pieza física de la guitarra eléctrica para entender qué hace
+ * y cómo ajustarla paso a paso para sonar Indie o Rock, sin instalar ninguna librería externa.
+ */
+
+export const GUITAR_ANATOMY_PARTS = [
+    {
+        id: 'clavijero',
+        number: 1,
+        label: 'Clavijero (6 Clavijas)',
+        shortLabel: '1. Clavijero',
+        whatItDoes: 'Aquí se enrollan las 6 cuerdas. Al girar cada clavija tensas la cuerda (suena más aguda) o la aflojas (suena más grave) para afinarla.',
+        indieSetting: 'Revisa la afinación antes de empezar y siempre que pongas un Capo (como en Wonderwall o The Smiths).',
+        rockSetting: 'Para himnos en Drop D (Everlong, Killing in the Name), solo giras la clavija de la 6ª cuerda bajándola de Mi (E) a Re (D).',
+        tip: 'Gira siempre despacio mientras la cuerda vibra para oír cómo cambia la nota en el Afinador.',
+    },
+    {
+        id: 'cejuela',
+        number: 2,
+        label: 'Cejuela (El "Traste 0")',
+        shortLabel: '2. Cejuela',
+        whatItDoes: 'Pieza blanca o negra con 6 ranuras que separa el clavijero del mástil. Cuando una tablatura marca un "0", la cuerda vibra libre desde esta pieza.',
+        indieSetting: 'Los acordes abiertos y arpegios con cuerdas al aire (0) aprovechan la cejuela para sonar brillantes como un piano.',
+        rockSetting: 'En riffs en 1 cuerda (Come As You Are, Enter Sandman) el "0" en 6ª cuerda es tu nota pedal más potente.',
+        tip: 'Nunca necesitas pisar detrás de la cejuela: "0" significa que tu mano izquierda no toca esa cuerda.',
+    },
+    {
+        id: 'trastes',
+        number: 3,
+        label: 'Mástil y Trastes Metálicos',
+        shortLabel: '3. Trastes',
+        whatItDoes: 'Cada espacio numerado (1, 2, 3...) sube la nota medio tono. Los puntos blancos en los trastes 3, 5, 7, 9 y los dos puntos del 12 son tu GPS visual.',
+        indieSetting: 'Entre los trastes 5 y 12 en las 3 cuerdas finas nacen las tríadas brillantes de Supersubmarina, Vetusta Morla y The Strokes.',
+        rockSetting: 'En los trastes 1 a 7 de las cuerdas gruesas viven casi todos los Power Chords de AC/DC, Nirvana y Green Day.',
+        tip: 'Pisa siempre pegado al borde derecho del hueco (justo antes del metal), nunca encima del hierro ni lejos en el centro.',
+    },
+    {
+        id: 'pastilla_mastil',
+        number: 4,
+        label: 'Pastilla de Mástil (Neck)',
+        shortLabel: '4. Pastilla Mástil',
+        whatItDoes: 'Micrófono magnético situado cerca del mástil, donde la cuerda vibra con más amplitud. Captura un sonido cálido, redondo, dulce y con cuerpo.',
+        indieSetting: '¡La favorita para arpegios limpios con reverb (Copenhague, Turnedo, Californication) y fraseos cálidos!',
+        rockSetting: 'Ideal para solos cremosos y redondos con overdrive (Slash en Sweet Child O\' Mine, Pink Floyd) o fuzz gordo (Do I Wanna Know?).',
+        tip: 'Si tu guitarra suena demasiado chillona o metálica al rasguear acordes limpios, cambia a esta pastilla.',
+    },
+    {
+        id: 'pastilla_puente',
+        number: 5,
+        label: 'Pastilla de Puente (Bridge)',
+        shortLabel: '5. Pastilla Puente',
+        whatItDoes: 'Micrófono magnético pegado al puente, donde la cuerda está más tensa. Da máxima definición, brillo, ataque y mordida para distorsión.',
+        indieSetting: 'Perfecta para riffs cortantes y bailables que deben destacar sobre toda la banda (Take Me Out, Reptilia, Los Perros).',
+        rockSetting: 'La reina absoluta del Rock: úsala siempre para Power Chords, Palm Mute y riffs con crunch u overdrive (Back in Black, Smells Like Teen Spirit).',
+        tip: 'Cuando actives distorsión o Palm Mute, selecciona casi siempre la pastilla de puente para que no suene borroso.',
+    },
+    {
+        id: 'selector',
+        number: 6,
+        label: 'Selector de Pastillas',
+        shortLabel: '6. Selector',
+        whatItDoes: 'Palanca de 3 o 5 posiciones que elige qué pastilla escucha tu guitarra: hacia arriba/adelante activa Mástil, en medio combina ambas, hacia abajo/atrás activa Puente.',
+        indieSetting: 'La posición intermedia (Mástil + Puente/Central) da ese timbre cristalino "jangle" clásico del Indie español y británico.',
+        rockSetting: 'Posición atrás del todo (Puente) para la base rítmica cañera, y golpe rápido hacia arriba (Mástil) al entrar a un solo melódico.',
+        tip: 'Haz la prueba hoy mismo: rasguea Mi menor y mueve la palanca de punta a punta para oír cómo cambia el carácter al instante.',
+    },
+    {
+        id: 'volumen_tono',
+        number: 7,
+        label: 'Ruedas de Volumen y Tono',
+        shortLabel: '7. Volumen y Tono',
+        whatItDoes: 'VOLUMEN regula cuánta señal (y cuánta saturación) sale hacia el ampli. TONO recorta agudos si lo bajas o deja todo el brillo abierto al 10.',
+        indieSetting: 'Volumen al 7–8 y Tono al 8–9 limpia un ampli saturado para las estrofas suaves sin necesidad de pisar ningún pedal.',
+        rockSetting: 'En el estribillo sube Volumen al 10 para desatar toda la ganancia; al terminar de tocar, bájalo a 0 para evitar zumbidos.',
+        tip: 'Si conectas el cable y no suena nada, lo primero que debes comprobar siempre es que la rueda de Volumen esté al 10.',
+    },
+    {
+        id: 'puente',
+        number: 8,
+        label: 'Puente y Selletas',
+        shortLabel: '8. Puente (Palm Mute)',
+        whatItDoes: 'Ancla metálica donde terminan las cuerdas sobre 6 piezas individuales (selletas). Además de sostener la tensión, es el punto de apoyo de tu mano derecha.',
+        indieSetting: 'Apoyar suavemente el borde de la muñeca junto al puente te da precisión quirúrgica para arpegiar o tocar octavas sin mirar.',
+        rockSetting: 'Apoya el filo blando de tu palma justo donde la cuerda toca las selletas para lograr el mítico sonido Palm Mute ("chug-chug").',
+        tip: 'Si tu guitarra lleva palanca de vibrato (trémolo), déjala quitada las primeras semanas para mantener la afinación estable.',
+    },
+];
+
+/**
+ * Construye el dibujo SVG interactivo de una guitarra eléctrica horizontal con sus 8 zonas clicables.
+ *
+ * @param {string} activePartId Identificador de la pieza actualmente seleccionada.
+ * @returns {string} Código SVG listo para inyectar.
+ */
+export function renderElectricGuitarSvg(activePartId = 'pastilla_puente') {
+    const isSel = (id) => activePartId === id;
+    const strokeFor = (id, defColor = '#64748b') => (isSel(id) ? '#fbbf24' : defColor);
+    const widthFor = (id, defW = 2) => (isSel(id) ? 3.2 : defW);
+
+    const hotspots = [
+        { id: 'clavijero', num: 1, x: 74, y: 74 },
+        { id: 'cejuela', num: 2, x: 146, y: 58 },
+        { id: 'trastes', num: 3, x: 275, y: 66 },
+        { id: 'pastilla_mastil', num: 4, x: 468, y: 74 },
+        { id: 'pastilla_puente', num: 5, x: 548, y: 74 },
+        { id: 'selector', num: 6, x: 525, y: 158 },
+        { id: 'volumen_tono', num: 7, x: 598, y: 162 },
+        { id: 'puente', num: 8, x: 598, y: 82 },
+    ];
+
+    return `
+        <svg viewBox="0 0 700 215" class="anatomy-guitar-svg" role="img" aria-label="Diagrama interactivo de las partes de una guitarra eléctrica">
+            <rect width="700" height="215" rx="12" fill="#0c1322"/>
+
+            <!-- Cuerpo eléctrico estilo Indie/Rock (doble cutaway) -->
+            <path d="M 412 58
+                     C 418 22, 482 18, 518 44
+                     C 545 62, 578 32, 628 38
+                     C 676 46, 684 105, 676 146
+                     C 666 192, 594 202, 535 186
+                     C 494 175, 444 192, 416 154
+                     C 402 135, 405 84, 412 58 Z"
+                  fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+
+            <!-- Golpeador (Pickguard) -->
+            <path d="M 442 66 C 472 45, 555 48, 578 75 C 602 104, 626 145, 595 174 C 556 184, 495 172, 456 144 Z"
+                  fill="#131c2e" stroke="#334155" stroke-width="1.5"/>
+
+            <!-- 1. Clavijero -->
+            <g class="anatomy-clickable" data-guitar-part="clavijero">
+                <path d="M 24 80 C 26 56, 78 46, 132 68 L 144 78 L 144 114 L 46 114 C 28 112, 22 98, 24 80 Z"
+                      fill="${isSel('clavijero') ? '#3b2f13' : '#292018'}"
+                      stroke="${strokeFor('clavijero', '#94a3b8')}" stroke-width="${widthFor('clavijero')}"/>
+                ${[42, 58, 74, 90, 106, 122].map((cx, i) => `
+                    <circle cx="${cx}" cy="${60 + i * 2}" r="4.2" fill="#cbd5e1"/>
+                    <rect x="${cx - 2}" y="${47 + i * 2}" width="4" height="8" rx="1.5" fill="#94a3b8"/>
+                `).join('')}
+            </g>
+
+            <!-- 3. Mástil y Trastes -->
+            <g class="anatomy-clickable" data-guitar-part="trastes">
+                <rect x="148" y="76" width="298" height="44" rx="3"
+                      fill="${isSel('trastes') ? '#3b2a1a' : '#2b2019'}"
+                      stroke="${strokeFor('trastes', '#64748b')}" stroke-width="${widthFor('trastes')}"/>
+                ${Array.from({ length: 15 }, (_, idx) => {
+                    const fx = 172 + idx * 18.5;
+                    return `<line x1="${fx}" y1="76" x2="${fx}" y2="120" stroke="#cbd5e1" stroke-width="1.5" opacity="0.75"/>`;
+                }).join('')}
+                ${[2, 4, 6, 8].map((idx) => `<circle cx="${163 + idx * 18.5}" cy="98" r="3" fill="#e2e8f0" opacity="0.7"/>`).join('')}
+                <circle cx="${163 + 11 * 18.5}" cy="89" r="2.8" fill="#fbbf24" opacity="0.85"/>
+                <circle cx="${163 + 11 * 18.5}" cy="107" r="2.8" fill="#fbbf24" opacity="0.85"/>
+            </g>
+
+            <!-- 2. Cejuela -->
+            <g class="anatomy-clickable" data-guitar-part="cejuela">
+                <rect x="143" y="74" width="7" height="48" rx="2"
+                      fill="${isSel('cejuela') ? '#fbbf24' : '#f8fafc'}"
+                      stroke="${strokeFor('cejuela', '#38bdf8')}" stroke-width="${widthFor('cejuela')}"/>
+            </g>
+
+            <!-- 4. Pastilla de Mástil -->
+            <g class="anatomy-clickable" data-guitar-part="pastilla_mastil">
+                <rect x="458" y="73" width="20" height="50" rx="6"
+                      fill="${isSel('pastilla_mastil') ? '#3b2f13' : '#0f172a'}"
+                      stroke="${strokeFor('pastilla_mastil', '#38bdf8')}" stroke-width="${widthFor('pastilla_mastil')}"/>
+                ${[79, 87, 95, 103, 111, 118].map((cy) => `<circle cx="468" cy="${cy}" r="2.2" fill="#cbd5e1"/>`).join('')}
+            </g>
+
+            <!-- 5. Pastilla de Puente (Humbucker rockera) -->
+            <g class="anatomy-clickable" data-guitar-part="pastilla_puente">
+                <rect x="532" y="73" width="32" height="50" rx="5"
+                      fill="${isSel('pastilla_puente') ? '#3b2f13' : '#0f172a'}"
+                      stroke="${strokeFor('pastilla_puente', '#38bdf8')}" stroke-width="${widthFor('pastilla_puente')}"/>
+                ${[79, 87, 95, 103, 111, 118].map((cy) => `
+                    <circle cx="541" cy="${cy}" r="2.1" fill="#cbd5e1"/>
+                    <circle cx="555" cy="${cy}" r="2.1" fill="#cbd5e1"/>
+                `).join('')}
+            </g>
+
+            <!-- 8. Puente y Selletas -->
+            <g class="anatomy-clickable" data-guitar-part="puente">
+                <rect x="586" y="71" width="26" height="54" rx="4"
+                      fill="${isSel('puente') ? '#475569' : '#334155'}"
+                      stroke="${strokeFor('puente', '#cbd5e1')}" stroke-width="${widthFor('puente')}"/>
+                ${[78, 86, 94, 102, 110, 117].map((cy) => `<rect x="590" y="${cy - 2}" width="16" height="4" rx="1" fill="#e2e8f0"/>`).join('')}
+            </g>
+
+            <!-- 6 Cuerdas horizontales -->
+            ${[80, 87, 94, 101, 108, 115].map((cy, idx) => `
+                <line x1="144" y1="${cy}" x2="598" y2="${cy}" stroke="#e2e8f0" stroke-width="${0.9 + idx * 0.25}" opacity="0.72" pointer-events="none"/>
+            `).join('')}
+
+            <!-- 6. Selector de Pastillas -->
+            <g class="anatomy-clickable" data-guitar-part="selector">
+                <rect x="510" y="148" width="30" height="14" rx="7"
+                      fill="#0f172a" stroke="${strokeFor('selector', '#94a3b8')}" stroke-width="${widthFor('selector')}"/>
+                <circle cx="527" cy="155" r="5.5" fill="${isSel('selector') ? '#fbbf24' : '#38bdf8'}"/>
+            </g>
+
+            <!-- 7. Volumen y Tono -->
+            <g class="anatomy-clickable" data-guitar-part="volumen_tono">
+                <circle cx="578" cy="156" r="11" fill="#0f172a" stroke="${strokeFor('volumen_tono', '#94a3b8')}" stroke-width="${widthFor('volumen_tono')}"/>
+                <text x="578" y="160" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="800">VOL</text>
+                <circle cx="614" cy="164" r="11" fill="#0f172a" stroke="${strokeFor('volumen_tono', '#94a3b8')}" stroke-width="${widthFor('volumen_tono')}"/>
+                <text x="614" y="168" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="800">TONE</text>
+            </g>
+
+            <!-- Marcadores numerados interactivos -->
+            ${hotspots.map((hs) => {
+                const active = isSel(hs.id);
+                return `
+                    <g class="anatomy-clickable anatomy-hotspot" data-guitar-part="${hs.id}">
+                        <circle cx="${hs.x}" cy="${hs.y}" r="${active ? 13 : 10.5}"
+                                fill="${active ? '#fbbf24' : '#0284c7'}"
+                                stroke="#f8fafc" stroke-width="2"/>
+                        <text x="${hs.x}" y="${hs.y + 4}" text-anchor="middle"
+                              fill="${active ? '#0b0f17' : '#ffffff'}"
+                              font-size="11" font-weight="900">${hs.num}</text>
+                    </g>
+                `;
+            }).join('')}
+
+            <text x="18" y="202" fill="#94a3b8" font-size="11" font-weight="600">
+                👆 Haz clic en cualquier número (1–8) de la guitarra para descubrir para qué sirve y cómo ajustarla
+            </text>
+        </svg>
+    `;
+}
+
+/**
+ * Monta el widget interactivo completo de Anatomía de la Guitarra Eléctrica dentro de un contenedor DOM.
+ *
+ * @param {HTMLElement | null} mountEl Elemento contenedor donde renderizar el diagrama.
+ * @param {string} initialPartId Pieza seleccionada por defecto al abrir.
+ */
+export function mountGuitarAnatomyWidget(mountEl, initialPartId = 'pastilla_puente') {
+    if (!mountEl) return;
+
+    let activeId = GUITAR_ANATOMY_PARTS.some((p) => p.id === initialPartId)
+        ? initialPartId
+        : GUITAR_ANATOMY_PARTS[0].id;
+
+    const render = () => {
+        const current = GUITAR_ANATOMY_PARTS.find((p) => p.id === activeId) || GUITAR_ANATOMY_PARTS[0];
+
+        mountEl.innerHTML = `
+            <section class="card guitar-anatomy-widget" aria-label="Anatomía interactiva de la guitarra eléctrica">
+                <div class="panel-header-row">
+                    <div>
+                        <span class="badge badge-accent">🎸 Mapa Interactivo Módulo 0 · Desde Cero</span>
+                        <h3>Anatomía de tu Guitarra Eléctrica: Toca cada parte (1–8)</h3>
+                        <p class="muted">Aprende en 1 minuto qué hace cada pieza y cómo colocarla para sonar a Indie o a Rock.</p>
+                    </div>
+                </div>
+
+                <div class="anatomy-pills-bar" role="tablist" aria-label="Partes de la guitarra eléctrica">
+                    ${GUITAR_ANATOMY_PARTS.map((part) => `
+                        <button type="button"
+                                class="btn btn-xs ${part.id === activeId ? 'btn-primary' : 'btn-secondary'}"
+                                data-select-part="${part.id}">
+                            ${part.shortLabel}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="anatomy-svg-stage">
+                    ${renderElectricGuitarSvg(activeId)}
+                </div>
+
+                <div class="anatomy-detail-card" id="anatomy-part-detail">
+                    <div class="anatomy-detail-header">
+                        <span class="badge badge-pivot">Pieza #${current.number} de 8</span>
+                        <h4>${current.label}</h4>
+                    </div>
+                    <p class="anatomy-what"><strong>¿Para qué sirve?</strong> ${current.whatItDoes}</p>
+                    <div class="anatomy-styles-grid">
+                        <div class="anatomy-style-box indie-box">
+                            <strong>✨ Ajuste para sonar Indie (Vetusta, Strokes, Oasis)</strong>
+                            <p>${current.indieSetting}</p>
+                        </div>
+                        <div class="anatomy-style-box rock-box">
+                            <strong>🔥 Ajuste para sonar Rock (AC/DC, Nirvana, Arde Bogotá)</strong>
+                            <p>${current.rockSetting}</p>
+                        </div>
+                    </div>
+                    <p class="anatomy-tip">💡 <strong>Consejo de primer día:</strong> ${current.tip}</p>
+                </div>
+            </section>
+        `;
+
+        mountEl.querySelectorAll('[data-select-part]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeId = btn.dataset.selectPart;
+                render();
+            });
+        });
+
+        mountEl.querySelectorAll('[data-guitar-part]').forEach((zone) => {
+            zone.addEventListener('click', () => {
+                activeId = zone.getAttribute('data-guitar-part');
+                render();
+            });
+        });
+    };
+
+    render();
+}
+```
+
+### `public_html/js/ui/lesson_animator.js`
+
+```js
+/**
+ * Profesor Visual Animado (100% SVG + CSS Keyframes + Vanilla JS, cero librerías):
+ * - Animaciones paso a paso para principiantes absolutos (púa a 45°, presión junto al traste,
+ *   lector interactivo de tablatura, mano péndulo, dedos pivote, palm mute, cejilla y expresión).
+ * - Traductor en lenguaje sencillo en tiempo real: traduce cualquier evento de tablatura
+ *   a instrucciones humanas ("Cuerda 6 gruesa · Traste 0 al aire · Púa hacia ABAJO ↓").
+ */
+
+import { mountGuitarAnatomyWidget } from './guitar_anatomy_widget.js';
+
+const STRING_DESCRIPTIONS = {
+    1: '1ª cuerda (la más fina, abajo en tu guitarra)',
+    2: '2ª cuerda (fina)',
+    3: '3ª cuerda (intermedia)',
+    4: '4ª cuerda (intermedia-gruesa)',
+    5: '5ª cuerda (gruesa)',
+    6: '6ª cuerda (la más gruesa, arriba cerca de tu cara)',
+};
+
+const FINGER_NAMES = {
+    0: 'Al aire (no pises con la mano izquierda)',
+    1: 'Dedo 1 · Índice (Azul)',
+    2: 'Dedo 2 · Medio (Verde)',
+    3: 'Dedo 3 · Anular (Naranja)',
+    4: 'Dedo 4 · Meñique (Morado)',
+};
+
+const TECH_EXPLANATIONS = {
+    normal: '',
+    pm: ' · Palm Mute (apoya suavemente el canto de la mano derecha en el puente)',
+    ho: ' · Hammer-On (golpea el traste con el dedo izquierdo sin volver a usar la púa)',
+    po: ' · Pull-Off (suelta pellizcando suavemente hacia abajo)',
+    slide_up: ' · Slide ↑ (desliza el dedo sin despegarlo hasta el traste)',
+    slide_down: ' · Slide ↓ (desliza hacia atrás sin soltar presión)',
+    bend_half: ' · Bend ½ tono (empuja la cuerda hacia arriba un poco)',
+    bend_full: ' · Bend 1 tono (empuja la cuerda hacia arriba apoyado con dedos 1+2+3)',
+    vibrato: ' · Vibrato (balancea suavemente la muñeca para dar sustain)',
+    harmonic: ' · Armónico natural (roza la cuerda justo encima de la varilla sin apretar)',
+    tap: ' · Tapping (golpea el traste con dedo de la mano derecha)',
+};
+
+/**
+ * Traduce un evento musical del playhead a una instrucción clara en español para alguien que empieza de cero.
+ *
+ * @param {object | null} ev Evento activo de AudioEngine.
+ * @returns {string} Frase directa con cuerda, traste, dedo y dirección de púa.
+ */
+export function translateEventToPlainSpanish(ev) {
+    if (!ev || !ev.notes || ev.notes.length === 0) {
+        return '👀 Mira el mástil y prepárate: en cuanto llegue la siguiente caja azul a la línea vertical, toca.';
+    }
+
+    const dir = ev.strum === 'U' ? 'Púa hacia ARRIBA ↑' : 'Púa hacia ABAJO ↓';
+
+    if (ev.chord && ev.notes.length >= 3) {
+        const fingerList = ev.notes
+            .filter((n) => n.fret > 0)
+            .slice(0, 4)
+            .map((n) => `Dedo ${n.finger || 1} → Cuerda ${n.string} Traste ${n.fret}`)
+            .join(' · ');
+        return `🎸 ACORDE ${ev.chord}: ${fingerList || 'Cuerdas al aire'} · ${dir}`;
+    }
+
+    if (ev.notes.length === 1) {
+        const n = ev.notes[0];
+        const sDesc = STRING_DESCRIPTIONS[n.string] || `Cuerda ${n.string}`;
+        const fretDesc = n.fret === 0
+            ? 'Traste 0 (AL AIRE — no pises nada con la mano izquierda)'
+            : `Traste ${n.fret} con ${FINGER_NAMES[n.finger] || `Dedo ${n.finger}`}`;
+        const tech = TECH_EXPLANATIONS[n.tech] || '';
+        return `👉 TOCA AHORA: ${sDesc} · ${fretDesc} · ${dir}${tech}`;
+    }
+
+    const pair = ev.notes.map((n) => `Cuerda ${n.string} Traste ${n.fret}`).join(' + ');
+    return `🎸 TOCA A LA VEZ: ${pair} · ${dir}`;
+}
+
+/**
+ * Elige la animación pedagógica más útil según el número de clase (1..72 en 9 módulos).
+ *
+ * @param {number} lessonId ID de lección (1..72).
+ * @returns {string} Clave de escena animada.
+ */
+export function pickAnimationForLesson(lessonId) {
+    const id = Number(lessonId) || 1;
+    if (id === 1 || id === 4 || id === 41) return 'pick_45';
+    if (id === 2 || id === 5) return 'fret_pressure';
+    if (id === 7 || id === 29 || id === 30 || id === 60) return 'palm_mute';
+    if (id <= 8) return 'tab_decoder';
+    if (id >= 9 && id <= 14) return 'pivot_fingers';
+    if (id === 15 || id === 16) return 'pendulum_strum';
+    if (id === 20 || id === 21 || id === 43) return 'pivot_fingers';
+    if (id <= 24) return 'pendulum_strum';
+    if (id <= 32) return 'power_chord';
+    if (id <= 40 || id === 65) return 'barre_bridge';
+    if (id === 45 || id === 47 || id === 71) return 'pendulum_strum';
+    if (id <= 48) return 'arpeggio_hand';
+    if (id === 54 || id === 55) return 'bending_vibrato';
+    if (id <= 59) return 'legato_slide';
+    if (id === 61 || id === 62 || id === 67 || id === 69) return 'arpeggio_hand';
+    if (id === 68) return 'legato_slide';
+    if (id >= 70) return 'bending_vibrato';
+    return 'legato_slide';
+}
+
+/**
+ * Devuelve una tarjeta HTML con animación SVG + explicación sencilla para la técnica de una lección.
+ *
+ * @param {string} scene Clave de animación (pick_45, fret_pressure, tab_decoder, etc.).
+ * @returns {string} HTML listo para inyectar.
+ */
+export function renderLessonAnimationCard(scene) {
+    const scenes = {
+        pick_45: {
+            title: 'Animación: Cómo sujetar la púa a 45° sin que se enganche',
+            caption: 'La púa entra inclinada 45° hacia abajo para deslizarse suave sobre la cuerda (nunca plana a 90°). Muñeca relajada, recorrido corto.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación de púa a 45 grados">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">✓ CORRECTO: Púa a 45° (resbala suave)</text>
+                    <text x="230" y="24" fill="#94a3b8" font-size="11" font-weight="700">6ª Cuerda (gruesa)</text>
+                    <!-- Cuerda vibrante -->
+                    <line x1="24" y1="95" x2="396" y2="95" stroke="#cbd5e1" stroke-width="3.5" class="anim-string-vibrate"/>
+                    <!-- Púa animada bajando y subiendo a 45° -->
+                    <g class="anim-pick-stroke">
+                        <polygon points="150,42 178,52 162,84" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
+                        <text x="184" y="62" fill="#fef08a" font-size="11" font-weight="800">45°</text>
+                    </g>
+                    <!-- Flecha dirección -->
+                    <path d="M 110 52 L 110 124" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <polygon points="104,120 116,120 110,132" fill="#38bdf8"/>
+                    <text x="26" y="142" fill="#94a3b8" font-size="11">1. Sujeta entre pulgar e índice doblado · 2. Solo asoma la puntita (3-4 mm)</text>
+                </svg>
+            `,
+        },
+        fret_pressure: {
+            title: 'Animación: Dónde pisar el traste para que NO trastee',
+            caption: 'El secreto de todo guitarrista: pisa pegado al borde derecho (justo detrás de la varilla metálica). Necesitas la mitad de fuerza y suena cristalino.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación de dónde pisar el traste">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <!-- Madera mástil -->
+                    <rect x="28" y="42" width="364" height="72" rx="6" fill="#2b2019" stroke="#475569"/>
+                    <!-- Varillas -->
+                    <line x1="90" y1="42" x2="90" y2="114" stroke="#94a3b8" stroke-width="3"/>
+                    <line x1="210" y1="42" x2="210" y2="114" stroke="#e2e8f0" stroke-width="4"/>
+                    <line x1="330" y1="42" x2="330" y2="114" stroke="#94a3b8" stroke-width="3"/>
+                    <!-- Cuerda -->
+                    <line x1="28" y1="78" x2="392" y2="78" stroke="#cbd5e1" stroke-width="2.8"/>
+                    <!-- Zona incorrecta -->
+                    <circle cx="132" cy="78" r="14" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 2"/>
+                    <text x="132" y="82" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">✕</text>
+                    <text x="132" y="34" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Centro = Trastea</text>
+                    <!-- Zona correcta animada -->
+                    <g class="anim-pulse-ok">
+                        <circle cx="192" cy="78" r="16" fill="rgba(34,197,94,0.28)" stroke="#22c55e" stroke-width="2.5"/>
+                        <circle cx="192" cy="78" r="10" fill="#22c55e"/>
+                        <text x="192" y="82" text-anchor="middle" fill="#052e16" font-size="11" font-weight="900">1</text>
+                    </g>
+                    <text x="208" y="34" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">✓ Pegado a la varilla</text>
+                    <text x="26" y="140" fill="#94a3b8" font-size="11">Pulgar apoyado detrás del centro del mástil · Dedos arqueados en puente</text>
+                </svg>
+            `,
+        },
+        tab_decoder: {
+            title: 'Animación: Cómo leer una Tablatura (NO es solfeo, es un mapa)',
+            caption: 'Las 6 líneas son tus 6 cuerdas (arriba la más fina, abajo la más gruesa). El número NO es el dedo: es el NÚMERO DE TRASTE. El 0 significa tocar sin pisar nada.',
+            svg: `
+                <svg viewBox="0 0 420 165" class="anim-demo-svg" role="img" aria-label="Cómo leer tablatura desde cero">
+                    <rect width="420" height="165" rx="10" fill="#0d1524"/>
+                    <text x="14" y="20" fill="#38bdf8" font-size="11" font-weight="800">Línea arriba = 1ª fina (e)</text>
+                    <text x="235" y="20" fill="#fbbf24" font-size="11" font-weight="800">Número = Traste (0 = Al aire)</text>
+                    <!-- 6 cuerdas TAB -->
+                    <line x1="48" y1="36" x2="395" y2="36" stroke="#475569" stroke-width="1"/>
+                    <line x1="48" y1="54" x2="395" y2="54" stroke="#475569" stroke-width="1.2"/>
+                    <line x1="48" y1="72" x2="395" y2="72" stroke="#475569" stroke-width="1.5"/>
+                    <line x1="48" y1="90" x2="395" y2="90" stroke="#475569" stroke-width="1.8"/>
+                    <line x1="48" y1="108" x2="395" y2="108" stroke="#64748b" stroke-width="2.2"/>
+                    <line x1="48" y1="126" x2="395" y2="126" stroke="#94a3b8" stroke-width="2.8"/>
+                    <text x="12" y="40" fill="#94a3b8" font-size="10">1ª e</text>
+                    <text x="12" y="130" fill="#e2e8f0" font-size="10" font-weight="700">6ª E</text>
+                    <!-- Notas secuenciales -->
+                    <g class="anim-tab-step1"><rect x="92" y="116" width="26" height="20" rx="5" fill="#38bdf8"/><text x="105" y="130" text-anchor="middle" fill="#0b0f17" font-size="12" font-weight="900">0</text></g>
+                    <g class="anim-tab-step2"><rect x="178" y="116" width="26" height="20" rx="5" fill="#3b82f6"/><text x="191" y="130" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">3</text></g>
+                    <g class="anim-tab-step3"><rect x="268" y="98" width="26" height="20" rx="5" fill="#22c55e"/><text x="281" y="112" text-anchor="middle" fill="#052e16" font-size="12" font-weight="900">2</text></g>
+                    <!-- Playhead animado -->
+                    <line x1="70" y1="28" x2="70" y2="138" stroke="#fbbf24" stroke-width="2.5" class="anim-playhead-scan"/>
+                    <text x="14" y="154" fill="#cbd5e1" font-size="11">Se lee de IZQUIERDA → DERECHA: primero 6ª al aire (0), luego 6ª traste 3, luego 5ª traste 2.</text>
+                </svg>
+            `,
+        },
+        pendulum_strum: {
+            title: 'Animación: La "Mano Péndulo" (El secreto del ritmo natural)',
+            caption: 'Tu mano derecha sube y baja SIEMPRE como un reloj (1-&-2-&-3-&-4-&). En los golpes grises "(↓)" pasa por el aire sin rozar las cuerdas.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación mano péndulo">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">Patrón Universal Indie/Rock:  ↓  (↑)  ↓  ↑  (↓)  ↑  ↓  ↑</text>
+                    <!-- Cuerdas de fondo -->
+                    <line x1="25" y1="68" x2="395" y2="68" stroke="#334155" stroke-width="1.5"/>
+                    <line x1="25" y1="82" x2="395" y2="82" stroke="#334155" stroke-width="2"/>
+                    <line x1="25" y1="96" x2="395" y2="96" stroke="#334155" stroke-width="2.5"/>
+                    <!-- Péndulo animado -->
+                    <g class="anim-pendulum-arm">
+                        <rect x="190" y="38" width="40" height="22" rx="11" fill="#fbbf24"/>
+                        <text x="210" y="53" text-anchor="middle" fill="#0b0f17" font-size="11" font-weight="900">PÚA</text>
+                    </g>
+                    <text x="20" y="138" fill="#cbd5e1" font-size="11">Nunca frenes la muñeca: si no toca golpear, deja que pase en el aire "(↓)" para volver a tiempo.</text>
+                </svg>
+            `,
+        },
+        pivot_fingers: {
+            title: 'Animación: Dedos Pivote (Cambiar acordes en la mitad de tiempo)',
+            caption: 'No levantes todos los dedos al cambiar de acorde. El dedo con halo dorado se queda PEGADO al traste como ancla mientras solo mueves 1 dedo.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación dedos pivote Am a C">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#fbbf24" font-size="12" font-weight="800">Ejemplo Am ↔ C: Dedos 1 y 2 NO SE MUEVEN (solo salta el dedo 3)</text>
+                    <rect x="36" y="42" width="348" height="76" rx="6" fill="#2b2019" stroke="#475569"/>
+                    <line x1="150" y1="42" x2="150" y2="118" stroke="#94a3b8" stroke-width="2"/>
+                    <line x1="264" y1="42" x2="264" y2="118" stroke="#94a3b8" stroke-width="2"/>
+                    <line x1="36" y1="60" x2="384" y2="60" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="36" y1="80" x2="384" y2="80" stroke="#cbd5e1" stroke-width="2"/>
+                    <line x1="36" y1="100" x2="384" y2="100" stroke="#cbd5e1" stroke-width="2.6"/>
+                    <!-- Pivote 1 -->
+                    <circle cx="95" cy="60" r="14" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3 2"/>
+                    <circle cx="95" cy="60" r="10" fill="#3b82f6"/><text x="95" y="64" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">1</text>
+                    <!-- Pivote 2 -->
+                    <circle cx="206" cy="80" r="14" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3 2"/>
+                    <circle cx="206" cy="80" r="10" fill="#22c55e"/><text x="206" y="84" text-anchor="middle" fill="#052e16" font-size="11" font-weight="800">2</text>
+                    <!-- Dedo 3 móvil animado -->
+                    <g class="anim-finger-hop">
+                        <circle cx="206" cy="100" r="11" fill="#f97316" stroke="#fff" stroke-width="2"/>
+                        <text x="206" y="104" text-anchor="middle" fill="#0b0f17" font-size="11" font-weight="900">3</text>
+                    </g>
+                    <text x="24" y="142" fill="#94a3b8" font-size="11">Halo dorado = ancla fija · Practica en "Cambios 1-Min" con Modo Air Changes</text>
+                </svg>
+            `,
+        },
+        palm_mute: {
+            title: 'Animación: Palm Mute (Sonido rockero percusivo sin ruido)',
+            caption: 'Apoya el borde blando de tu palma derecha justo sobre donde nacen las cuerdas en el puente. Ni muy atrás (no mutea) ni muy adelante (apaga todo).',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación Palm Mute">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">Punto dulce del Palm Mute: justo sobre las selletas del puente</text>
+                    <rect x="44" y="50" width="46" height="68" rx="4" fill="#475569" stroke="#cbd5e1"/>
+                    <text x="67" y="44" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">PUENTE</text>
+                    <line x1="90" y1="68" x2="390" y2="68" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="90" y1="86" x2="390" y2="86" stroke="#cbd5e1" stroke-width="3.2"/>
+                    <line x1="90" y1="104" x2="390" y2="104" stroke="#cbd5e1" stroke-width="3.8"/>
+                    <g class="anim-palm-rest">
+                        <ellipse cx="104" cy="86" rx="22" ry="30" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="2.5"/>
+                        <text x="104" y="90" text-anchor="middle" fill="#fef08a" font-size="10" font-weight="800">PALMA</text>
+                    </g>
+                    <text x="148" y="80" fill="#4ade80" font-size="11" font-weight="700">← Apoya suave (sonido "chug-chug")</text>
+                    <text x="20" y="142" fill="#94a3b8" font-size="11">Para abrir el acorde, gira ligeramente la muñeca 3 mm sin despegar el brazo.</text>
+                </svg>
+            `,
+        },
+        power_chord: {
+            title: 'Animación: Power Chord (Acorde de Quinta Móvil)',
+            caption: 'Solo usas 2 o 3 cuerdas graves (Dedo 1 en la raíz + Dedo 3 dos trastes arriba en la cuerda siguiente). El índice roza las agudas para silenciarlas.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación Power Chord móvil">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">Misma forma en todo el mástil: desliza sin levantar los dedos</text>
+                    <rect x="30" y="42" width="360" height="72" rx="6" fill="#2b2019" stroke="#475569"/>
+                    <line x1="30" y1="66" x2="390" y2="66" stroke="#cbd5e1" stroke-width="2"/>
+                    <line x1="30" y1="92" x2="390" y2="92" stroke="#cbd5e1" stroke-width="3.2"/>
+                    <g class="anim-slide-box">
+                        <circle cx="96" cy="92" r="11" fill="#3b82f6" stroke="#fff" stroke-width="2"/><text x="96" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">1</text>
+                        <circle cx="176" cy="66" r="11" fill="#f97316" stroke="#fff" stroke-width="2"/><text x="176" y="70" text-anchor="middle" fill="#0b0f17" font-size="11" font-weight="800">3</text>
+                        <line x1="107" y1="88" x2="165" y2="70" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
+                    </g>
+                    <text x="20" y="140" fill="#94a3b8" font-size="11">En Drop D es aún más fácil: 1 solo dedo plano cubre cuerdas 6-5-4 en el mismo traste.</text>
+                </svg>
+            `,
+        },
+        barre_bridge: {
+            title: 'Animación: Puente Anti-Cejilla (Fmaj7 → Mini-F → Cejilla Completa)',
+            caption: 'Nadie domina el Fa con cejilla el primer día. Sube estos 3 escalones y rota el dedo índice ligeramente hacia su costado óseo.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Escalera progresiva de cejilla">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <rect x="16" y="34" width="118" height="82" rx="8" fill="#162338" stroke="#38bdf8"/>
+                    <text x="75" y="56" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">1. Fmaj7</text>
+                    <text x="75" y="76" text-anchor="middle" fill="#cbd5e1" font-size="10">Sin cejilla</text>
+                    <text x="75" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">1ª cuerda al aire</text>
+                    <rect x="151" y="34" width="118" height="82" rx="8" fill="#1e293b" stroke="#fbbf24" class="anim-pulse-ok"/>
+                    <text x="210" y="56" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="800">2. Mini-F</text>
+                    <text x="210" y="76" text-anchor="middle" fill="#fef3c7" font-size="10">Solo 4 cuerdas</text>
+                    <text x="210" y="96" text-anchor="middle" fill="#cbd5e1" font-size="10">Índice pisa 1ª y 2ª</text>
+                    <rect x="286" y="34" width="118" height="82" rx="8" fill="#162338" stroke="#22c55e"/>
+                    <text x="345" y="56" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="800">3. F Completo</text>
+                    <text x="345" y="76" text-anchor="middle" fill="#cbd5e1" font-size="10">Costado del índice</text>
+                    <text x="345" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">Palanca con brazo</text>
+                    <text x="16" y="142" fill="#94a3b8" font-size="11">Consejo: activa la capa "Básica" en canciones para usar Mini-Cejilla automáticamente.</text>
+                </svg>
+            `,
+        },
+        arpeggio_hand: {
+            title: 'Animación: Arpegio Indie (Deja sonar las notas como un piano)',
+            caption: 'Coloca el acorde completo y pulsa cuerda por cuerda sin levantar los dedos izquierdos, para que las notas se mezclen con reverb.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación arpegio indie">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">Efecto Piano: Mantén el acorde puesto mientras arpegias</text>
+                    <line x1="30" y1="52" x2="390" y2="52" stroke="#64748b" stroke-width="1.4"/>
+                    <line x1="30" y1="74" x2="390" y2="74" stroke="#64748b" stroke-width="1.8"/>
+                    <line x1="30" y1="96" x2="390" y2="96" stroke="#64748b" stroke-width="2.2"/>
+                    <line x1="30" y1="118" x2="390" y2="118" stroke="#94a3b8" stroke-width="2.8"/>
+                    <circle cx="95" cy="118" r="9" fill="#38bdf8" class="anim-tab-step1"/>
+                    <circle cx="175" cy="96" r="9" fill="#3b82f6" class="anim-tab-step2"/>
+                    <circle cx="255" cy="74" r="9" fill="#22c55e" class="anim-tab-step3"/>
+                    <circle cx="335" cy="52" r="9" fill="#fbbf24" class="anim-tab-step3"/>
+                    <text x="16" y="144" fill="#94a3b8" font-size="11">Púa alterna suave (↓ ↑ ↓ ↑) · Todas las cuerdas siguen vibrando juntas.</text>
+                </svg>
+            `,
+        },
+        bending_vibrato: {
+            title: 'Animación: Bend Afinado con Refuerzo (Dedos 1 + 2 + 3 juntos)',
+            caption: 'Nunca estires la cuerda con un solo dedo. Coloca los dedos 1 y 2 detrás del dedo 3 y empuja girando la muñeca hasta igualar la nota objetivo.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación bend afinado">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#fbbf24" font-size="12" font-weight="800">Refuerzo de 3 dedos: empuja girando la muñeca hacia arriba</text>
+                    <path d="M 30 96 Q 210 96 390 96" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+                    <path d="M 30 96 Q 210 46 390 96" fill="none" stroke="#fbbf24" stroke-width="3" class="anim-pulse-ok"/>
+                    <g class="anim-bend-push">
+                        <circle cx="166" cy="84" r="9" fill="#3b82f6"/><text x="166" y="88" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">1</text>
+                        <circle cx="188" cy="79" r="9" fill="#22c55e"/><text x="188" y="83" text-anchor="middle" fill="#052e16" font-size="10" font-weight="800">2</text>
+                        <circle cx="210" cy="72" r="11" fill="#f97316" stroke="#fff" stroke-width="2"/><text x="210" y="76" text-anchor="middle" fill="#0b0f17" font-size="11" font-weight="900">3</text>
+                    </g>
+                    <text x="20" y="140" fill="#94a3b8" font-size="11">Escucha primero el traste destino (+2 trastes) para afinar el bend con el oído.</text>
+                </svg>
+            `,
+        },
+        legato_slide: {
+            title: 'Animación: Ligados (h / p) y Slides (/) con Fluidez',
+            caption: 'Hammer-on (h) golpea el traste con firmeza; Pull-off (p) pellizca suavemente hacia abajo; Slide (/) desliza sin perder presión mirando el traste destino.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación ligados y slides">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">1 golpe de púa → 2 o 3 notas fluidas con la mano izquierda</text>
+                    <rect x="30" y="46" width="360" height="62" rx="6" fill="#2b2019" stroke="#475569"/>
+                    <line x1="30" y1="77" x2="390" y2="77" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <circle cx="115" cy="77" r="11" fill="#3b82f6"/><text x="115" y="81" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">1</text>
+                    <path d="M 126 65 Q 190 36 254 65" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="4 2"/>
+                    <g class="anim-slide-box">
+                        <circle cx="265" cy="77" r="11" fill="#f97316" stroke="#fff" stroke-width="2"/><text x="265" y="81" text-anchor="middle" fill="#0b0f17" font-size="11" font-weight="800">3</text>
+                    </g>
+                    <text x="18" y="140" fill="#94a3b8" font-size="11">Mantén el dedo 1 anclado durante el Hammer-On para que el Pull-Off vuelva limpio.</text>
+                </svg>
+            `,
+        },
+    };
+
+    const chosen = scenes[scene] || scenes.tab_decoder;
+    return `
+        <div class="lesson-anim-card">
+            <div class="lesson-anim-head">
+                <span class="badge badge-accent">🎬 Demostración Visual Animada</span>
+                <h4>${chosen.title}</h4>
+            </div>
+            <div class="lesson-anim-stage">${chosen.svg}</div>
+            <p class="muted lesson-anim-caption">${chosen.caption}</p>
+        </div>
+    `;
+}
+
+/**
+ * Renderiza la "Guía Visual desde Cero" (para personas que nunca han tocado guitarra)
+ * con 4 pestañas interactivas y animadas + traductor clicable de Tablatura.
+ *
+ * @param {HTMLElement} mountEl Contenedor destino.
+ * @param {(stringNum: number, fret: number) => void} onDemoPlay Callback para hacer sonar la nota al hacer clic.
+ */
+export function mountZeroBeginnerGuide(mountEl, onDemoPlay) {
+    if (!mountEl) return;
+
+    const tabs = [
+        { id: 'tab', label: '1. ¿Qué son esas líneas con números? (TAB)' },
+        { id: 'anatomy', label: '2. Partes de tu Guitarra Eléctrica (Indie/Rock)' },
+        { id: 'hands', label: '3. Nombres de Dedos y Cuerdas' },
+        { id: 'pick', label: '4. Púa a 45° y Pisar sin Trasteo' },
+        { id: 'strum', label: '5. Cómo llevar el Ritmo (Péndulo)' },
+    ];
+
+    let activeTab = 'tab';
+
+    const renderBody = () => {
+        if (activeTab === 'tab') {
+            return `
+                <div class="zero-guide-body">
+                    <p><strong>No necesitas saber solfeo ni leer pentagramas clásicos.</strong> Lo que ves en esta app es una <strong>Tablatura (TAB)</strong>: un dibujo directo de las 6 cuerdas de tu guitarra.</p>
+                    <ul class="zero-guide-list">
+                        <li><strong>Las 6 líneas horizontales</strong> son las 6 cuerdas: la línea de <strong>arriba</strong> es la 1ª cuerda (la más fina) y la de <strong>abajo</strong> es la 6ª (la más gruesa).</li>
+                        <li><strong>El número dentro del cuadro</strong> te dice en qué <strong>traste (espacio del mástil)</strong> debes pisar.</li>
+                        <li><strong>El número 0</strong> significa <strong>cuerda al aire</strong> (la tocas con la púa sin pisar nada con la mano izquierda).</li>
+                        <li><strong>El color del cuadro</strong> te dice qué dedo de la mano izquierda usar (Azul = 1 Índice, Verde = 2 Medio, Naranja = 3 Anular, Morado = 4 Meñique).</li>
+                    </ul>
+                    <div class="interactive-tab-sandbox">
+                        <p class="muted"><strong>👇 Haz clic en cualquier número para oírlo y ver qué significa:</strong></p>
+                        <div class="tab-demo-buttons">
+                            <button type="button" class="btn btn-xs btn-secondary" data-demo-s="6" data-demo-f="0">Línea 6 · Número <strong>0</strong> (6ª gruesa al aire)</button>
+                            <button type="button" class="btn btn-xs btn-secondary" data-demo-s="6" data-demo-f="3">Línea 6 · Número <strong>3</strong> (6ª gruesa, traste 3)</button>
+                            <button type="button" class="btn btn-xs btn-secondary" data-demo-s="5" data-demo-f="2">Línea 5 · Número <strong>2</strong> (5ª cuerda, traste 2)</button>
+                            <button type="button" class="btn btn-xs btn-secondary" data-demo-s="1" data-demo-f="0">Línea 1 · Número <strong>0</strong> (1ª fina al aire)</button>
+                        </div>
+                        <p id="zero-tab-feedback" class="key-tip-banner" style="margin-top:0.6rem;margin-bottom:0;">Pulsa un botón arriba para escuchar cómo suena y traducirlo al instante.</p>
+                    </div>
+                    ${renderLessonAnimationCard('tab_decoder')}
+                </div>
+            `;
+        }
+        if (activeTab === 'anatomy') {
+            return `<div class="zero-guide-body"><div id="zero-anatomy-mount"></div></div>`;
+        }
+        if (activeTab === 'hands') {
+            return `
+                <div class="zero-guide-body">
+                    <p>En guitarra usamos números del <strong>1 al 4</strong> para tus dedos de la mano izquierda (la que pisa el mástil) y del <strong>1 al 6</strong> para las cuerdas:</p>
+                    <div class="zero-two-col">
+                        <div class="zero-info-box">
+                            <h4>🖐 Mano Izquierda (Colores en pantalla)</h4>
+                            <ul>
+                                <li><span class="dot-legend"><i style="background:#38BDF8">0</i></span> <strong>Cero (Celeste):</strong> Cuerda al aire (no pisas nada)</li>
+                                <li><span class="dot-legend"><i style="background:#3B82F6">1</i></span> <strong>Dedo 1 (Azul):</strong> Índice</li>
+                                <li><span class="dot-legend"><i style="background:#22C55E">2</i></span> <strong>Dedo 2 (Verde):</strong> Medio (corazón)</li>
+                                <li><span class="dot-legend"><i style="background:#F97316">3</i></span> <strong>Dedo 3 (Naranja):</strong> Anular</li>
+                                <li><span class="dot-legend"><i style="background:#A855F7">4</i></span> <strong>Dedo 4 (Morado):</strong> Meñique</li>
+                            </ul>
+                        </div>
+                        <div class="zero-info-box">
+                            <h4>🎸 Tus 6 Cuerdas (de fina a gruesa)</h4>
+                            <ul>
+                                <li><strong>1ª (e):</strong> La más fina, abajo del todo</li>
+                                <li><strong>2ª (B):</strong> Si</li>
+                                <li><strong>3ª (G):</strong> Sol</li>
+                                <li><strong>4ª (D):</strong> Re</li>
+                                <li><strong>5ª (A):</strong> La</li>
+                                <li><strong>6ª (E):</strong> La más gruesa, arriba junto a tu cara</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        if (activeTab === 'pick') {
+            return `
+                <div class="zero-guide-body zero-two-col">
+                    ${renderLessonAnimationCard('pick_45')}
+                    ${renderLessonAnimationCard('fret_pressure')}
+                </div>
+            `;
+        }
+        return `
+            <div class="zero-guide-body">
+                ${renderLessonAnimationCard('pendulum_strum')}
+                <p class="muted"><strong>Regla de oro del ritmo:</strong> empieza siempre en <strong>Fase 1 (65% lento)</strong> con la claqueta activada. Nunca pases al 100% hasta que te salga relajado despacio.</p>
+            </div>
+        `;
+    };
+
+    const draw = () => {
+        mountEl.innerHTML = `
+            <article class="card zero-beginner-card">
+                <div class="panel-header-row">
+                    <div>
+                        <span class="badge badge-warn">🐣 ¿Empiezas completamente desde CERO?</span>
+                        <h3>Guía Visual Interactiva: Entiende la Guitarra y la Tablatura en 2 Minutos</h3>
+                    </div>
+                    <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-zero-guide">Ocultar / Mostrar Guía</button>
+                </div>
+                <div id="zero-guide-content">
+                    <div class="duration-pills" style="margin-bottom:0.75rem;">
+                        ${tabs.map((t) => `<button type="button" class="btn btn-xs ${t.id === activeTab ? 'btn-primary' : 'btn-secondary'}" data-zero-tab="${t.id}">${t.label}</button>`).join('')}
+                    </div>
+                    ${renderBody()}
+                </div>
+            </article>
+        `;
+
+        mountEl.querySelector('#btn-toggle-zero-guide').addEventListener('click', () => {
+            mountEl.querySelector('#zero-guide-content').classList.toggle('hidden');
+        });
+
+        mountEl.querySelectorAll('[data-zero-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeTab = btn.dataset.zeroTab;
+                draw();
+            });
+        });
+
+        const anatomyMount = mountEl.querySelector('#zero-anatomy-mount');
+        if (anatomyMount) {
+            mountGuitarAnatomyWidget(anatomyMount);
+        }
+
+        mountEl.querySelectorAll('[data-demo-s]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const s = Number(btn.dataset.demoS);
+                const f = Number(btn.dataset.demoF);
+                const fb = mountEl.querySelector('#zero-tab-feedback');
+                if (fb) {
+                    fb.textContent = f === 0
+                        ? `🔊 Sonando ${STRING_DESCRIPTIONS[s]} al AIRE (traste 0: no pises con la mano izquierda, solo toca la cuerda con la púa).`
+                        : `🔊 Sonando ${STRING_DESCRIPTIONS[s]} pisando el TRASTE ${f} (espacio ${f} desde el clavijero, pegado a la varilla metálica).`;
+                }
+                if (onDemoPlay) onDemoPlay(s, f);
+            });
+        });
+    };
+
+    draw();
+}
+```
+
+### `scripts/sync_curriculum_to_sql.py`
+
+```python
+#!/usr/bin/env python3
+"""
+Sincronizador y validador de calidad «Anti-Pereza» (GuitarLab Studio v4 · Fase 2 Completa):
+- Lee directamente los 9 archivos fuente public_html/js/store/curriculum/mod_00.js .. mod_08.js
+- Verifica integridad, unicidad de los 72 ejercicios, longitud mínima (>=180 palabras) en las 72 clases,
+  3 bloques de práctica, >=3 ítems de troubleshooting, y cobertura 200/200 canciones en SEED_UNLOCK_MAP
+  con entre 2 y 4 canciones reales vinculadas por clase.
+- Actualiza public_html/js/store/catalog_seed.js y sql/03_seed_curriculum.sql sin sobrescribir mod_0X.js.
+"""
+
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CURR_DIR = os.path.join(ROOT, "public_html", "js", "store", "curriculum")
+SONGS_SQL = os.path.join(ROOT, "sql", "02_seed_songs.sql")
+CATALOG_JS = os.path.join(ROOT, "public_html", "js", "store", "catalog_seed.js")
+CURR_SQL = os.path.join(ROOT, "sql", "03_seed_curriculum.sql")
+
+# Las 72 lecciones (Módulos 0 a 8) tienen contenido profundo Fase 2 completado al 100%
+PHASE2_COMPLETED_MAX_LESSON = 72
+
+# Mapeo curado (2 a 4 canciones reales del catálogo de 200 canciones) para las 72 clases
+CURATED_PHASE2_UNLOCKS = {
+    # Módulo 0 — Primer Contacto Eléctrico (Clases 1–8)
+    1: ["Psycho Killer", "Turnedo", "Highway to Hell"],
+    2: ["La Tormenta de Arena", "Fluorescent Adolescent"],
+    3: ["Copenhague (Intro/Base)", "Wish You Were Here", "Qué Bien"],
+    4: ["We Will Rock You", "Wild Thing", "Cayetano"],
+    5: ["Brain Stew", "Breaking the Law", "Emborracharme"],
+    6: ["Seven Nation Army", "Iron Man", "Club Foot"],
+    7: ["Smoke on the Water", "Come As You Are", "Do I Wanna Know?"],
+    8: ["Seven Nation Army", "Smoke on the Water", "Come As You Are", "Are You Gonna Be My Girl (Riff)"],
+
+    # Módulo 1 — Primeros Acordes y Cambios Sin Sufrir (Clases 9–16)
+    9: ["Zombie", "Valiente"],
+    10: ["Turnedo", "505"],
+    11: ["La Chica de Ayer", "Live Forever", "Mi Realidad"],
+    12: ["Wild Thing", "Boys Don't Cry"],
+    13: ["Back in Black", "Highway to Hell", "El Roce de tu Cuerpo"],
+    14: ["Años 80", "High and Dry", "A Mí Me Gusta"],
+    15: ["We Will Rock You", "Knockin' on Heaven's Door", "Yellow"],
+    16: ["La Chica de Ayer", "Knockin' on Heaven's Door", "Soldadito Marinero", "Champagne Supernova"],
+
+    # Módulo 2 — Mano Péndulo, Ritmo Indie y Acordes Esenciales (Clases 17–24)
+    17: ["Años 80", "Dakota"],
+    18: ["Mardy Bum", "Chelsea Dagger"],
+    19: ["505", "Copacabana"],
+    20: ["La Chica de Ayer", "Californication"],
+    21: ["Wonderwall", "Soldadito Marinero"],
+    22: ["Cualquier Otra Parte", "Fake Plastic Trees"],
+    23: ["Naive", "Wonderwall"],
+    24: ["La Mujer de Verde", "Wonderwall", "Soldadito Marinero"],
+
+    # Módulo 3 — Guitarra Eléctrica Rock: Power Chords y Palm Mute (Clases 25–32)
+    25: ["TNT", "Molly's Chambers"],
+    26: ["Blitzkrieg Bop", "Song 2"],
+    27: ["Smells Like Teen Spirit", "Boulevard of Broken Dreams"],
+    28: ["Basket Case", "Parklife"],
+    29: ["Cayetano", "Mr. Brightside (Rítmica)"],
+    30: ["American Idiot", "Los Perros"],
+    31: ["Everlong", "Killing in the Name"],
+    32: ["Smells Like Teen Spirit", "So Payaso", "El Roce de tu Cuerpo"],
+
+    # Módulo 4 — El Puente Anti-Cejilla (Clases 33–40)
+    33: ["Fake Plastic Trees", "Fix You"],
+    34: ["Californication", "Allí Donde Solíamos Gritar"],
+    35: ["La Mujer de Verde", "1999"],
+    36: ["Creep", "Last Nite"],
+    37: ["Standby", "Entre Dos Tierras"],
+    38: ["Hotel California", "La Salvación"],
+    39: ["The Pretender", "Common People"],
+    40: ["Creep", "Copenhague (Intro/Base)", "Maldito Duende"],
+
+    # Módulo 5 — Sonido Indie Moderno: Arpegios, Tríadas y Groove (Clases 41–48)
+    41: ["Just Like Heaven (Riff)", "Someday"],
+    42: ["Maldito Duende", "Maldita Dulzura"],
+    43: ["Champagne Supernova", "Luces de Neón"],
+    44: ["Supersubmarina", "What You Know"],
+    45: ["Take Me Out", "Last Nite"],
+    46: ["Supersubmarina", "Bienvenidos al Temporal"],
+    47: ["Valiente", "Use Somebody"],
+    48: ["Californication", "Supersubmarina", "Bienvenidos al Temporal", "Club de Fans de John Boy (Base)"],
+
+    # Módulo 6 — Primeros Solos: Pentatónica y Expresión (Clases 49–56)
+    49: ["Otherside", "Dani California"],
+    50: ["Whole Lotta Love", "Sex on Fire"],
+    51: ["Alive", "Learn to Fly"],
+    52: ["Scar Tissue", "Times Like These"],
+    53: ["Lady Madrid", "Someday"],
+    54: ["Comfortably Numb", "So Payaso"],
+    55: ["Wish You Were Here", "Standby"],
+    56: ["Do I Wanna Know?", "Back in Black", "Entre Dos Tierras", "Los Perros"],
+
+    # Módulo 7 — Navegación del Mástil y Técnicas Intermedias (Clases 57–64)
+    57: ["Plug In Baby", "Best of You"],
+    58: ["Don't Look Back in Anger (Rítmica)", "Terriblemente Cruel"],
+    59: ["Last Nite", "Soldadito Marinero"],
+    60: ["Can't Stop", "By the Way"],
+    61: ["Nothing Else Matters", "Un Buen Día"],
+    62: ["Sweet Child O' Mine", "Consejo de Sabios"],
+    63: ["How Soon Is Now?", "Segundo Premio"],
+    64: ["Años 80", "R U Mine? (Versión básica)", "Nothing Else Matters"],
+
+    # Módulo 8 — Dominio Eléctrico y Repertorio Avanzado (Clases 65–72)
+    65: ["Under the Bridge", "There Is a Light That Never Goes Out"],
+    66: ["Time", "Sálvese Quien Pueda"],
+    67: ["Weird Fishes/Arpeggi", "Stairway to Heaven"],
+    68: ["My Number", "Banquet"],
+    69: ["2 + 2 = 5", "Paranoid Android"],
+    70: ["November Rain", "Comfortably Numb"],
+    71: ["Los Días Raros", "Knights of Cydonia"],
+    72: ["Under the Bridge", "Standby", "2 + 2 = 5"],
+}
+
+
+def parse_songs():
+    """Lee las 200 canciones desde sql/02_seed_songs.sql."""
+    text = open(SONGS_SQL, "r", encoding="utf-8").read()
+    pattern = re.compile(
+        r"\('((?:[^'\\]|\\')*)'\s*,\s*'((?:[^'\\]|\\')*)'\s*,\s*'([^']+)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'([^']+)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'(\{[^']*\})'\)"
+    )
+    songs = []
+    for idx, m in enumerate(pattern.finditer(text), start=1):
+        songs.append({
+            "id": idx,
+            "title": m.group(1).replace("\\'", "'"),
+            "artist": m.group(2).replace("\\'", "'"),
+            "genre": m.group(3),
+            "difficulty_level": int(m.group(4)),
+            "bpm": int(m.group(5)),
+            "time_signature": "7/8" if m.group(1) == "2 + 2 = 5" else "4/4",
+            "tuning": m.group(6),
+            "capo_fret": int(m.group(7)),
+            "is_custom": int(m.group(8)),
+            "tone_preset_json": json.loads(m.group(9)),
+        })
+    assert len(songs) == 200, f"Esperadas 200 canciones, leídas {len(songs)}"
+    return songs
+
+
+def parse_module_file(mod_idx):
+    """Extrae MODULE_0X y LESSONS_0X de public_html/js/store/curriculum/mod_0X.js."""
+    fpath = os.path.join(CURR_DIR, f"mod_0{mod_idx}.js")
+    raw = open(fpath, "r", encoding="utf-8").read()
+
+    mod_match = re.search(rf"export\s+const\s+MODULE_0{mod_idx}\s*=\s*(\{{.*?\}})\s*;\s*export\s+const\s+LESSONS_0{mod_idx}", raw, re.S)
+    les_match = re.search(rf"export\s+const\s+LESSONS_0{mod_idx}\s*=\s*(\[.*\])\s*;\s*$", raw, re.S)
+    assert mod_match, f"No se pudo extraer MODULE_0{mod_idx} en {fpath}"
+    assert les_match, f"No se pudo extraer LESSONS_0{mod_idx} en {fpath}"
+
+    mod_obj = json.loads(mod_match.group(1))
+    lessons_arr = json.loads(les_match.group(1))
+    return mod_obj, lessons_arr
+
+
+def build_unlock_map(songs):
+    """Construye SEED_UNLOCK_MAP garantizando 2 a 4 canciones reales por clase (1..72) y cobertura 200/200."""
+    by_title = {s["title"]: s["id"] for s in songs}
+    unlock = {str(i): [] for i in range(1, 73)}
+    covered = set()
+
+    for lid, titles in CURATED_PHASE2_UNLOCKS.items():
+        for t in titles:
+            sid = by_title.get(t)
+            assert sid is not None, f"Canción '{t}' no existe en catálogo (clase #{lid})"
+            if sid not in unlock[str(lid)]:
+                unlock[str(lid)].append(sid)
+                covered.add(sid)
+        assert 2 <= len(unlock[str(lid)]) <= 4, f"Clase #{lid} debe tener entre 2 y 4 canciones base"
+
+    # Distribuir el resto de canciones del catálogo respetando su difficulty_level y el tope estricto de 4 por clase
+    level_ranges = {
+        0: list(range(1, 25)),
+        1: list(range(17, 41)),
+        2: list(range(29, 57)),
+        3: list(range(45, 69)),
+        4: list(range(57, 73)),
+    }
+    for s in songs:
+        if s["id"] in covered:
+            continue
+        lvl = s["difficulty_level"]
+        preferred = [x for x in level_ranges.get(lvl, list(range(1, 73))) if len(unlock[str(x)]) < 4]
+        if not preferred:
+            preferred = [x for x in range(1, 73) if len(unlock[str(x)]) < 4]
+        assert preferred, f"Sin hueco (<4 canciones) para asignar canción #{s['id']} ({s['title']})"
+        target = sorted(preferred, key=lambda x: (len(unlock[str(x)]), x))[0]
+        unlock[str(target)].append(s["id"])
+        covered.add(s["id"])
+
+    assert len(covered) == 200, f"Cobertura incompleta de canciones: {len(covered)}/200"
+    for i in range(1, 73):
+        count = len(unlock[str(i)])
+        assert 2 <= count <= 4, f"Clase #{i} tiene {count} canciones (debe estar entre 2 y 4)"
+    return unlock
+
+
+def sql_esc(s: str) -> str:
+    return s.replace("\\", "\\\\").replace("'", "\\'")
+
+
+def validate_lessons(modules, lessons):
+    """Valida reglas estrictas de esquema v3 y reglas Anti-Pereza en las 72 clases."""
+    assert len(modules) == 9, f"Esperados 9 módulos, hay {len(modules)}"
+    assert len(lessons) == 72, f"Esperadas 72 clases, hay {len(lessons)}"
+
+    sigs = set()
+    slugs = set()
+    for idx, l in enumerate(lessons, start=1):
+        assert l["id"] == idx and l["order_index"] == idx, f"ID/order_index desalineado en #{idx}"
+        assert l["slug"] not in slugs, f"Slug duplicado: {l['slug']}"
+        slugs.add(l["slug"])
+
+        fj = l["fretboard_json"]
+        assert fj["version"] == 3, f"Clase #{idx} no es version 3"
+        assert 4 <= fj["total_bars"] <= 8, f"Clase #{idx}: total_bars={fj['total_bars']} fuera de 4..8"
+        sig = json.dumps([[e["bar"], e["beat"], e["notes"]] for e in fj["events"]], sort_keys=True)
+        assert sig not in sigs, f"Ejercicio duplicado detectado en Clase #{idx} ({l['title']})"
+        sigs.add(sig)
+
+        if idx <= PHASE2_COMPLETED_MAX_LESSON:
+            words = len(l["theory_md"].split())
+            assert words >= 180, f"Clase #{idx} tiene solo {words} palabras en theory_md (mínimo 180)"
+            assert len(l["step_by_step_plan"]) == 3, f"Clase #{idx} debe tener 3 bloques en step_by_step_plan"
+            assert len(l["troubleshooting"]) >= 3, f"Clase #{idx} debe tener mínimo 3 problemas en troubleshooting"
+            assert l.get("pro_trick") and l["pro_trick"].get("title") and l["pro_trick"].get("source_method") and l["pro_trick"].get("body"), f"Clase #{idx} sin pro_trick completo"
+            assert isinstance(l.get("pass_criteria"), str) and len(l["pass_criteria"]) >= 20, f"Clase #{idx} sin pass_criteria válido"
+
+
+def main():
+    songs = parse_songs()
+    modules = []
+    lessons = []
+    for i in range(9):
+        m, ls = parse_module_file(i)
+        assert len(ls) == 8, f"mod_0{i}.js debe tener 8 lecciones"
+        modules.append(m)
+        lessons.extend(ls)
+
+    validate_lessons(modules, lessons)
+    unlock_map = build_unlock_map(songs)
+
+    # 1. Actualizar public_html/js/store/catalog_seed.js
+    catalog_content = (
+        "/**\n"
+        " * Semilla principal del catálogo offline/cliente (GuitarLab Studio v4).\n"
+        " * Re-exporta SEED_MODULES (9 módulos) y SEED_LESSONS (72 clases) desde ./curriculum/index.js\n"
+        " * manteniendo compatibilidad 100% con api_client.js, local_store.js y tests.\n"
+        " */\n\n"
+        "export { SEED_MODULES, SEED_LESSONS } from './curriculum/index.js';\n\n"
+        f"export const SEED_UNLOCK_MAP = {json.dumps(unlock_map, ensure_ascii=False)};\n\n"
+        f"export const SEED_SONGS = {json.dumps(songs, ensure_ascii=False)};\n"
+    )
+    with open(CATALOG_JS, "w", encoding="utf-8") as f:
+        f.write(catalog_content)
+
+    # 2. Actualizar sql/03_seed_curriculum.sql
+    sql_lines = [
+        "-- ============================================================================",
+        "-- 03_seed_curriculum.sql - 9 Módulos, 72 Clases v3 (GuitarLab Studio v4 · Fase 2 Completa)",
+        "-- Sincronizado por scripts/sync_curriculum_to_sql.py",
+        "-- ============================================================================",
+        "SET NAMES utf8mb4;",
+        "START TRANSACTION;",
+        "-- Evitar colisiones UNIQUE en order_index/slug al actualizar bases existentes v3 -> v4 sin borrar progreso:",
+        "UPDATE modules SET order_index = id + 100, slug = CONCAT('tmp-mod-', id);",
+        "UPDATE lessons SET order_index = id + 1000, slug = CONCAT('tmp-les-', id);",
+        "",
+    ]
+    for m in modules:
+        sql_lines.append(
+            f"INSERT INTO modules (id, order_index, slug, title, level, description, badge_name) VALUES "
+            f"({m['id']}, {m['order_index']}, '{sql_esc(m['slug'])}', '{sql_esc(m['title'])}', {m['level']}, "
+            f"'{sql_esc(m['description'])}', '{sql_esc(m['badge_name'])}') "
+            f"ON DUPLICATE KEY UPDATE order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), "
+            f"level=VALUES(level), description=VALUES(description), badge_name=VALUES(badge_name);"
+        )
+    sql_lines.append("")
+    for l in lessons:
+        fj_str = sql_esc(json.dumps(l["fretboard_json"], ensure_ascii=False))
+        tone_str = sql_esc(json.dumps(l["tone_preset_json"], ensure_ascii=False))
+        dur = int(l.get("duration_min") or l.get("estimated_minutes") or 18)
+        sql_lines.append(
+            f"INSERT INTO lessons (id, module_id, order_index, slug, title, theory_md, fretboard_json, bpm_default, tone_preset_json, estimated_minutes) VALUES "
+            f"({l['id']}, {l['module_id']}, {l['order_index']}, '{sql_esc(l['slug'])}', '{sql_esc(l['title'])}', "
+            f"'{sql_esc(l['theory_md'])}', '{fj_str}', {l['bpm_default']}, '{tone_str}', {dur}) "
+            f"ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), "
+            f"title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), "
+            f"bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);"
+        )
+    sql_lines.append("")
+    sql_lines.append("DELETE FROM lesson_unlocked_songs;")
+    for lid_str, sids in unlock_map.items():
+        for sid in sids:
+            sql_lines.append(f"INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES ({int(lid_str)}, {sid});")
+    sql_lines.append("\nCOMMIT;\n")
+
+    with open(CURR_SQL, "w", encoding="utf-8") as f:
+        f.write("\n".join(sql_lines))
+
+    p2_words = [len(l["theory_md"].split()) for l in lessons[:PHASE2_COMPLETED_MAX_LESSON]]
+    print(
+        f"SYNC OK: 9 módulos, 72 clases únicas, 200 canciones vinculadas (2..4 por clase). "
+        f"Fase 2 (Clases 1..{PHASE2_COMPLETED_MAX_LESSON}): min={min(p2_words)} palabras, "
+        f"media={sum(p2_words)//len(p2_words)} palabras, max={max(p2_words)} palabras."
+    )
+
+
+if __name__ == "__main__":
+    main()
+```
 
 ## 5. Variables de entorno y configuración
 
@@ -12544,10 +15097,8 @@ echo "ALL_PHP_UNIT_TESTS_PASSED\n";
 | `REPLICATE_API_TOKEN` | No (opcional) | Token `r8_...` (vacío por defecto) | Si se configura, habilita separación de stems en nube con Replicate `htdemucs_6s` |
 | `REPLICATE_WEBHOOK_SECRET` | No (opcional) | Cadena secreta HMAC | Firma `sha256` verificada en `POST /api/webhooks/mp3` |
 
-- **Cómo obtener `REPLICATE_API_TOKEN`:** crear cuenta en Replicate → *Account Settings → API Tokens*. Si no se usa, dejar vacía y la app usará el analizador DSP local (`mp3_local_analyzer.js`) + carga de stems locales (`scripts/separate_stems.py`).
 - **Configuración PHP (`docker/php/Dockerfile`):** `upload_max_filesize = 26M`, `post_max_size = 28M`, `max_execution_time = 60`.
 - **Seguridad Apache (`public_html/.htaccess` y `public_html/api/storage/.htaccess`):** bloquea acceso HTTP directo a `config.php`, `db.php`, `auth.php`, `helpers.php`, `controllers/`, `storage/`, `.env`, `.git`, `.sql`, `.md`, `.log`. Desactiva PHP en `api/storage/`.
-- **Nota de seguridad actual:** el archivo `.env` local está rastreado actualmente por Git aunque solo contiene los valores de ejemplo de `.env.example` (sin API keys reales). En la réplica, añadir `.env` a `.gitignore` desde el primer commit.
 
 ---
 
@@ -12559,10 +15110,10 @@ echo "ALL_PHP_UNIT_TESTS_PASSED\n";
 |---|---|---|
 | `users` | Perfil, XP, nivel, racha, modo zurdos, meta diaria, afinación, A4, latencia | `PK(id)`, `UNIQUE(email)` |
 | `user_tokens` | Tokens opacos de sesión (almacenados como HMAC-SHA256, caducan en 30 días) | `PK(id)`, `UNIQUE(token_hash)`, `FK(user_id)` |
-| `modules` | 6 módulos curriculares (nivel 0–5) | `PK(id)`, `UNIQUE(order_index, slug)` |
-| `lessons` | 42 lecciones (`theory_md`, `fretboard_json`, `tone_preset_json`, `bpm_default`) | `PK(id)`, `FK(module_id)` |
+| `modules` | **9 módulos curriculares** (nivel 0–8) | `PK(id)`, `UNIQUE(order_index, slug)` |
+| `lessons` | **72 lecciones v3** (`theory_md`, `fretboard_json`, `tone_preset_json`, `bpm_default`, `estimated_minutes`) | `PK(id)`, `FK(module_id)` |
 | `songs` | 200 canciones catálogo + canciones custom (`is_custom=1`, `owner_user_id`) | `PK(id)`, `FULLTEXT(title, artist)`, índices nivel/género/afinación |
-| `lesson_unlocked_songs` | Relación N:M lección → canciones desbloqueadas | `PK(lesson_id, song_id)` |
+| `lesson_unlocked_songs` | Relación N:M lección → canciones desbloqueadas (**246 enlaces**, 200/200 canciones únicas, 2–4 por clase, gating estricto de nivel por módulo) | `PK(lesson_id, song_id)` |
 | `user_lesson_progress` | Estado (`locked|available|in_progress|completed|mastered`), precisión, intentos | `PK(user_id, lesson_id)` |
 | `user_song_mastery` | Velocidad máxima, precisión, capa (`basic|standard|full`), bucles A–B, compases débiles | `PK(user_id, song_id)` |
 | `chord_change_records` | Historial del entrenador de cambios en 1 minuto (`mic|manual`) | `PK(id)`, índice `(user_id, chord_a, chord_b, recorded_at)` |
@@ -12570,7 +15121,21 @@ echo "ALL_PHP_UNIT_TESTS_PASSED\n";
 | `srs_review_items` | Cola SM-2 (`lesson|song_bar|chord_change`), `ease_factor`, `interval_days`, `next_review_at` | `PK(id)`, `UNIQUE(user_id, item_type, item_ref)` |
 | `mp3_jobs` | Trabajos de importación/separación MP3 (`replicate|local_browser`) | `PK(id)`, `FK(user_id, song_id)` |
 
-### 6.2 Endpoints REST (`public_html/api/index.php`)
+### 6.2 Esquema enriquecido de lección v3 (`mod_00.js`..`mod_08.js`)
+
+Cada lección (`id` 1..72, `module_id` 1..9, `order_index` 1..72) incluye:
+- `slug`, `title`, `duration_min` (15–30), `estimated_minutes`, `difficulty_tag`, `objective`
+- `pro_trick`: `{ title, source_method, body }`
+- `theory_md`: 185–320 palabras (media 233 palabras) en español claro para principiante absoluto
+- `step_by_step_plan`: array de exactamente 3 bloques `[{ minutes, title, task }]`
+- `troubleshooting`: array de ≥3 problemas reales `[{ problem, fix }]`
+- `pass_criteria`: criterio claro de superación
+- `strum_pattern`: array opcional (ej. `["D", "-", "D", "U", "-", "U", "D", "U"]`) o `null`
+- `pivot_fingers`: array de dedos ancla (ej. `[1, 3]`)
+- `bpm_default`, `tone_preset_json`
+- `fretboard_json`: `{ version: 3, time_signature, tuning, total_bars (4..8), scale_overlay, pivot_fingers, strum_pattern, practice_stages (3), backing: { drum_style, bass_events, keys_events }, events }`
+
+### 6.3 Endpoints REST (`public_html/api/index.php`)
 
 Todas las rutas responden `application/json; charset=utf-8` bajo `/api/`. Autenticación por cabecera `Authorization: Bearer <token>`.
 
@@ -12582,7 +15147,7 @@ Todas las rutas responden `application/json; charset=utf-8` bajo `/api/`. Autent
 | `POST` | `/api/auth/logout` | Bearer opc. | — | `{ ok: true }` |
 | `GET` | `/api/auth/me` | Requerida | — | `{ user }` |
 | `PATCH`/`PUT` | `/api/auth/profile` | Requerida | `display_name`, `left_handed_mode`, `daily_goal_minutes`, `preferred_tuning`, `tuner_a4_hz`, `wait_tolerance_cents`, `audio_latency_ms`, `free_explore_mode` | `{ user }` |
-| `GET` | `/api/curriculum` | Opcional | — | `{ modules: [...] }` (6 módulos + 42 lecciones + progreso) |
+| `GET` | `/api/curriculum` | Opcional | — | `{ modules: [...] }` (**9 módulos + 72 lecciones** + progreso) |
 | `GET` | `/api/lessons/:id` | Opcional | `id` entero | `{ lesson }` (con `unlocked_songs`) |
 | `POST` | `/api/lessons/:id/progress` | Requerida | `{ accuracy, duration_seconds }` | Progreso actualizado, XP, SRS |
 | `GET` | `/api/songs` | Opcional | Query: `level`, `genre`, `tuning`, `q`, `custom_only` | `{ total, songs }` |
@@ -12591,21 +15156,21 @@ Todas las rutas responden `application/json; charset=utf-8` bajo `/api/`. Autent
 | `POST` | `/api/songs/:id/mastery` | Requerida | `max_speed_pct`, `accuracy_pct`, `tier`, `practice_seconds`, `saved_loops_json`, `weak_bars`, `is_favorite` | Maestría actualizada, XP, SRS |
 | `GET` | `/api/chord-changes` | Requerida | Query: `chord_a`, `chord_b` | `{ records, personal_bests }` |
 | `POST` | `/api/chord-changes` | Requerida | `{ chord_a, chord_b, changes_per_minute, detection_mode }` | `{ is_new_pr, previous_best, xp_gained, user_stats }` |
-| `GET` | `/api/routine/generate` | Opcional | Query: `minutes`, `genre` | `{ routine: { total_minutes, blocks } }` |
+| `GET` | `/api/routine/generate` | Opcional | Query: `minutes`, `genre` | `{ routine: { total_minutes, blocks } }` (regla 70/30) |
 | `POST` | `/api/practice-sessions` | Requerida | `{ duration_seconds, routine_config, completed_blocks }` | `{ xp_gained, user_stats }` |
 | `GET` | `/api/srs/due` | Requerida | — | Lista de ítems SRS vencidos |
 | `POST` | `/api/srs/review` | Requerida | `item_type`, `item_ref`, `score_pct` | Intervalo SM-2 actualizado |
 | `GET` | `/api/stats/dashboard` | Requerida | — | `{ user, summary, srs_items, recent_activity }` |
-| `POST` | `/api/mp3-jobs` | Requerida | `multipart/form-data` (`provider`, `title`, `artist`, `bpm`, `sync_notes_json`, archivo) | Trabajo MP3 creado |
+| `POST` | `/api/mp3-jobs` | Requerida | `multipart/form-data` | Trabajo MP3 creado |
 | `GET` | `/api/mp3-jobs` | Requerida | — | Historial de trabajos del usuario |
-| `GET` | `/api/mp3-jobs/:id` | Requerida | `id` entero | Estado (hace polling a Replicate si procede) |
+| `GET` | `/api/mp3-jobs/:id` | Requerida | `id` entero | Estado (polling a Replicate si procede) |
 | `POST` | `/api/webhooks/mp3` | Firma HMAC | Webhook Replicate | Actualiza estado del job |
 
-### 6.3 Persistencia Offline / Local (`LocalStore` + `IndexedDB`)
+### 6.4 Persistencia Offline / Local (`LocalStore` + `IndexedDB`)
 
-- `localStorage` key: `guitarlab_local_state_v1` (usuario, `lessonProgress`, `songMastery`, `chordChanges`, `practiceSessions`, `srsItems`, `customSongs`, `mp3Jobs`) y `guitarlab_auth_token`.
-- `IndexedDB` DB: `guitarlab_audio_db`, store: `audio_blobs` (`keyPath: 'id'`), guarda MP3 importados (`mp3_<ts>`) y stems reales adjuntos a canciones (`song_stems_<songId>`). Incluye timeout guard de `600ms` para no bloquear entornos headless.
-- `api_client.js` aplica `ensureProLesson()` y `ensureSongChart()` para actualizar al vuelo datos antiguos `v1` procedentes de una BD MySQL persistente sin borrar progreso del usuario.
+- `localStorage` key: `guitarlab_local_state_v1` y `guitarlab_auth_token`.
+- `IndexedDB` DB: `guitarlab_audio_db`, store: `audio_blobs` (`keyPath: 'id'`), guarda MP3 importados y stems reales adjuntos. Timeout guard de `600ms`.
+- `api_client.js` aplica `ensureProLesson()` (enriquece cualquier fila de BD con la semilla `v3` de `curriculum/index.js`) y `ensureSongChart()`.
 
 ---
 
@@ -12617,13 +15182,16 @@ Todas las rutas responden `application/json; charset=utf-8` bajo `/api/`. Autent
   - Texto: `--text-primary: #f8fafc`, `--text-muted: #94a3b8`
   - Acentos: `--accent-primary: #38bdf8`, `--accent-secondary: #818cf8`, `--accent-success: #22c55e`, `--accent-warn: #f59e0b`, `--accent-danger: #ef4444`
   - Bordes: `--border-subtle: rgba(148, 163, 184, 0.18)`, `--border-strong: rgba(56, 189, 248, 0.45)`
-  - Código cromático de digitación: Aire `#38bdf8`, Dedo 1 `#3b82f6`, Dedo 2 `#22c55e`, Dedo 3 `#f97316`, Dedo 4 `#a855f7`
+  - Código cromático de digitación: Aire `#38bdf8`, Dedo 1 `#3b82f6`, Dedo 2 `#22c55e`, Dedo 3 `#f97316`, Dedo 4 `#a855f7`, **Dedo Pivote**: halo dorado `#f59e0b`
 - **Tipografía:** `system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif` (cero descargas externas).
-- **Layout global:** Barra superior fija (`sticky`, `backdrop-filter: blur(12px)`, `max-width: 1340px`) con marca, 6 pestañas de navegación (`Panel`, `Academia (42)`, `Repertorio (200)`, `Rutina Hoy`, `Cambios 1-Min`, `Importar MP3`), píldoras de XP/nivel y racha, botón `Zurdo: ON/OFF` y botón `Afinador` global.
-- **Responsive y móvil:**
-  - Grids `auto-fit` / `auto-fill` con media queries en `900px`, `820px`, `700px` y `520px`.
-  - Aviso de rotación horizontal (`.landscape-lock-overlay`) en móviles portrait `< 768px` dentro de `PlayerView`, con botón para omitirlo y continuar en vertical.
-- **Animaciones y feedback:** Transiciones suaves (`0.1s–0.15s`), estado `active` en botones/fases, brillo `drop-shadow(0 0 8px rgba(253, 224, 71, 0.85))` sobre notas esperadas en Wait Mode, desplazamiento continuo de la tablatura y barras de progreso en degradado azul→verde.
+- **Layout global:** Barra superior fija (`sticky`, `backdrop-filter: blur(12px)`, `max-width: 1340px`) con marca, 6 pestañas dinámicas (`Panel`, `Academia (72)`, `Repertorio (200)`, `Rutina Hoy`, `Cambios 1-Min`, `Importar MP3`), píldoras de XP/nivel y racha, botón `Zurdo: ON/OFF` y botón `Afinador`.
+- **Nuevos componentes UI v4 (`components.css`):**
+  - Barra `.pendulum-strum-bar` con iluminación del pulso activo (`is-active`) y golpes fantasma (`is-ghost`).
+  - Widget `.guitar-anatomy-widget` con 8 zonas SVG clicables y fichas de ajuste Indie vs Rock.
+  - Tarjeta destacada *"El Truco Clave"* (`pro_trick`), Checklist de sesión `step_by_step_plan`, acordeón `troubleshooting` y recuadro `pass_criteria`.
+  - Indicador dorado `"★ Dedo Pivote (no levantar)"` y modo **Air Changes** en `changes_view.js`.
+  - Aviso `"Versión Mini-Cejilla activa"` en `player_view.js` (`F_mini`, `Bm_mini`, `F#m_mini`, `Bb_mini`).
+- **Responsive y móvil:** Grids `auto-fit` / `auto-fill` con media queries en `900px`, `820px`, `700px` y `520px`, más overlay de orientación horizontal en `PlayerView`.
 
 ---
 
@@ -12632,24 +15200,24 @@ Todas las rutas responden `application/json; charset=utf-8` bajo `/api/`. Autent
 ### Opción A: Docker local (PHP 8.2 Apache + MySQL 8.0)
 
 ```bash
-# 1. Clonar o ubicarse en la raíz del proyecto
 cd guitarra3
-
-# 2. Crear archivo de entorno desde la plantilla
 cp .env.example .env
-
-# 3. Asegurar permisos de lectura para www-data en Apache
-chmod -R a+rX public_html/ tests/ sql/
-
-# 4. Levantar servicios (MySQL ejecuta sql/01..04 automáticamente en el primer arranque)
+chmod -R a+rX public_html/ tests/ sql/ scripts/
 docker compose up -d --build
-
-# 5. Verificar salud del backend y catálogo de 200 canciones
 curl -s http://127.0.0.1:8060/api/health
 # Esperado: {"ok":true,"db":"connected","songs_count":200}
 ```
 
-Abrir `http://127.0.0.1:8060` en el navegador (recarga dura `Ctrl+Shift+R` tras cambios por Service Worker `v5`).
+### Sincronizar currículo modular (`mod_00..08.js`) con `catalog_seed.js` y MySQL
+
+```bash
+python3 scripts/sync_curriculum_to_sql.py
+docker exec -i guitarlab_db sh -c 'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < sql/03_seed_curriculum.sql
+```
+
+> Nota: `sql/03_seed_curriculum.sql` desplaza temporalmente `order_index` (`id + 100` / `id + 1000`) y `slug` (`tmp-mod-`/`tmp-les-`) antes del `INSERT ... ON DUPLICATE KEY UPDATE` para actualizar bases existentes sin error `1062` ni pérdida de progreso.
+
+Abrir `http://127.0.0.1:8060` en el navegador (recarga dura `Ctrl+Shift+R` tras cambios por Service Worker `guitarlab-shell-v9`).
 
 ### Opción B: Modo estático sin servidor ni Docker (offline)
 
@@ -12657,30 +15225,19 @@ Abrir `http://127.0.0.1:8060` en el navegador (recarga dura `Ctrl+Shift+R` tras 
 python3 -m http.server 8080 --directory public_html
 ```
 
-Abrir `http://127.0.0.1:8080`. Al fallar `/api/health`, `apiClient` cambia automáticamente a `LocalStore` (`localStorage` + `IndexedDB`).
-
-### Opción C (opcional): Separación local de stems con Demucs
-
-```bash
-pip install demucs
-python3 scripts/separate_stems.py "/ruta/cancion.mp3" ./stems_salida
-```
-
-Luego cargar `drums.mp3`, `bass.mp3` y `other.mp3` en la Opción A del reproductor.
-
 ---
 
 ## 9. Guía de reconstrucción paso a paso (para otra IA sin contexto)
 
-1. **Scaffolding:** Crear la estructura exacta de directorios (`docker/php`, `sql`, `public_html/api/controllers`, `public_html/api/storage`, `public_html/css`, `public_html/js/{audio,config,dsp,store,ui}`, `scripts`, `tests/{js,php}`), `.env.example`, `.gitignore` (incluyendo `.env` y `public_html/api/storage/uploads/*`), `docker-compose.yml` y `docker/php/Dockerfile`.
-2. **Modelo de datos:** Escribir `sql/01_schema.sql` y `sql/02_seed_songs.sql`. Generar `sql/03_seed_curriculum.sql` (6 módulos, 42 lecciones v2 con `fretboard_json.version = 2`, bajo/batería, 3 `practice_stages` y 200 vínculos `lesson_unlocked_songs`) y `sql/04_seed_song_charts.sql` (opcional si se usa `ensureSongChart()` en cliente).
-3. **Backend PHP 8.2:** Escribir `public_html/.htaccess`, `public_html/api/storage/.htaccess`, `config.php`, `db.php`, `helpers.php`, `auth.php`, `index.php` y los 6 controladores en `public_html/api/controllers/`. Validar sintaxis con `php -l`.
-4. **Configuración musical y DSP:** Crear `tunings.js` (8 afinaciones + MIDI/Capo), `chords.js` (36 acordes + `chordToFretNotes`), `tone_defaults.js`, `song_arrangements.js` (arreglos v2 de 64–108 compases con `concertOffset`), `pitch_yin.js`, `chord_hpcp.js`, `mic_input.js` y `mp3_local_analyzer.js` (sin límite de 32 compases).
-5. **Motor de audio:** Crear `stems_mixer.js`, `synth_guitar.js` (Karplus-Strong + allpass Thiran), `synth_rhythm.js` (batería espectral, sala, bajo, teclado, claqueta de 3 niveles), `worklet_timeshift.js` (Mid/Side preservando graves `<180 Hz`) y `audio_engine.js` (reloj hardware único `playbackOriginTime`, claqueta de subdivisión, entrenador alterno 1 Guía / 1 Solo Banda, Wait Mode, stems reales).
-6. **Capa de datos cliente:** Crear `srs_engine.js` (SM-2, XP, `ensureSongChart`), `catalog_seed.js`, `local_store.js` (con timeout de 600ms en `indexedDB.open`) y `api_client.js` (con `ensureProLesson` para migrar filas MySQL v1 → v2 en runtime).
-7. **Estilos y Shell PWA:** Crear `public_html/index.html`, `manifest.json`, `sw.js` (Network-First `guitarlab-shell-v5`), `css/tokens.css`, `css/layout.css` y `css/components.css`.
-8. **Vistas UI y Router:** Implementar `main.js` (hash routing) y las 10 vistas (`fretboard_view.js`, `tablature_view.js`, `tuner_modal.js`, `dashboard_view.js`, `academy_view.js`, `songs_view.js`, `player_view.js`, `changes_view.js`, `routine_view.js`, `mp3_import_view.js`). Garantizar que `loadSong()` use `ensureContext(false)` para no colgar por autoplay en navegadores headless.
-9. **Permisos y verificación:** Ejecutar `chmod -R a+rX public_html/ tests/ sql/`, levantar Docker o servidor estático, correr `tests/php/run_api_tests.php` y abrir `tests/js/test_runner.html` en Chrome headless verificando las 8 suites.
+1. **Scaffolding:** Crear la estructura exacta de directorios (`docker/php`, `sql`, `public_html/api/controllers`, `public_html/api/storage`, `public_html/css`, `public_html/js/{audio,config,dsp,store,store/curriculum,ui}`, `scripts`, `tests/{js,php}`).
+2. **Modelo de datos y currículo modular:** Escribir `sql/01_schema.sql`, `sql/02_seed_songs.sql`, los 9 módulos `public_html/js/store/curriculum/mod_00.js..mod_08.js` (JSON estricto dentro de `export const MODULE_0X` y `export const LESSONS_0X`) y `curriculum/index.js`. Ejecutar `python3 scripts/sync_curriculum_to_sql.py` para validar y generar `catalog_seed.js` + `sql/03_seed_curriculum.sql`.
+3. **Backend PHP 8.2:** Escribir `.htaccess`, `config.php`, `db.php`, `helpers.php`, `auth.php`, `index.php` y los 6 controladores (incluyendo rutina 70/30 en `RoutineSrsController.php`).
+4. **Configuración musical y DSP:** Crear `tunings.js`, `chords.js` (`MINI_BARRE_VARIANTS`, `resolveChordDefinition`, `findPivotFingers`), `tone_defaults.js`, `song_arrangements.js`, `pitch_yin.js`, `chord_hpcp.js`, `mic_input.js`, `mp3_local_analyzer.js`.
+5. **Motor de audio:** Crear `stems_mixer.js`, `synth_guitar.js`, `synth_rhythm.js`, `worklet_timeshift.js` y `audio_engine.js`.
+6. **Capa de datos cliente:** Crear `srs_engine.js`, `local_store.js`, `api_client.js` (con `ensureProLesson()` v3).
+7. **Estilos y Shell PWA:** Crear `index.html`, `manifest.json`, `sw.js` (`guitarlab-shell-v9`), `tokens.css`, `layout.css` y `components.css`.
+8. **Vistas UI:** Implementar `main.js` y las 12 vistas/widgets UI (`guitar_anatomy_widget.js`, `lesson_animator.js`, `academy_view.js`, `changes_view.js`, `dashboard_view.js`, `fretboard_view.js`, `mp3_import_view.js`, `player_view.js`, `routine_view.js`, `songs_view.js`, `tablature_view.js`, `tuner_modal.js`).
+9. **Permisos y verificación:** `chmod -R a+rX public_html/ tests/ sql/ scripts/`, levantar Docker o servidor estático, ejecutar `php tests/php/run_api_tests.php` y abrir `tests/js/test_runner.html` en Chrome headless verificando las **12 suites**.
 
 ---
 
@@ -12688,51 +15245,46 @@ Luego cargar `drums.mp3`, `bass.mp3` y `other.mp3` en la Opción A del reproduct
 
 ### Pruebas automatizadas existentes
 
-1. **Tests unitarios PHP CLI:**
-   ```bash
-   php tests/php/run_api_tests.php
-   # Esperado: ALL_PHP_UNIT_TESTS_PASSED
-   ```
-2. **Tests unitarios JS ESM (8 suites en navegador, cero Node.js):**
-   - Servir raíz por HTTP y abrir `/tests/js/test_runner.html` (o Chrome headless `--dump-dom`).
-   - Debe imprimir `ALL_JS_DSP_AND_CATALOG_TESTS_PASSED (8 suites)` validando:
-     1. 8 afinaciones y cálculo MIDI/Capo.
-     2. Precisión de detección YIN (82.4–329.6 Hz).
-     3. Afinación Karplus-Strong `< 10 cents` de `E2` a `E5`.
-     4. Chromagrama HPCP sobre 36 acordes.
-     5. Algoritmo SM-2 y cálculo de XP.
-     6. 42 clases profesionales únicas con bajo, batería, 3 `practice_stages` y ≥2 canciones desbloqueadas + `ensureProLesson()`.
-     7. Entrenador Alterno (`1 Guía / 1 Solo Banda`) y Claqueta de Subdivisión.
-     8. 6 módulos, 42 lecciones y 200 canciones completas `v2` (≥64 compases, coherencia armónica guitarra↔bajo en el tiempo 1 de cada compás).
+1. **Tests unitarios PHP CLI:** `php tests/php/run_api_tests.php` → `ALL_PHP_UNIT_TESTS_PASSED`.
+2. **Tests unitarios JS ESM (12 suites en Chrome headless, cero Node.js):**
+   - Servir raíz por HTTP y abrir `/tests/js/test_runner.html`.
+   - Esperado: `ALL_JS_DSP_AND_CATALOG_TESTS_PASSED (12 suites)`:
+     1. 8 afinaciones y cálculo MIDI/Capo verificados.
+     2. Algoritmo YIN preciso en las 6 cuerdas (82.4 Hz – 329.6 Hz).
+     3. Afinación exacta Karplus-Strong verificada con YIN (`< 10 cents` de `E2` a `E5`).
+     4. Chromagrama HPCP verificado (39 acordes).
+     5. Algoritmo SM-2 y cálculo XP verificados.
+     6. **9 módulos (`mod_00..mod_08`) y 72 clases v3** verificadas con esquema completo, ≥180 palabras en `theory_md`, 3 bloques `step_by_step_plan`, ≥3 `troubleshooting`, 2–4 canciones vinculadas y ejercicios únicos.
+     7. Widget interactivo SVG de Anatomía de la Guitarra Eléctrica (8 zonas clicables).
+     8. Capa Anti-Cejilla (`mini_barre` para `F`, `Bm`, `F#m`, `Bb`) compatible con afinaciones Standard/Drop/Open.
+     9. Detección automática de Dedos Pivote (`Am↔C`, `G↔D`, `Cadd9↔G`).
+     10. Repertorio Indie & Rock ES/EN imprescindible verificado en catálogo.
+     11. Entrenador Alterno (`1 Guía / 1 Solo Banda`) y Claqueta de Subdivisión.
+     12. 9 módulos, 72 lecciones v3 y 200 canciones completas `v2` (coherencia armónica 100% validada).
 
-### Pruebas manuales paso a paso
+### Pruebas manuales / E2E clave
 
 1. **Healthcheck:** `GET http://127.0.0.1:8060/api/health` → `songs_count: 200`.
-2. **Academia (`#/academy`):** Verificar tarjeta *Siguiente Paso Recomendado*, diagnóstico de nivel (`Nivel 0`..`Nivel 5`) y barras de progreso en los 6 módulos.
-3. **Clase interactiva (`#/academy/1` y `#/academy/23`):** Verificar renderizado de tablatura y mástil, 3 botones de escalera (`65%` → `85%` → `100% Solo Banda`), selector de claqueta (`Negras`/`Corcheas`/`Off`), checkbox `Entrenador (1 Guía / 1 Solo Banda)`, audio con bajo + batería y guardado de evaluación.
-4. **Rutina diaria (`#/routine`):** Cambiar entre 10/15/20/30 min, pulsar *Iniciar Reloj* y *Tocar Ahora con Banda*; pasar al Paso 2 y Paso 3 sin abandonar la vista y finalizar sumando XP y racha.
-5. **Reproductor (`#/player/3`):** Reproducir `Come As You Are` (108 compases), probar salto de secciones, Riff Repeater A–B, Mute Guitarra 1 Clic, Claqueta y Entrenador Alterno.
-6. **Afinador y Modo Zurdos:** Abrir afinador global, comprobar cambio de afinación y que el botón `Zurdo: ON` invierta inmediatamente el mástil.
+2. **Academia (`#/academy`, `#/academy/1`, `#/academy/61`, `#/academy/69`, `#/academy/72`):** Verificar 9 módulos, 72 clases, widget SVG de anatomía en Módulo 0, tarjeta *Truco Clave*, barra *Mano Péndulo*, compás `6/8` en Clase 61 (*Nothing Else Matters*), compás `7/8` en Clase 69 (*2 + 2 = 5*) y Graduación Maestra en Clase 72.
+3. **Cambios 1-Min (`#/changes`):** Verificar halo dorado `"★ Dedo Pivote (no levantar)"` y toggle **Modo Air Changes**.
+4. **Rutina diaria (`#/routine`):** Verificar regla 70/30 (15/20/30 min) y filtro rápido `Todos` / `Indie-Rock ES` / `Indie-Rock EN`.
+5. **Reproductor (`#/player/18`):** Verificar toggle *Versión Mini-Cejilla activa* para acordes con cejilla, Riff Repeater A–B, Mute Guitarra y stems.
 
 ---
 
 ## 11. Estado actual y deudas técnicas
 
-### Estado actual verificado
-- `http://127.0.0.1:8060` operativo (`ok: true, db: connected, songs_count: 200`).
-- `8/8` suites unitarias JS ESM verificadas en Chrome headless.
-- Rutas E2E `#/academy`, `#/academy/1`, `#/academy/23`, `#/routine` y `#/player/3` verificadas HTTP `200` y con renderizado completo de `fretboard-svg`.
-- Service Worker actualizado a `guitarlab-shell-v5` (estrategia Network-First).
+### Estado actual verificado (v4 · Fase 1 + Fase 2 completadas)
+- `http://127.0.0.1:8060` operativo (`guitarlab_web` + `guitarlab_db`).
+- **MySQL sincronizado:** `9` módulos, `72` clases `v3`, `200/200` canciones únicas vinculadas (`246` enlaces `lesson_unlocked_songs`, gating estricto por nivel: `<=1` en M0–M1, `<=2` en M2–M3, `<=3` en M4–M6, Nivel 4 solo en M7–M8).
+- **Métricas currículo (Clases 1..72):** `theory_md` entre `185` y `320` palabras (media `234`), `3` bloques `step_by_step_plan`, `3` ítems `troubleshooting`, `72` ejercicios únicos (`4..8` compases), sin `vibrato` prematuro en M0, `Asus2` explicado en Clase 17 y armonía corregida en Clase 59 compás 4.
+- **Seguridad y optimización endurecidas:** webhook MP3 fail-closed (`HTTP 403` si `REPLICATE_WEBHOOK_SECRET` vacío), MIME allowlist estricta sin `application/octet-stream`, CSP + `mod_deflate` (gzip) en `.htaccess`, `.env` desrastreado de Git e incluido en `.gitignore`, `escapeHtml()` anti-XSS en vistas UI y caché de diff SVG (`lastNotesMarkup`) en `FretboardView`.
+- **`ALL_PHP_UNIT_TESTS_PASSED`** y **`12/12` suites JS ESM** pasando en Chrome headless (`tests/js/test_runner.html`).
+- Rutas E2E verificadas en `http://127.0.0.1:8060`: `#/dashboard`, `#/academy/1`, `#/academy/6`, `#/academy/17`, `#/academy/59`, `#/academy/72`, `#/songs`, `#/player/18`, `#/routine`, `#/mp3`.
+- Service Worker actualizado a `guitarlab-shell-v9` (estrategia Network-First con precarga de `mod_00..08.js`, `lesson_animator.js` y `html_utils.js`).
 
 ### Deudas técnicas y riesgos conocidos
-1. **`.env` rastreado en Git:** actualmente `.env` no está en `.gitignore` (solo contiene valores de ejemplo, cero secretos reales). Conviene añadir `.env` y `public_html/api/storage/uploads/*` a `.gitignore` y ejecutar `git rm --cached .env`.
-2. **Base MySQL persistente (`db_data`) con filas `v1` de currículo:** los contenedores ya iniciados conservan el `03_seed_curriculum.sql` inicial; actualmente se resuelve de forma transparente en cliente con `ensureProLesson()` en `api_client.js`. Un reseteo controlado o migración SQL actualizaría también la tabla `lessons` en servidor.
-3. **Permisos de archivo para Apache Docker:** tras editar archivos en `public_html/` con herramientas que escriben `0600`, Apache (`www-data`) devuelve `HTTP 403` si no se ejecuta `chmod -R a+rX public_html/`.
-4. **Duplicación de semillas:** `seed_songs.sql` en la raíz es idéntico a `sql/02_seed_songs.sql`; además `catalog_seed.js` replica en JS los datos de `sql/03_seed_curriculum.sql`. Conviene unificarlos tras un único generador si se modifica el catálogo.
-5. **Reconstrucción de `sql/03_seed_curriculum.sql` y `catalog_seed.js`:** el script Python generador original estuvo fuera del repo (en scratch de sesión); sería útil versionar un script oficial en `scripts/` para regenerar ambos archivos de forma reproducible.
-6. **Mejoras sugeridas:**
-   - Añadir icono PNG real a `manifest.json` para instalación PWA completa en móviles.
-   - Integrar persistencia del diagnóstico de nivel en backend cuando el usuario esté autenticado (actualmente dispara N llamadas secuenciales a `saveLessonProgress`).
-   - Permitir exportar/importar progreso local (`JSON`) en modo offline para respaldo entre navegadores.
-   - Reemplazar `alert()` por notificaciones toast no bloqueantes en errores de micrófono.
-   - Incorporar tests de integración HTTP reales contra la API PHP/MySQL con usuario de pruebas.
+1. **Permisos de archivo para Apache Docker:** tras editar archivos en `public_html/`, ejecutar `chmod -R a+rX public_html/ tests/ sql/ scripts/` para evitar `HTTP 403` en `www-data`.
+3. **Duplicación de semillas:** `seed_songs.sql` en la raíz duplica `sql/02_seed_songs.sql`. `scripts/sync_curriculum_to_sql.py` ya resuelve la sincronización reproducible de `mod_00..08.js` → `catalog_seed.js` + `sql/03_seed_curriculum.sql`.
+4. **Scripts históricos:** `scripts/build_v3_curriculum.py` y `scripts/build_v4_curriculum.py` quedaron como referencia histórica; el sincronizador oficial es `scripts/sync_curriculum_to_sql.py`.
+5. **Mejoras sugeridas:** icono PNG real en `manifest.json`, exportación/importación JSON del progreso offline, reemplazo de `alert()` por toasts no bloqueantes y tests HTTP de integración contra la API PHP/MySQL.

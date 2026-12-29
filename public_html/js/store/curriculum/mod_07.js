@@ -189,7 +189,7 @@ export const LESSONS_07 = [
           { "bar": 1, "beat": 1, "duration": 2.0, "midi": 45 }, { "bar": 1, "beat": 3, "duration": 2.0, "midi": 45 },
           { "bar": 2, "beat": 1, "duration": 2.0, "midi": 48 }, { "bar": 2, "beat": 3, "duration": 2.0, "midi": 48 },
           { "bar": 3, "beat": 1, "duration": 2.0, "midi": 43 }, { "bar": 3, "beat": 3, "duration": 2.0, "midi": 41 },
-          { "bar": 4, "beat": 1, "duration": 2.0, "midi": 40 }, { "bar": 4, "beat": 3, "duration": 2.0, "midi": 45 }
+          { "bar": 4, "beat": 1, "duration": 2.0, "midi": 36 }, { "bar": 4, "beat": 3, "duration": 2.0, "midi": 45 }
         ],
         "keys_events": []
       },
@@ -284,7 +284,7 @@ export const LESSONS_07 = [
           { "bar": 1, "beat": 1, "duration": 2.0, "midi": 45 }, { "bar": 1, "beat": 3, "duration": 2.0, "midi": 45 },
           { "bar": 2, "beat": 1, "duration": 2.0, "midi": 48 }, { "bar": 2, "beat": 3, "duration": 2.0, "midi": 48 },
           { "bar": 3, "beat": 1, "duration": 2.0, "midi": 43 }, { "bar": 3, "beat": 3, "duration": 2.0, "midi": 41 },
-          { "bar": 4, "beat": 1, "duration": 2.0, "midi": 40 }, { "bar": 4, "beat": 3, "duration": 2.0, "midi": 45 }
+          { "bar": 4, "beat": 1, "duration": 2.0, "midi": 36 }, { "bar": 4, "beat": 3, "duration": 2.0, "midi": 45 }
         ],
         "keys_events": []
       },
@@ -301,7 +301,7 @@ export const LESSONS_07 = [
         { "bar": 3, "beat": 1.0, "duration": 1.0, "chord": "G", "strum": "D", "notes": [{ "string": 3, "fret": 7, "finger": 3, "tech": "normal" }, { "string": 2, "fret": 8, "finger": 4, "tech": "normal" }] },
         { "bar": 3, "beat": 2.0, "duration": 1.0, "strum": "U", "notes": [{ "string": 3, "fret": 5, "finger": 1, "tech": "normal" }, { "string": 2, "fret": 5, "finger": 1, "tech": "normal" }] },
         { "bar": 3, "beat": 3.0, "duration": 2.0, "chord": "F", "strum": "D", "notes": [{ "string": 4, "fret": 7, "finger": 3, "tech": "normal" }, { "string": 3, "fret": 5, "finger": 1, "tech": "normal" }] },
-        { "bar": 4, "beat": 1.0, "duration": 0.5, "chord": "E", "strum": "D", "notes": [{ "string": 4, "fret": 5, "finger": 1, "tech": "normal" }, { "string": 3, "fret": 5, "finger": 1, "tech": "normal" }] },
+        { "bar": 4, "beat": 1.0, "duration": 0.5, "chord": "C", "strum": "D", "notes": [{ "string": 4, "fret": 5, "finger": 1, "tech": "normal" }, { "string": 3, "fret": 5, "finger": 1, "tech": "normal" }] },
         { "bar": 4, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{ "string": 3, "fret": 7, "finger": 3, "tech": "normal" }] },
         { "bar": 4, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{ "string": 3, "fret": 5, "finger": 1, "tech": "normal" }] },
         { "bar": 4, "beat": 2.5, "duration": 2.5, "chord": "Am", "strum": "D", "notes": [{ "string": 4, "fret": 7, "finger": 3, "tech": "normal" }, { "string": 3, "fret": 5, "finger": 1, "tech": "normal" }] }

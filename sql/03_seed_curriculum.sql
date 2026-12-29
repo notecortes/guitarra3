@@ -96,7 +96,7 @@ Todo ocurre en la **5ª cuerda**:
 - **Parte A (compases 1 y 2):** Pisas **traste 7** con tu dedo 1 (`7 - 7`), estiras al **traste 10** con el meñique o anular (`10`), vuelves a `7`, y luego deslizas tu dedo 1 hacia atrás por los puntos: **traste 5 → traste 3 → traste 2**.
 - **Parte B (compases 3 y 4):** Empieza igual (`7 - 7 - 10 - 7 - 5`), pero al llegar al **traste 3** hace un pequeño amago de vuelta (`3 → 5 → 2`).
 
-Consejo eléctrico: como usamos sonido **Fuzz/Overdrive**, deja que la parte blanda de tu dedo 1 roce ligeramente las cuerdas finas de abajo para que no zumben por simpatía.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": null, "pivot_fingers": [], "strum_pattern": ["D", "-", "D", "-", "D", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Técnica con Guía", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez Rítmica", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "seven_nation_stomp", "bass_events": [{"bar": 1, "beat": 1, "duration": 1.5, "midi": 40}, {"bar": 1, "beat": 2.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 3, "duration": 0.5, "midi": 43}, {"bar": 1, "beat": 3.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 4, "duration": 1.0, "midi": 38}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 36}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 47}, {"bar": 3, "beat": 1, "duration": 1.5, "midi": 40}, {"bar": 3, "beat": 2.5, "duration": 0.5, "midi": 40}, {"bar": 3, "beat": 3, "duration": 0.5, "midi": 43}, {"bar": 3, "beat": 3.5, "duration": 0.5, "midi": 40}, {"bar": 3, "beat": 4, "duration": 1.0, "midi": 38}, {"bar": 4, "beat": 1, "duration": 1.0, "midi": 36}, {"bar": 4, "beat": 2, "duration": 1.0, "midi": 38}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 47}], "keys_events": []}, "events": [{"bar": 1, "beat": 1, "duration": 1.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 1, "beat": 2.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3, "duration": 0.5, "notes": [{"string": 5, "fret": 10, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "U"}, {"bar": 1, "beat": 4, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 2, "beat": 1, "duration": 2, "notes": [{"string": 5, "fret": 3, "finger": 1, "tech": "normal"}], "chord": "C5", "strum": "D"}, {"bar": 2, "beat": 3, "duration": 2, "notes": [{"string": 5, "fret": 2, "finger": 1, "tech": "vibrato"}], "chord": "B5", "strum": "D"}, {"bar": 3, "beat": 1, "duration": 1.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 3, "beat": 2.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 3, "beat": 3, "duration": 0.5, "notes": [{"string": 5, "fret": 10, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 3, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "U"}, {"bar": 3, "beat": 4, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 1, "duration": 1, "notes": [{"string": 5, "fret": 3, "finger": 1, "tech": "normal"}], "chord": "C5", "strum": "D"}, {"bar": 4, "beat": 2, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 3, "duration": 2, "notes": [{"string": 5, "fret": 2, "finger": 1, "tech": "vibrato"}], "chord": "B5", "strum": "D"}]}', 84, '{"amp": "fuzz", "pickup": "bridge", "reverb": 15}', 22) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
+Consejo eléctrico: como usamos sonido **Fuzz/Overdrive**, deja que la parte blanda de tu dedo 1 roce ligeramente las cuerdas finas de abajo para que no zumben por simpatía.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": null, "pivot_fingers": [], "strum_pattern": ["D", "-", "D", "-", "D", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Técnica con Guía", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez Rítmica", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "seven_nation_stomp", "bass_events": [{"bar": 1, "beat": 1, "duration": 1.5, "midi": 40}, {"bar": 1, "beat": 2.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 3, "duration": 0.5, "midi": 43}, {"bar": 1, "beat": 3.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 4, "duration": 1.0, "midi": 38}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 36}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 47}, {"bar": 3, "beat": 1, "duration": 1.5, "midi": 40}, {"bar": 3, "beat": 2.5, "duration": 0.5, "midi": 40}, {"bar": 3, "beat": 3, "duration": 0.5, "midi": 43}, {"bar": 3, "beat": 3.5, "duration": 0.5, "midi": 40}, {"bar": 3, "beat": 4, "duration": 1.0, "midi": 38}, {"bar": 4, "beat": 1, "duration": 1.0, "midi": 36}, {"bar": 4, "beat": 2, "duration": 1.0, "midi": 38}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 47}], "keys_events": []}, "events": [{"bar": 1, "beat": 1, "duration": 1.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 1, "beat": 2.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3, "duration": 0.5, "notes": [{"string": 5, "fret": 10, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "U"}, {"bar": 1, "beat": 4, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 2, "beat": 1, "duration": 2, "notes": [{"string": 5, "fret": 3, "finger": 1, "tech": "normal"}], "chord": "C5", "strum": "D"}, {"bar": 2, "beat": 3, "duration": 2, "notes": [{"string": 5, "fret": 2, "finger": 1, "tech": "normal"}], "chord": "B5", "strum": "D"}, {"bar": 3, "beat": 1, "duration": 1.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 3, "beat": 2.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 3, "beat": 3, "duration": 0.5, "notes": [{"string": 5, "fret": 10, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 3, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "U"}, {"bar": 3, "beat": 4, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 1, "duration": 1, "notes": [{"string": 5, "fret": 3, "finger": 1, "tech": "normal"}], "chord": "C5", "strum": "D"}, {"bar": 4, "beat": 2, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 3, "duration": 2, "notes": [{"string": 5, "fret": 2, "finger": 1, "tech": "normal"}], "chord": "B5", "strum": "D"}]}', 84, '{"amp": "fuzz", "pickup": "bridge", "reverb": 15}', 22) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
 INSERT INTO lessons (id, module_id, order_index, slug, title, theory_md, fretboard_json, bpm_default, tone_preset_json, estimated_minutes) VALUES (7, 1, 7, 'segundo-riff-smoke-come-as-you-are-y-control-ruido', 'Tu Segundo Riff Mítico y Control de Ruido (*Smoke on the Water* + *Come As You Are*)', '## Dos leyendas del Rock para aprender dos habilidades vitales
 En esta sesión de 6 compases vas a conquistar los dos riffs más famosos de la historia mientras aprendes el secreto que separa a un guitarrista eléctrico limpio de uno ruidoso: **controlar cuándo termina cada nota**.
 
@@ -117,7 +117,7 @@ Piensa dónde estabas hace apenas siete clases: quizás no sabías qué cuerda e
 - **Compases 7 y 8 (*Riff 3 · Come As You Are + Cierre*):** Caminas `0 - 0 - 1 - 2` en la **6ª cuerda**, cruzas a la **5ª cuerda al aire (`0`)** manteniendo el dedo 2 arqueado y cierras con una nota larga de poder en `6ª traste 0`.
 
 ## Cómo prepararte para la Fase 3 (Solo Banda)
-Activa la casilla **Entrenador (1 Guía / 1 Solo Banda)**: en la primera vuelta la guitarra guía te acompaña; en la segunda se calla automáticamente para que lideres tú solo al bajo y la batería.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 8, "scale_overlay": null, "pivot_fingers": [], "strum_pattern": ["D", "-", "D", "-", "D", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Técnica con Guía", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez Rítmica", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 1.5, "midi": 40}, {"bar": 1, "beat": 2.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 3, "duration": 0.5, "midi": 43}, {"bar": 1, "beat": 3.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 4, "duration": 1.0, "midi": 38}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 36}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 47}, {"bar": 3, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 3, "beat": 2, "duration": 1.0, "midi": 43}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 4, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 4, "beat": 2, "duration": 1.0, "midi": 43}, {"bar": 4, "beat": 3, "duration": 0.5, "midi": 46}, {"bar": 4, "beat": 3.5, "duration": 1.5, "midi": 45}, {"bar": 5, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 5, "beat": 2, "duration": 1.0, "midi": 43}, {"bar": 5, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 6, "beat": 1, "duration": 1.0, "midi": 43}, {"bar": 6, "beat": 2, "duration": 3.0, "midi": 40}, {"bar": 7, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 7, "beat": 2, "duration": 1.0, "midi": 41}, {"bar": 7, "beat": 3, "duration": 2.0, "midi": 42}, {"bar": 8, "beat": 1, "duration": 4.0, "midi": 40}], "keys_events": []}, "events": [{"bar": 1, "beat": 1, "duration": 1.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 1, "beat": 2.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3, "duration": 0.5, "notes": [{"string": 5, "fret": 10, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "U"}, {"bar": 1, "beat": 4, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 2, "beat": 1, "duration": 2, "notes": [{"string": 5, "fret": 3, "finger": 1, "tech": "normal"}], "chord": "C5", "strum": "D"}, {"bar": 2, "beat": 3, "duration": 2, "notes": [{"string": 5, "fret": 2, "finger": 1, "tech": "vibrato"}], "chord": "B5", "strum": "D"}, {"bar": 3, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 3, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 3, "beat": 3, "duration": 2, "notes": [{"string": 6, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 3, "duration": 0.5, "notes": [{"string": 6, "fret": 6, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 3.5, "duration": 1.5, "notes": [{"string": 6, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 5, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "D"}, {"bar": 5, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 5, "beat": 3, "duration": 2, "notes": [{"string": 6, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 6, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 6, "beat": 2, "duration": 3, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 1, "duration": 0.5, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "chord": "Em", "strum": "D"}, {"bar": 7, "beat": 1.5, "duration": 0.5, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "U"}, {"bar": 7, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 1, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 3, "duration": 0.5, "notes": [{"string": 6, "fret": 2, "finger": 2, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "U"}, {"bar": 7, "beat": 4, "duration": 0.5, "notes": [{"string": 6, "fret": 2, "finger": 2, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 4.5, "duration": 0.5, "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "U"}, {"bar": 8, "beat": 1, "duration": 4, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "chord": "Em", "strum": "D"}]}', 88, '{"amp": "crunch", "pickup": "bridge", "reverb": 18}', 25) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
+Activa la casilla **Entrenador (1 Guía / 1 Solo Banda)**: en la primera vuelta la guitarra guía te acompaña; en la segunda se calla automáticamente para que lideres tú solo al bajo y la batería.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 8, "scale_overlay": null, "pivot_fingers": [], "strum_pattern": ["D", "-", "D", "-", "D", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Técnica con Guía", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez Rítmica", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 1.5, "midi": 40}, {"bar": 1, "beat": 2.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 3, "duration": 0.5, "midi": 43}, {"bar": 1, "beat": 3.5, "duration": 0.5, "midi": 40}, {"bar": 1, "beat": 4, "duration": 1.0, "midi": 38}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 36}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 47}, {"bar": 3, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 3, "beat": 2, "duration": 1.0, "midi": 43}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 4, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 4, "beat": 2, "duration": 1.0, "midi": 43}, {"bar": 4, "beat": 3, "duration": 0.5, "midi": 46}, {"bar": 4, "beat": 3.5, "duration": 1.5, "midi": 45}, {"bar": 5, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 5, "beat": 2, "duration": 1.0, "midi": 43}, {"bar": 5, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 6, "beat": 1, "duration": 1.0, "midi": 43}, {"bar": 6, "beat": 2, "duration": 3.0, "midi": 40}, {"bar": 7, "beat": 1, "duration": 1.0, "midi": 40}, {"bar": 7, "beat": 2, "duration": 1.0, "midi": 41}, {"bar": 7, "beat": 3, "duration": 2.0, "midi": 42}, {"bar": 8, "beat": 1, "duration": 4.0, "midi": 40}], "keys_events": []}, "events": [{"bar": 1, "beat": 1, "duration": 1.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 1, "beat": 2.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3, "duration": 0.5, "notes": [{"string": 5, "fret": 10, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 1, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 7, "finger": 1, "tech": "normal"}], "strum": "U"}, {"bar": 1, "beat": 4, "duration": 1, "notes": [{"string": 5, "fret": 5, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 2, "beat": 1, "duration": 2, "notes": [{"string": 5, "fret": 3, "finger": 1, "tech": "normal"}], "chord": "C5", "strum": "D"}, {"bar": 2, "beat": 3, "duration": 2, "notes": [{"string": 5, "fret": 2, "finger": 1, "tech": "normal"}], "chord": "B5", "strum": "D"}, {"bar": 3, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "chord": "E5", "strum": "D"}, {"bar": 3, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 3, "beat": 3, "duration": 2, "notes": [{"string": 6, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 3, "duration": 0.5, "notes": [{"string": 6, "fret": 6, "finger": 4, "tech": "normal"}], "strum": "D"}, {"bar": 4, "beat": 3.5, "duration": 1.5, "notes": [{"string": 6, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 5, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "D"}, {"bar": 5, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 5, "beat": 3, "duration": 2, "notes": [{"string": 6, "fret": 5, "finger": 3, "tech": "normal"}], "strum": "D"}, {"bar": 6, "beat": 1, "duration": 1, "notes": [{"string": 6, "fret": 3, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 6, "beat": 2, "duration": 3, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 1, "duration": 0.5, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "chord": "Em", "strum": "D"}, {"bar": 7, "beat": 1.5, "duration": 0.5, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "U"}, {"bar": 7, "beat": 2, "duration": 1, "notes": [{"string": 6, "fret": 1, "finger": 1, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 3, "duration": 0.5, "notes": [{"string": 6, "fret": 2, "finger": 2, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 3.5, "duration": 0.5, "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "U"}, {"bar": 7, "beat": 4, "duration": 0.5, "notes": [{"string": 6, "fret": 2, "finger": 2, "tech": "normal"}], "strum": "D"}, {"bar": 7, "beat": 4.5, "duration": 0.5, "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}], "strum": "U"}, {"bar": 8, "beat": 1, "duration": 4, "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}], "chord": "Em", "strum": "D"}]}', 88, '{"amp": "crunch", "pickup": "bridge", "reverb": 18}', 25) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
 INSERT INTO lessons (id, module_id, order_index, slug, title, theory_md, fretboard_json, bpm_default, tone_preset_json, estimated_minutes) VALUES (9, 2, 9, 'diagramas-de-acordes-y-primeros-acordes-em-y-em7', 'Cómo Leer Diagramas de Acordes y Tus Primeros Acordes: Em y Em7', '## De tocar 1 cuerda a sonar como una banda entera
 En el Módulo 0 tocabas una sola cuerda cada vez (eso se llama un *riff* o melodía). Un **acorde** consiste simplemente en pulsar **varias cuerdas al mismo tiempo** para crear una atmósfera armónica llena y emocionante.
 
@@ -226,6 +226,9 @@ En un compás de `4/4` caben cuatro pulsos principales (`1 - 2 - 3 - 4`). Si div
 La ley inquebrantable de la Mano Péndulo es:
 - En todos los **números (`1, 2, 3, 4`)**, tu mano **BAJA (`↓`)** hacia el suelo.
 - En todos los **`y` (`&`)**, tu mano **SUBE (`↑`)** hacia el techo.
+
+## Nota rápida sobre el acorde `Asus2` del ejercicio
+Para que tu mano izquierda descanse mientras entrenas el ritmo, hoy usamos **`Asus2`**: es exactamente tu acorde **`A` (La Mayor)** pero con **solo 2 dedos** (Dedo 2 en `4ª cuerda traste 2` y Dedo 1 en `3ª cuerda traste 2`, dejando la `2ª` y `1ª` cuerda al aire `0`). ¡Es igual que poner `Em` bajando una cuerda hacia el suelo!
 
 ## ¿Qué significan los símbolos grises `(↓)` y `(↑)` en la barra de abajo?
 Mira la barra **👋 MANO PÉNDULO** justo encima de la tablatura. Hoy practicaremos el patrón `↓ (↑) ↓ ↑ (↓) ↑ ↓ (↑)`. Cuando veas `(↓)` en el tiempo 3, **tu mano DEBE BAJAR igual que siempre**, solo que separando la púa 1 centímetro hacia fuera para pasar por el aire sin tocar las cuerdas. Ese «golpe fantasma» deja tu mano abajo en el momento exacto para subir en el siguiente `↑` a tiempo perfecto.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": null, "pivot_fingers": [1], "strum_pattern": ["D", "-", "D", "U", "-", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Técnica con Guía", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez Rítmica", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 2.0, "midi": 40}, {"bar": 1, "beat": 3, "duration": 2.0, "midi": 40}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 45}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 3, "beat": 1, "duration": 2.0, "midi": 38}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 38}, {"bar": 4, "beat": 1, "duration": 2.0, "midi": 45}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 45}], "keys_events": []}, "events": [{"bar": 1, "beat": 1.0, "duration": 1.0, "chord": "Em", "strum": "D", "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 5, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 1, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 5, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 1, "beat": 2.5, "duration": 1.0, "strum": "U", "notes": [{"string": 3, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 1, "beat": 3.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 1, "beat": 4.0, "duration": 1.0, "strum": "D", "notes": [{"string": 6, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 5, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 2, "beat": 1.0, "duration": 1.0, "chord": "Asus2", "strum": "D", "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 2, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 2, "beat": 2.5, "duration": 1.0, "strum": "U", "notes": [{"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 2, "beat": 3.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 2, "beat": 4.0, "duration": 1.0, "strum": "D", "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 3, "beat": 1.0, "duration": 1.0, "chord": "D", "strum": "D", "notes": [{"string": 4, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 3, "finger": 3, "tech": "normal"}, {"string": 1, "fret": 2, "finger": 2, "tech": "normal"}]}, {"bar": 3, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 4, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 3, "finger": 3, "tech": "normal"}, {"string": 1, "fret": 2, "finger": 2, "tech": "normal"}]}, {"bar": 3, "beat": 2.5, "duration": 1.0, "strum": "U", "notes": [{"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 3, "finger": 3, "tech": "normal"}, {"string": 1, "fret": 2, "finger": 2, "tech": "normal"}]}, {"bar": 3, "beat": 3.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 3, "finger": 3, "tech": "normal"}, {"string": 1, "fret": 2, "finger": 2, "tech": "normal"}]}, {"bar": 3, "beat": 4.0, "duration": 1.0, "strum": "D", "notes": [{"string": 4, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 3, "finger": 3, "tech": "normal"}, {"string": 1, "fret": 2, "finger": 2, "tech": "normal"}]}, {"bar": 4, "beat": 1.0, "duration": 1.0, "chord": "Asus2", "strum": "D", "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 4, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 4, "beat": 2.5, "duration": 1.0, "strum": "U", "notes": [{"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 4, "beat": 3.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}, {"bar": 4, "beat": 4.0, "duration": 1.0, "strum": "D", "notes": [{"string": 5, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 4, "fret": 2, "finger": 2, "tech": "normal"}, {"string": 3, "fret": 2, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 0, "finger": 0, "tech": "normal"}, {"string": 1, "fret": 0, "finger": 0, "tech": "normal"}]}]}', 84, '{"amp": "clean", "pickup": "middle", "reverb": 26}', 18) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
@@ -699,7 +702,7 @@ En la Caja 1 de `Am` (trastes 5–8), para estirar notas agudas tenías que usar
 ## Cómo funciona la puerta giratoria `7 ↔ 9` en la 3ª cuerda
 Mira qué limpio es el viaje de ida y vuelta:
 1. **Para subir de Caja 1 a Caja 2:** Tocas en Caja 1 y colocas tu **Dedo 2 (Medio)** en la `3ª cuerda traste 7`, deslizándolo hasta el **traste `9` (`7/9`)**. Al frenar ahí, tu **Dedo 1** ya cae solito sobre el traste `8` de la 2ª y 1ª cuerda, y tu **Dedo 3** sobre el traste `10`.
-2. **Para regresar de Caja 2 a Caja 1:** Pones ese mismo **Dedo 2** en `3ª cuerda traste 9`, deslizas hacia atrás al **traste `7` (`9\\7`)** y tu **Dedo 1** vuelve a estar en el traste `5` de la Caja 1.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": {"root": "A", "type": "minor_pentatonic", "box": 2}, "pivot_fingers": [2], "strum_pattern": null, "practice_stages": [{"id": "phase1", "label": "Fase 1 · Puerta Giratoria 7↔9 (65%)", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez entre Cajas (85%)", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Solo Britpop Solo Banda (100%)", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 2.0, "midi": 45}, {"bar": 1, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 48}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 48}, {"bar": 3, "beat": 1, "duration": 2.0, "midi": 43}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 41}, {"bar": 4, "beat": 1, "duration": 2.0, "midi": 40}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 45}], "keys_events": []}, "events": [{"bar": 1, "beat": 1.0, "duration": 0.5, "chord": "Am", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "normal"}]}, {"bar": 1, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 1, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 2, "tech": "normal"}]}, {"bar": 1, "beat": 2.5, "duration": 1.5, "strum": "D", "notes": [{"string": 3, "fret": 9, "finger": 2, "tech": "slide_up"}]}, {"bar": 2, "beat": 1.0, "duration": 0.5, "chord": "C", "strum": "D", "notes": [{"string": 2, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{"string": 2, "fret": 10, "finger": 3, "tech": "normal"}]}, {"bar": 2, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 1, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 2.5, "duration": 1.5, "strum": "U", "notes": [{"string": 2, "fret": 10, "finger": 3, "tech": "vibrato"}]}, {"bar": 3, "beat": 1.0, "duration": 1.5, "chord": "G", "strum": "D", "notes": [{"string": 1, "fret": 10, "finger": 3, "tech": "bend_full"}]}, {"bar": 3, "beat": 2.5, "duration": 0.5, "strum": "U", "notes": [{"string": 1, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 3, "beat": 3.0, "duration": 1.0, "chord": "F", "strum": "D", "notes": [{"string": 2, "fret": 10, "finger": 3, "tech": "normal"}]}, {"bar": 3, "beat": 4.0, "duration": 1.0, "strum": "U", "notes": [{"string": 2, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 1.0, "duration": 0.5, "chord": "E", "strum": "D", "notes": [{"string": 3, "fret": 9, "finger": 2, "tech": "normal"}]}, {"bar": 4, "beat": 1.5, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 2, "tech": "slide_down"}]}, {"bar": 4, "beat": 2.0, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 2.5, "duration": 2.5, "chord": "Am", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "vibrato"}]}]}', 86, '{"amp": "overdrive", "pickup": "neck", "reverb": 28}', 20) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
+2. **Para regresar de Caja 2 a Caja 1:** Pones ese mismo **Dedo 2** en `3ª cuerda traste 9`, deslizas hacia atrás al **traste `7` (`9\\7`)** y tu **Dedo 1** vuelve a estar en el traste `5` de la Caja 1.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": {"root": "A", "type": "minor_pentatonic", "box": 2}, "pivot_fingers": [2], "strum_pattern": null, "practice_stages": [{"id": "phase1", "label": "Fase 1 · Puerta Giratoria 7↔9 (65%)", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Fluidez entre Cajas (85%)", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Solo Britpop Solo Banda (100%)", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 2.0, "midi": 45}, {"bar": 1, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 48}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 48}, {"bar": 3, "beat": 1, "duration": 2.0, "midi": 43}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 41}, {"bar": 4, "beat": 1, "duration": 2.0, "midi": 36}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 45}], "keys_events": []}, "events": [{"bar": 1, "beat": 1.0, "duration": 0.5, "chord": "Am", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "normal"}]}, {"bar": 1, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 1, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 2, "tech": "normal"}]}, {"bar": 1, "beat": 2.5, "duration": 1.5, "strum": "D", "notes": [{"string": 3, "fret": 9, "finger": 2, "tech": "slide_up"}]}, {"bar": 2, "beat": 1.0, "duration": 0.5, "chord": "C", "strum": "D", "notes": [{"string": 2, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{"string": 2, "fret": 10, "finger": 3, "tech": "normal"}]}, {"bar": 2, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 1, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 2.5, "duration": 1.5, "strum": "U", "notes": [{"string": 2, "fret": 10, "finger": 3, "tech": "vibrato"}]}, {"bar": 3, "beat": 1.0, "duration": 1.5, "chord": "G", "strum": "D", "notes": [{"string": 1, "fret": 10, "finger": 3, "tech": "bend_full"}]}, {"bar": 3, "beat": 2.5, "duration": 0.5, "strum": "U", "notes": [{"string": 1, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 3, "beat": 3.0, "duration": 1.0, "chord": "F", "strum": "D", "notes": [{"string": 2, "fret": 10, "finger": 3, "tech": "normal"}]}, {"bar": 3, "beat": 4.0, "duration": 1.0, "strum": "U", "notes": [{"string": 2, "fret": 8, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 1.0, "duration": 0.5, "chord": "E", "strum": "D", "notes": [{"string": 3, "fret": 9, "finger": 2, "tech": "normal"}]}, {"bar": 4, "beat": 1.5, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 2, "tech": "slide_down"}]}, {"bar": 4, "beat": 2.0, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 2.5, "duration": 2.5, "chord": "Am", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "vibrato"}]}]}', 86, '{"amp": "overdrive", "pickup": "neck", "reverb": 28}', 20) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
 INSERT INTO lessons (id, module_id, order_index, slug, title, theory_md, fretboard_json, bpm_default, tone_preset_json, estimated_minutes) VALUES (59, 8, 59, 'double-stops-dos-cuerdas-strokes-fito', 'Double Stops: Tocar 2 Cuerdas a la Vez Estilo Chuck Berry, The Strokes y Fito', '## Qué es un *Double Stop* y por qué llena tanto en un grupo
 Cuando en un concierto de una sola guitarra pasas de rasguear acordes de 6 cuerdas a puntear una sola cuerdita fina, a veces parece que la banda «se vacía». El **Double Stop** (tocar **dos notas a la vez** sobre dos cuerdas vecinas) es el arma secreta de Chuck Berry, Albert Hammond Jr. (*Last Nite*), Jimi Hendrix y Fito/Carlos Raya (*Soldadito Marinero*) para que tu solo tenga **melodía y acorde al mismo tiempo**.
 
@@ -708,7 +711,7 @@ Cuando en un concierto de una sola guitarra pasas de rasguear acordes de 6 cuerd
 2. **Pareja Hendrix/Fito (`2ª + 3ª cuerda` en traste `5` con adorno al `7`):** Pisas `2ª y 3ª cuerda traste 5` con **Dedo 1**, y martillas con el **Dedo 3 (Anular)** solo sobre la `3ª cuerda traste 7` mientras la `2ª cuerda traste 5` sigue sonando debajo. Ese roce dulce es historia pura de la guitarra.
 3. **Pareja Central (`3ª + 4ª cuerda` en trastes `5` y `7`):** Gruesa, cálida y perfecta para rematar frases con pegada.
 
-Con la mano derecha da un **golpe corto y decidido (`↓` o `↑`)** atravesando únicamente el par de cuerdas elegido.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": {"root": "A", "type": "minor_pentatonic", "box": 1}, "pivot_fingers": [1], "strum_pattern": ["D", "U", "D", "-", "D", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Puntería a 2 Cuerdas (65%)", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Groove Strokes/Fito (85%)", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda (100%)", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 2.0, "midi": 45}, {"bar": 1, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 48}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 48}, {"bar": 3, "beat": 1, "duration": 2.0, "midi": 43}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 41}, {"bar": 4, "beat": 1, "duration": 2.0, "midi": 40}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 45}], "keys_events": []}, "events": [{"bar": 1, "beat": 1.0, "duration": 0.5, "chord": "Am", "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "slide_up"}]}, {"bar": 1, "beat": 1.5, "duration": 0.5, "strum": "D", "notes": [{"string": 2, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 1, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 1, "beat": 2.0, "duration": 1.0, "strum": "U", "notes": [{"string": 2, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 1, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 1, "beat": 3.0, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 2, "fret": 8, "finger": 4, "tech": "normal"}]}, {"bar": 1, "beat": 3.5, "duration": 1.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 1.0, "duration": 0.5, "chord": "C", "strum": "D", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 1.5, "duration": 1.0, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "ho"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 2.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 3.0, "duration": 2.0, "strum": "D", "notes": [{"string": 4, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 3, "beat": 1.0, "duration": 1.0, "chord": "G", "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 2, "fret": 8, "finger": 4, "tech": "normal"}]}, {"bar": 3, "beat": 2.0, "duration": 1.0, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 3, "beat": 3.0, "duration": 2.0, "chord": "F", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 1.0, "duration": 0.5, "chord": "E", "strum": "D", "notes": [{"string": 4, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "normal"}]}, {"bar": 4, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 2.5, "duration": 2.5, "chord": "Am", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}]}', 98, '{"amp": "crunch", "pickup": "bridge", "reverb": 22}', 20) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
+Con la mano derecha da un **golpe corto y decidido (`↓` o `↑`)** atravesando únicamente el par de cuerdas elegido.', '{"version": 3, "time_signature": "4/4", "tuning": "Standard E", "total_bars": 4, "scale_overlay": {"root": "A", "type": "minor_pentatonic", "box": 1}, "pivot_fingers": [1], "strum_pattern": ["D", "U", "D", "-", "D", "U", "D", "-"], "practice_stages": [{"id": "phase1", "label": "Fase 1 · Puntería a 2 Cuerdas (65%)", "speed_pct": 65, "mute_guide": false, "goal_loops": 2}, {"id": "phase2", "label": "Fase 2 · Groove Strokes/Fito (85%)", "speed_pct": 85, "mute_guide": false, "goal_loops": 2}, {"id": "phase3", "label": "Fase 3 · Prueba Solo Banda (100%)", "speed_pct": 100, "mute_guide": true, "goal_loops": 2}], "backing": {"drum_style": "rock_straight", "bass_events": [{"bar": 1, "beat": 1, "duration": 2.0, "midi": 45}, {"bar": 1, "beat": 3, "duration": 2.0, "midi": 45}, {"bar": 2, "beat": 1, "duration": 2.0, "midi": 48}, {"bar": 2, "beat": 3, "duration": 2.0, "midi": 48}, {"bar": 3, "beat": 1, "duration": 2.0, "midi": 43}, {"bar": 3, "beat": 3, "duration": 2.0, "midi": 41}, {"bar": 4, "beat": 1, "duration": 2.0, "midi": 36}, {"bar": 4, "beat": 3, "duration": 2.0, "midi": 45}], "keys_events": []}, "events": [{"bar": 1, "beat": 1.0, "duration": 0.5, "chord": "Am", "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "slide_up"}]}, {"bar": 1, "beat": 1.5, "duration": 0.5, "strum": "D", "notes": [{"string": 2, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 1, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 1, "beat": 2.0, "duration": 1.0, "strum": "U", "notes": [{"string": 2, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 1, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 1, "beat": 3.0, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 2, "fret": 8, "finger": 4, "tech": "normal"}]}, {"bar": 1, "beat": 3.5, "duration": 1.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 1.0, "duration": 0.5, "chord": "C", "strum": "D", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 1.5, "duration": 1.0, "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "ho"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 2.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 2, "beat": 3.0, "duration": 2.0, "strum": "D", "notes": [{"string": 4, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 3, "beat": 1.0, "duration": 1.0, "chord": "G", "strum": "D", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 2, "fret": 8, "finger": 4, "tech": "normal"}]}, {"bar": 3, "beat": 2.0, "duration": 1.0, "strum": "U", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 2, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 3, "beat": 3.0, "duration": 2.0, "chord": "F", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 1.0, "duration": 0.5, "chord": "C", "strum": "D", "notes": [{"string": 4, "fret": 5, "finger": 1, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 1.5, "duration": 0.5, "strum": "U", "notes": [{"string": 3, "fret": 7, "finger": 3, "tech": "normal"}]}, {"bar": 4, "beat": 2.0, "duration": 0.5, "strum": "D", "notes": [{"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}, {"bar": 4, "beat": 2.5, "duration": 2.5, "chord": "Am", "strum": "D", "notes": [{"string": 4, "fret": 7, "finger": 3, "tech": "normal"}, {"string": 3, "fret": 5, "finger": 1, "tech": "normal"}]}]}', 98, '{"amp": "crunch", "pickup": "bridge", "reverb": 22}', 20) ON DUPLICATE KEY UPDATE module_id=VALUES(module_id), order_index=VALUES(order_index), slug=VALUES(slug), title=VALUES(title), theory_md=VALUES(theory_md), fretboard_json=VALUES(fretboard_json), bpm_default=VALUES(bpm_default), tone_preset_json=VALUES(tone_preset_json), estimated_minutes=VALUES(estimated_minutes);
 INSERT INTO lessons (id, module_id, order_index, slug, title, theory_md, fretboard_json, bpm_default, tone_preset_json, estimated_minutes) VALUES (60, 8, 60, 'ghost-notes-y-rakes-agresividad-groove', 'Ghost Notes y Rakes para Dar Agresividad y Groove a los Riffs', '## Cuando la guitarra se convierte también en batería
 Si tocas el riff de *Can\'t Stop* (Red Hot Chili Peppers), *Take Me Out* o *R U Mine?* nota a nota con limpieza escolar, suena plano y sin energía. Lo que hace que la cabeza del público se mueva sola son dos técnicas percusivas hermanas:
 
@@ -832,19 +835,14 @@ DELETE FROM lesson_unlocked_songs;
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (1, 13);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (1, 32);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (1, 8);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (1, 197);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (2, 36);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (2, 23);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (2, 184);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (2, 198);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (3, 29);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (3, 54);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (3, 31);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (3, 199);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (4, 14);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (4, 15);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (4, 35);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (4, 200);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (5, 6);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (5, 12);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (5, 30);
@@ -860,16 +858,16 @@ INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (8, 3);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (8, 27);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (9, 5);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (9, 68);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (9, 185);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (9, 50);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (10, 32);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (10, 65);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (10, 186);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (10, 56);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (11, 40);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (11, 57);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (11, 33);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (12, 15);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (12, 25);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (12, 187);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (12, 60);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (13, 51);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (13, 8);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (13, 74);
@@ -885,197 +883,200 @@ INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (16, 72);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (16, 58);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (17, 34);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (17, 24);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (17, 50);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (18, 66);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (18, 21);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (18, 60);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (19, 65);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (19, 71);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (19, 188);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (20, 40);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (20, 42);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (20, 189);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (21, 55);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (21, 72);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (21, 190);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (22, 80);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (22, 62);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (22, 191);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (23, 67);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (23, 55);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (23, 192);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (24, 70);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (24, 55);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (24, 72);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (25, 11);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (25, 19);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (25, 193);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (25, 83);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (25, 105);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (26, 7);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (26, 17);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (26, 194);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (26, 86);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (26, 106);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (27, 9);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (27, 10);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (27, 195);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (27, 87);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (27, 107);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (28, 44);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (28, 28);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (28, 196);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (28, 88);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (28, 108);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (29, 35);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (29, 49);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (29, 87);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (29, 89);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (29, 109);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (30, 91);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (30, 77);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (30, 88);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (30, 93);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (30, 110);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (31, 81);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (31, 94);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (31, 89);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (31, 96);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (31, 111);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (32, 9);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (32, 119);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (32, 74);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (32, 112);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (33, 62);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (33, 53);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (33, 93);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (33, 97);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (33, 113);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (34, 42);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (34, 75);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (34, 96);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (34, 98);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (34, 114);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (35, 70);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (35, 76);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (35, 97);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (35, 99);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (35, 116);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (36, 18);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (36, 63);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (36, 98);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (36, 100);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (36, 117);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (37, 157);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (37, 160);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (37, 99);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (37, 101);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (37, 120);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (38, 131);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (38, 78);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (38, 100);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (38, 102);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (39, 82);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (39, 59);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (39, 101);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (39, 104);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (40, 18);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (40, 29);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (40, 118);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (41, 26);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (41, 64);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (41, 102);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (41, 125);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (41, 152);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (42, 118);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (42, 69);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (42, 104);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (42, 126);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (42, 155);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (43, 58);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (43, 73);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (43, 105);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (43, 132);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (43, 156);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (44, 38);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (44, 103);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (44, 106);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (44, 133);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (44, 158);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (45, 95);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (45, 63);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (45, 107);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (45, 145);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (45, 134);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (45, 159);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (46, 38);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (46, 39);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (46, 108);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (46, 147);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (46, 136);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (47, 68);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (47, 47);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (47, 109);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (47, 151);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (47, 137);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (48, 42);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (48, 38);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (48, 39);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (48, 37);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (49, 43);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (49, 85);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (49, 110);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (49, 152);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (49, 138);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (50, 128);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (50, 48);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (50, 111);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (50, 155);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (50, 139);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (51, 92);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (51, 45);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (51, 112);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (51, 156);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (51, 140);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (52, 84);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (52, 46);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (52, 113);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (52, 158);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (52, 144);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (53, 115);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (53, 64);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (53, 114);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (53, 159);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (53, 145);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (54, 129);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (54, 119);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (54, 117);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (54, 147);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (55, 54);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (55, 157);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (55, 120);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (55, 151);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (56, 16);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (56, 51);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (56, 160);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (56, 77);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 161);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 83);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 125);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 166);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 56);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 116);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 126);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 167);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 63);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 72);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 132);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 168);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 163);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 164);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (57, 185);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 175);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 177);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 166);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (58, 186);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 171);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 172);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 167);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (59, 187);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 122);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 86);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 133);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 169);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 165);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 168);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (60, 188);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (61, 90);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (61, 154);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (61, 134);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (61, 170);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (61, 169);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (61, 189);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (62, 123);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (62, 149);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (62, 136);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (62, 171);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (62, 170);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (62, 190);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (63, 142);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (63, 153);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (63, 137);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (63, 172);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (63, 173);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (63, 191);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (64, 34);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (64, 20);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (64, 90);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (64, 173);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (64, 192);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (65, 121);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (65, 141);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (65, 138);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (65, 174);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (65, 193);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (66, 130);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (66, 148);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (66, 139);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (66, 175);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (66, 176);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (66, 194);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (67, 179);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (67, 127);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (67, 140);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (67, 176);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (67, 180);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (67, 195);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (68, 146);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (68, 143);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (68, 144);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (68, 177);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (68, 181);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (68, 196);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (69, 178);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (69, 135);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (69, 163);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (69, 180);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (69, 182);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (69, 197);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (70, 124);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (70, 129);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (70, 164);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (70, 181);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (70, 183);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (70, 198);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (71, 150);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (71, 162);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (71, 165);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (71, 182);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (71, 184);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (71, 199);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (72, 121);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (72, 157);
 INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (72, 178);
-INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (72, 183);
+INSERT INTO lesson_unlocked_songs (lesson_id, song_id) VALUES (72, 200);
 
 COMMIT;

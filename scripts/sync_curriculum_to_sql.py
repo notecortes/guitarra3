@@ -94,10 +94,10 @@ CURATED_PHASE2_UNLOCKS = {
     56: ["Do I Wanna Know?", "Back in Black", "Entre Dos Tierras", "Los Perros"],
 
     # Módulo 7 — Navegación del Mástil y Técnicas Intermedias (Clases 57–64)
-    57: ["Plug In Baby", "Best of You"],
-    58: ["Don't Look Back in Anger (Rítmica)", "Terriblemente Cruel"],
-    59: ["Last Nite", "Soldadito Marinero"],
-    60: ["Can't Stop", "By the Way"],
+    57: ["Plug In Baby", "Hysteria"],
+    58: ["Some Might Say (Lead)", "Coffee & TV (Solo)"],
+    59: ["Little Wing", "Voodoo Child (Slight Return)"],
+    60: ["Can't Stop", "Snow (Hey Oh)"],
     61: ["Nothing Else Matters", "Un Buen Día"],
     62: ["Sweet Child O' Mine", "Consejo de Sabios"],
     63: ["How Soon Is Now?", "Segundo Premio"],
@@ -170,30 +170,39 @@ def build_unlock_map(songs):
                 covered.add(sid)
         assert 2 <= len(unlock[str(lid)]) <= 4, f"Clase #{lid} debe tener entre 2 y 4 canciones base"
 
-    # Distribuir el resto de canciones del catálogo respetando su difficulty_level y el tope estricto de 4 por clase
+    # Distribuir el resto de canciones respetando estrictamente dificultad por módulo y tope de 4 por clase
     level_ranges = {
-        0: list(range(1, 25)),
-        1: list(range(17, 41)),
-        2: list(range(29, 57)),
-        3: list(range(45, 69)),
-        4: list(range(57, 73)),
+        0: list(range(1, 17)),   # M0–M1
+        1: list(range(9, 33)),   # M1–M3
+        2: list(range(25, 49)),  # M3–M5
+        3: list(range(41, 57)),  # M5–M6
+        4: list(range(57, 73)),  # M7–M8
     }
-    for s in songs:
-        if s["id"] in covered:
-            continue
+    uncovered = sorted(
+        [s for s in songs if s["id"] not in covered],
+        key=lambda x: (-x["difficulty_level"], x["id"]),
+    )
+    for s in uncovered:
         lvl = s["difficulty_level"]
         preferred = [x for x in level_ranges.get(lvl, list(range(1, 73))) if len(unlock[str(x)]) < 4]
-        if not preferred:
-            preferred = [x for x in range(1, 73) if len(unlock[str(x)]) < 4]
-        assert preferred, f"Sin hueco (<4 canciones) para asignar canción #{s['id']} ({s['title']})"
+        assert preferred, f"Sin hueco (<4 canciones) en rango nivel {lvl} para asignar canción #{s['id']} ({s['title']})"
         target = sorted(preferred, key=lambda x: (len(unlock[str(x)]), x))[0]
         unlock[str(target)].append(s["id"])
         covered.add(s["id"])
 
+    by_id = {s["id"]: s for s in songs}
     assert len(covered) == 200, f"Cobertura incompleta de canciones: {len(covered)}/200"
     for i in range(1, 73):
         count = len(unlock[str(i)])
         assert 2 <= count <= 4, f"Clase #{i} tiene {count} canciones (debe estar entre 2 y 4)"
+        for sid in unlock[str(i)]:
+            slvl = by_id[sid]["difficulty_level"]
+            if i <= 16:
+                assert slvl <= 1, f"Clase #{i} (M0–M1) no debe desbloquear canción Nivel {slvl}: {by_id[sid]['title']}"
+            elif i <= 32:
+                assert slvl <= 2, f"Clase #{i} (M2–M3) no debe desbloquear canción Nivel {slvl}: {by_id[sid]['title']}"
+            elif i <= 56:
+                assert slvl <= 3, f"Clase #{i} (M4–M6) no debe desbloquear canción Nivel {slvl}: {by_id[sid]['title']}"
     return unlock
 
 

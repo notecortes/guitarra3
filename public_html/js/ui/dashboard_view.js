@@ -7,6 +7,7 @@
 import { apiClient } from '../store/api_client.js';
 import { SEED_MODULES, SEED_LESSONS } from '../store/catalog_seed.js';
 import { TUNINGS } from '../config/tunings.js';
+import { escapeHtml } from './html_utils.js';
 
 export class DashboardView {
     /**
@@ -52,7 +53,7 @@ export class DashboardView {
                 <article class="card hero-banner">
                     <div>
                         <span class="badge badge-accent">${apiClient.backendAvailable ? (isServerAuth ? 'Sincronizado MySQL' : 'Servidor conectado (Invitado)') : 'Modo Autónomo Local (HTML/JS/CSS)'}</span>
-                        <h1>Hola, ${u.display_name}</h1>
+                        <h1>Hola, ${escapeHtml(u.display_name)}</h1>
                         <p class="muted">Nivel ${u.level} · ${u.xp} XP acumulados · Racha actual: <strong>${u.streak_days} días</strong></p>
                     </div>
                     <div class="hero-actions">
@@ -91,7 +92,7 @@ export class DashboardView {
                         <form id="profile-settings-form" class="settings-form">
                             <label>
                                 <span>Nombre visible</span>
-                                <input type="text" id="prof-name" value="${u.display_name}">
+                                <input type="text" id="prof-name" value="${escapeHtml(u.display_name)}">
                             </label>
                             <label class="toggle-chip">
                                 <input type="checkbox" id="prof-lefthand" ${u.left_handed_mode ? 'checked' : ''}> Modo Zurdos (invertir mástil y diagramas)
@@ -121,7 +122,7 @@ export class DashboardView {
                     <article class="card">
                         <h3>Cuenta en Nube / Servidor PHP</h3>
                         ${apiClient.backendAvailable ? (isServerAuth ? `
-                            <p>Sesión iniciada como <strong>${u.email}</strong>. Tu progreso se guarda en MySQL.</p>
+                            <p>Sesión iniciada como <strong>${escapeHtml(u.email)}</strong>. Tu progreso se guarda en MySQL.</p>
                             <button type="button" class="btn btn-secondary" id="btn-logout">Cerrar Sesión</button>
                         ` : `
                             <p class="muted">El servidor PHP/MySQL está activo. Inicia sesión o regístrate para sincronizar tu progreso entre dispositivos.</p>
