@@ -963,7 +963,7 @@ export const LESSONS_01 = [
       {
         "minutes": "13-20 min",
         "title": "Registra tus 2 primeros récords en 'Cambios 1-Min'",
-        "task": "Abre un momento la pestaña 'Cambios 1-Min' arriba: activa primero 'Modo Air Changes' 1 minuto con Em ↔ D, y luego haz una tanda cronometrada de 60s en D ↔ A y otra en Em ↔ Am para guardar tu marca personal."
+        "task": "Abre un momento la pestaña 'Cambios 1-Min' arriba: activa primero 'Modo Air Changes' 1 minuto con Em ↔ D, y luego haz una tanda cronometrada de 60s en D ↔ A y otra en Em ↔ Am para guardar tu marca personal. Termina practicando los cambios Am ↔ G ↔ F ↔ C sobre 'A Mí Me Gusta' (Estopa)."
       }
     ],
     "troubleshooting": [

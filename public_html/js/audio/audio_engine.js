@@ -10,6 +10,7 @@ import { RhythmSynth } from './synth_rhythm.js';
 import { createTimePitchWorklet } from './worklet_timeshift.js';
 import { getStringFretMidi } from '../config/tunings.js';
 import { chordToFretNotes, MINI_BARRE_VARIANTS } from '../config/chords.js';
+import { getBuiltInSongStems } from '../config/real_stems_manifest.js';
 import { loadLocalAudioBlob, loadSongRealStems } from '../store/local_store.js';
 
 export class AudioEngine {
@@ -70,6 +71,11 @@ export class AudioEngine {
         this.customAudioOffsetSec = 0;
         this.centerSuppressionLevel = 0.75;
         this.playSynthGuitarOverRealAudio = false;
+        this.useBuiltInStems = true;
+        this.stemsSourceMode = 'none'; // 'none' | 'indexeddb' | 'builtin'
+        this.stemBufferCache = new Map(); // LRU (máximo 2 canciones decodificadas)
+        this.loadGeneration = 0;
+        this.activeFetchAbort = null;
 
         this.loopHits = 0;
         this.loopTotal = 0;
@@ -80,6 +86,7 @@ export class AudioEngine {
             onLoopComplete: null,
             onWaitStateChange: null,
             onPlaybackEnd: null,
+            onAudioSourceChange: null,
         };
     }
 
@@ -169,54 +176,191 @@ export class AudioEngine {
     }
 
     /**
-     * Carga audio real (MP3 único o stems separados) asociado a la canción actual.
+     * Activa o desactiva la carga automática de los 5 stems reales integrados.
+     *
+     * @param {boolean} enabled True para usar stems reales de public_html/canciones/.
+     * @returns {Promise<boolean>} True si hay audio real cargado tras el cambio.
+     */
+    async setUseBuiltInStems(enabled) {
+        this.useBuiltInStems = Boolean(enabled);
+        if (!this.song) return false;
+        if (this.isPlaying) this.pause();
+        return this.reloadAttachedAudio();
+    }
+
+    /**
+     * Notifica al UI el origen de audio activo (loading, builtin, indexeddb o synth).
+     *
+     * @param {'loading'|'builtin'|'indexeddb'|'synth'} mode Estado del origen de audio.
+     * @param {object} meta Metadatos adicionales (count, folder, fallback).
+     */
+    emitAudioSourceChange(mode, meta = {}) {
+        if (this.callbacks.onAudioSourceChange) {
+            this.callbacks.onAudioSourceChange(mode, meta);
+        }
+    }
+
+    /**
+     * Restablece totalBeats a la duración base del chart antes de aplicar audio real.
+     */
+    resetTotalBeatsToChart() {
+        const totalBars = (this.chart && this.chart.total_bars) || 4;
+        this.totalBeats = totalBars * this.beatsPerBar;
+    }
+
+    /**
+     * Guarda una entrada en la caché LRU de stems decodificados (máximo 2 canciones en RAM).
+     *
+     * @param {string} folder Nombre de carpeta de la canción.
+     * @param {Record<string, AudioBuffer>} buffers Mapa canal -> AudioBuffer.
+     * @param {number} maxDur Duración máxima en segundos.
+     */
+    cacheDecodedStems(folder, buffers, maxDur) {
+        if (this.stemBufferCache.has(folder)) {
+            this.stemBufferCache.delete(folder);
+        }
+        while (this.stemBufferCache.size >= 2) {
+            const oldestKey = this.stemBufferCache.keys().next().value;
+            this.stemBufferCache.delete(oldestKey);
+        }
+        this.stemBufferCache.set(folder, { buffers, maxDur });
+    }
+
+    /**
+     * Carga audio real (IndexedDB manual, MP3 importado o stems integrados en ./canciones/)
+     * asociado a la canción actual. Si falla o está desactivado, vuelve a banda sintetizada.
      *
      * @returns {Promise<boolean>}
      */
     async reloadAttachedAudio() {
+        const gen = ++this.loadGeneration;
+        if (this.activeFetchAbort) {
+            this.activeFetchAbort.abort();
+            this.activeFetchAbort = null;
+        }
+
         this.importedBuffer = null;
         this.customStemBuffers = null;
         this.customAudioOffsetSec = 0;
+        this.stemsSourceMode = 'none';
+        this.resetTotalBeatsToChart();
 
-        if (!this.song) return false;
+        if (!this.song) {
+            this.emitAudioSourceChange('synth', {});
+            return false;
+        }
 
+        // Prioridad 1: Stems o MP3 subidos manualmente en IndexedDB
         if (this.song.id > 0) {
             const realStems = await loadSongRealStems(this.song.id).catch(() => null);
+            if (gen !== this.loadGeneration) return false;
             if (realStems && realStems.tracks) {
                 this.customAudioOffsetSec = Number(realStems.offsetSec) || 0;
                 this.centerSuppressionLevel = realStems.suppressCenter === false ? 0 : 0.75;
                 if (realStems.mode === 'single_mp3' && realStems.tracks.backing) {
                     this.importedBuffer = await this.ctx.decodeAudioData(realStems.tracks.backing.slice(0));
+                    if (gen !== this.loadGeneration) return false;
+                    this.stemsSourceMode = 'indexeddb';
                     this.syncTotalBeatsToRealAudio(this.importedBuffer.duration);
+                    this.emitAudioSourceChange('indexeddb', { count: 1, mode: 'single_mp3' });
                     return true;
                 }
                 if (realStems.mode === 'multi_stems') {
                     const decoded = {};
                     let maxDur = 0;
-                    for (const ch of ['drums', 'bass', 'other', 'guitar']) {
+                    for (const ch of ['drums', 'bass', 'other', 'guitar', 'melody']) {
                         if (realStems.tracks[ch]) {
                             decoded[ch] = await this.ctx.decodeAudioData(realStems.tracks[ch].slice(0));
+                            if (gen !== this.loadGeneration) return false;
                             maxDur = Math.max(maxDur, decoded[ch].duration);
                         }
                     }
                     if (Object.keys(decoded).length > 0) {
                         this.customStemBuffers = decoded;
+                        this.stemsSourceMode = 'indexeddb';
                         this.syncTotalBeatsToRealAudio(maxDur);
+                        this.emitAudioSourceChange('indexeddb', { count: Object.keys(decoded).length, mode: 'multi_stems' });
                         return true;
                     }
                 }
             }
         }
 
+        // Prioridad 2: MP3 importado en el navegador
         if (this.song.stems_json && this.song.stems_json.localAudioKey) {
             const blobRec = await loadLocalAudioBlob(this.song.stems_json.localAudioKey).catch(() => null);
+            if (gen !== this.loadGeneration) return false;
             if (blobRec && blobRec.buffer) {
                 this.importedBuffer = await this.ctx.decodeAudioData(blobRec.buffer.slice(0));
+                if (gen !== this.loadGeneration) return false;
+                this.stemsSourceMode = 'indexeddb';
                 this.syncTotalBeatsToRealAudio(this.importedBuffer.duration);
+                this.emitAudioSourceChange('indexeddb', { count: 1, mode: 'local_import' });
                 return true;
             }
         }
 
+        // Prioridad 3: Stems reales integrados en public_html/canciones/
+        const spec = this.useBuiltInStems ? getBuiltInSongStems(this.song) : null;
+        if (spec) {
+            if (this.stemBufferCache.has(spec.folder)) {
+                const cached = this.stemBufferCache.get(spec.folder);
+                this.stemBufferCache.delete(spec.folder);
+                this.stemBufferCache.set(spec.folder, cached);
+                this.customStemBuffers = cached.buffers;
+                this.stemsSourceMode = 'builtin';
+                this.syncTotalBeatsToRealAudio(cached.maxDur);
+                this.emitAudioSourceChange('builtin', { count: Object.keys(cached.buffers).length, folder: spec.folder, cached: true });
+                return true;
+            }
+
+            this.emitAudioSourceChange('loading', { folder: spec.folder });
+            const controller = new AbortController();
+            this.activeFetchAbort = controller;
+
+            try {
+                const entries = Object.entries(spec.urls);
+                const settled = await Promise.allSettled(entries.map(async ([channel, url]) => {
+                    const res = await fetch(url, { signal: controller.signal });
+                    if (!res.ok) throw new Error(`HTTP ${res.status} en ${url}`);
+                    const rawBuf = await res.arrayBuffer();
+                    if (gen !== this.loadGeneration) throw new Error('stale_load');
+                    const audioBuf = await this.ctx.decodeAudioData(rawBuf);
+                    return { channel, audioBuf };
+                }));
+
+                if (gen !== this.loadGeneration) return false;
+
+                const decoded = {};
+                let maxDur = 0;
+                for (const item of settled) {
+                    if (item.status === 'fulfilled') {
+                        decoded[item.value.channel] = item.value.audioBuf;
+                        maxDur = Math.max(maxDur, item.value.audioBuf.duration);
+                    }
+                }
+
+                if (Object.keys(decoded).length > 0) {
+                    this.cacheDecodedStems(spec.folder, decoded, maxDur);
+                    this.customStemBuffers = decoded;
+                    this.stemsSourceMode = 'builtin';
+                    this.syncTotalBeatsToRealAudio(maxDur);
+                    this.emitAudioSourceChange('builtin', { count: Object.keys(decoded).length, folder: spec.folder });
+                    return true;
+                }
+            } catch {
+                if (gen !== this.loadGeneration) return false;
+            } finally {
+                if (this.activeFetchAbort === controller) {
+                    this.activeFetchAbort = null;
+                }
+            }
+
+            this.emitAudioSourceChange('synth', { fallback: true });
+            return false;
+        }
+
+        this.emitAudioSourceChange('synth', {});
         return false;
     }
 
@@ -847,6 +991,10 @@ export class AudioEngine {
         this.loopHits = 0;
         this.loopTotal = 0;
         this.loopIteration += 1;
+
+        if (this.coachDropOutEnabled && this.hasRealAudioAttached() && this.mixer) {
+            this.mixer.setMuted('guitar', this.isGuideSuppressedByCoach());
+        }
 
         const now = this.ctx.currentTime;
         this.entryCtxTime = now;

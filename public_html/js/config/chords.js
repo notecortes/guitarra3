@@ -19,6 +19,7 @@ export const CHORD_LIBRARY = {
     G: { name: 'G', label: 'Sol mayor', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], pitchClasses: ['G', 'B', 'D'] },
     Dm: { name: 'Dm', label: 'Re menor', frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], pitchClasses: ['D', 'F', 'A'] },
     F: { name: 'F', label: 'Fa mayor (cejilla)', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barre: 1, pitchClasses: ['F', 'A', 'C'] },
+    'F#': { name: 'F#', label: 'Fa# mayor (cejilla)', frets: [2, 4, 4, 3, 2, 2], fingers: [1, 3, 4, 2, 1, 1], barre: 2, pitchClasses: ['F#', 'Bb', 'C#'] },
     Bm: { name: 'Bm', label: 'Si menor (cejilla)', frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], barre: 2, pitchClasses: ['B', 'D', 'F#'] },
     'F#m': { name: 'F#m', label: 'Fa# menor (cejilla)', frets: [2, 4, 4, 2, 2, 2], fingers: [1, 3, 4, 1, 1, 1], barre: 2, pitchClasses: ['F#', 'A', 'C#'] },
     Bb: { name: 'Bb', label: 'Sib mayor (cejilla)', frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1], barre: 1, pitchClasses: ['Bb', 'D', 'F'] },

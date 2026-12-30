@@ -3,7 +3,7 @@
  * 11. Copenhague (Vetusta Morla)
  * 12. La Mujer de Verde (Izal)
  * 13. Supersubmarina (Supersubmarina)
- * 14. Bienvenidos al Temporal (Viva Suecia)
+ * 14. Bienvenidos al Temporal (Robe)
  * 15. Los Perros (Arde Bogotá)
  */
 
@@ -218,12 +218,12 @@ export const ES_BATCH_1 = {
             },
         },
         sections: [
-            { id: 'intro', label: 'Intro Atmósfera Reverb', bars: 8, chords: ['G', 'D', 'Em', 'C'], drums: 'intro', bass: 'warm', guitar: 'arp', melody: 'verse', energy: 0.45, noFill: true },
+            { id: 'intro', label: 'Intro Rock Progresivo (Robe)', bars: 8, chords: ['G', 'D', 'Em', 'C'], drums: 'intro', bass: 'warm', guitar: 'arp', melody: 'verse', energy: 0.45, noFill: true },
             { id: 'verse1', label: 'Estrofa 1', bars: 16, chords: ['G', 'D', 'Em', 'C'], drums: 'verse', bass: 'warm', guitar: 'epic', melody: 'verse', energy: 0.72 },
-            { id: 'chorus1', label: 'Estribillo Épico 1', bars: 12, chords: ['C', 'G', 'D', 'Em'], drums: 'chorus', bass: 'drive', guitar: 'epic', melody: 'chorus', energy: 1.0, isChorus: true },
+            { id: 'chorus1', label: 'Estribillo Rock Épico 1', bars: 12, chords: ['C', 'G', 'D', 'Em'], drums: 'chorus', bass: 'drive', guitar: 'epic', melody: 'chorus', energy: 1.0, isChorus: true },
             { id: 'verse2', label: 'Estrofa 2', bars: 16, chords: ['G', 'D', 'Em', 'C'], drums: 'verse', bass: 'warm', guitar: 'epic', melody: 'verse', energy: 0.76 },
-            { id: 'bridge', label: 'Crescendo Instrumental', bars: 8, chords: ['Am', 'C', 'G', 'D'], drums: 'verse', bass: 'drive', guitar: 'epic', melody: 'chorus', energy: 0.90, isPreChorus: true },
-            { id: 'outro', label: 'Clímax Final', bars: 16, chords: ['C', 'G', 'D', 'G'], drums: 'chorus', bass: 'drive', guitar: 'epic', melody: 'chorus', energy: 1.0, isChorus: true },
+            { id: 'bridge', label: 'Puente Progresivo', bars: 8, chords: ['Am', 'C', 'G', 'D'], drums: 'verse', bass: 'drive', guitar: 'epic', melody: 'chorus', energy: 0.90, isPreChorus: true },
+            { id: 'outro', label: 'Coda / Clímax Final', bars: 16, chords: ['C', 'G', 'D', 'G'], drums: 'chorus', bass: 'drive', guitar: 'epic', melody: 'chorus', energy: 1.0, isChorus: true },
         ],
     },
 

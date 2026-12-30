@@ -139,6 +139,18 @@ h1, h2, h3 {
     border-color: rgba(34, 197, 94, 0.4);
 }
 
+.badge-stems {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+.badge-loading {
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.35);
+}
+
 input[type="text"],
 input[type="email"],
 input[type="password"],

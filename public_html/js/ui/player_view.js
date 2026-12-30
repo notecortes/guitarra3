@@ -11,6 +11,7 @@ import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
 import { getStringFretMidi } from '../config/tunings.js';
 import { resolveTonePreset } from '../config/tone_defaults.js';
 import { isFlagshipBandSong } from '../config/song_arrangements.js';
+import { hasBuiltInSongStems } from '../config/real_stems_manifest.js';
 import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { apiClient } from '../store/api_client.js';
@@ -56,8 +57,9 @@ export class PlayerView {
         audioEngine.a4Hz = user.tuner_a4_hz || 440;
         audioEngine.userLatencyMs = user.audio_latency_ms || 0;
 
-        // Renderizar interfaz al instante sin bloquear por IndexedDB o AudioWorklet
+        // Renderizar interfaz al instante y escuchar transiciones de carga de stems reales
         this.render();
+        audioEngine.callbacks.onAudioSourceChange = (mode, info) => this.updateAudioSourceUi(mode, info);
         await audioEngine.loadSong(song, song.mastery?.current_tier || 'standard');
         this.setupEngines();
         this.drawCurrentStaticFrame();
@@ -79,6 +81,7 @@ export class PlayerView {
                 if (this.hooks.onUserUpdated) this.hooks.onUserUpdated();
             }).catch(() => {});
         }
+        audioEngine.callbacks.onAudioSourceChange = null;
         audioEngine.stop();
         if (this.unsubscribeMic) {
             this.unsubscribeMic();
@@ -101,8 +104,12 @@ export class PlayerView {
         const savedLoops = s.mastery?.saved_loops_json || [];
         const user = apiClient.currentUser || {};
         const hasRealAudio = audioEngine.hasRealAudioAttached();
+        const hasBuiltInStems = hasBuiltInSongStems(s);
         const estMinutes = Math.floor(((totalBars * audioEngine.beatsPerBar * 60) / s.bpm) / 60);
         const estSeconds = Math.round(((totalBars * audioEngine.beatsPerBar * 60) / s.bpm) % 60);
+        const initialSourceBadge = hasBuiltInStems && audioEngine.useBuiltInStems
+            ? `<span class="badge badge-loading" id="badge-audio-source">⏳ Cargando stems reales...</span>`
+            : `<span class="badge" id="badge-audio-source">🎹 Banda Sintetizada</span>`;
 
         this.container.innerHTML = `
             <div class="landscape-lock-overlay" id="player-landscape-overlay">
@@ -123,7 +130,7 @@ export class PlayerView {
                         <span class="badge">${s.bpm} BPM · ${s.time_signature} · ${totalBars} compases (~${estMinutes}:${String(estSeconds).padStart(2, '0')})</span>
                         <span class="badge">Afinación: ${escapeHtml(s.tuning)}</span>
                         ${s.capo_fret > 0 ? `<span class="badge badge-warn">Capo Traste ${s.capo_fret}</span>` : ''}
-                        ${hasRealAudio ? `<span class="badge badge-success">Audio Real Adjunto</span>` : ''}
+                        ${initialSourceBadge}
                         <span class="badge badge-warn hidden" id="badge-mini-barre">🛡 Versión Mini-Cejilla activa (4 cuerdas)</span>
                         <h2>${escapeHtml(s.title)} <span class="muted">— ${escapeHtml(s.artist)}</span></h2>
                     </div>
@@ -140,6 +147,7 @@ export class PlayerView {
                         <button type="button" class="btn btn-accent-outline" id="btn-backing-only" title="Silencia solo tu guitarra guía y mantiene Batería + Bajo + Melodía Guía + Teclado">🥁 Modo Banda (Sin mi guitarra)</button>
                         <button type="button" class="btn btn-secondary btn-vocal-active" id="btn-vocal-guide" title="Activa o silencia la melodía vocal guía para reconocer cada sección al instante">🎤 Guía Vocal: ON</button>
                         <button type="button" class="btn btn-secondary" id="btn-study-mode" title="75% de velocidad, claqueta suave de negras y Guía Vocal activa">🎓 Modo Estudio (75%)</button>
+                        ${hasBuiltInStems ? `<button type="button" class="btn btn-secondary" id="btn-toggle-audio-source" title="Alterna entre los 5 stems reales integrados y la banda sintetizada">${audioEngine.useBuiltInStems ? '🎧 Audio: Stems Reales' : '🎹 Audio: Sintetizador'}</button>` : ''}
                         <label class="toggle-chip">
                             <input type="checkbox" id="chk-count-in" checked> Count-in (${audioEngine.beatsPerBar})
                         </label>
@@ -284,9 +292,9 @@ export class PlayerView {
                     <div class="panel-header-row">
                         <div>
                             <h3>Audio Original Sin Voces y Sin Guitarra (Stems Locales / Backing Track)</h3>
-                            <p class="muted">Por derechos de autor la web no distribuye MP3 comerciales, pero puedes adjuntar directamente a <strong>${escapeHtml(s.title)}</strong> tus pistas separadas (Moises, Demucs <code>htdemucs_6s</code>, Lalal.ai) o un MP3 original con atenuación central.</p>
+                            <p class="muted">${hasBuiltInStems ? `<strong>${escapeHtml(s.title)}</strong> ya tiene sus 5 stems reales integrados y cargados automáticamente desde <code>public_html/canciones/</code> (batería, bajo, guitarra, teclado y voz). Usa este panel solo si quieres sustituirlos por otros archivos locales.` : `Por derechos de autor la web no distribuye MP3 comerciales, pero puedes adjuntar directamente a <strong>${escapeHtml(s.title)}</strong> tus pistas separadas (Moises, Demucs <code>htdemucs_6s</code>, Lalal.ai) o un MP3 original con atenuación central.`}</p>
                         </div>
-                        ${hasRealAudio ? `<button type="button" class="btn btn-xs btn-danger-outline" id="btn-clear-real-audio">Quitar Audio Adjunto</button>` : ''}
+                        ${hasRealAudio && audioEngine.stemsSourceMode === 'indexeddb' ? `<button type="button" class="btn btn-xs btn-danger-outline" id="btn-clear-real-audio">Quitar Audio Adjunto</button>` : ''}
                     </div>
 
                     <div class="real-audio-grid">
@@ -297,6 +305,7 @@ export class PlayerView {
                                 <label>Bajo (bass): <input type="file" id="inp-stem-bass" accept="audio/*"></label>
                                 <label>Teclados/Otros (sin voz): <input type="file" id="inp-stem-other" accept="audio/*"></label>
                                 <label>Guitarra original (opcional): <input type="file" id="inp-stem-guitar" accept="audio/*"></label>
+                                <label>Voz / Guía (melody, opcional): <input type="file" id="inp-stem-melody" accept="audio/*"></label>
                             </div>
                             <button type="button" class="btn btn-primary btn-xs" id="btn-save-multi-stems">Guardar Stems en esta Canción</button>
                         </div>
@@ -435,6 +444,60 @@ export class PlayerView {
             </div>
             <div class="prompter-beat-dots" aria-label="Pulsos del compás">${dotsHtml}</div>
         `;
+    }
+
+    /**
+     * Actualiza el badge de fuente de audio y el botón toggle en tiempo real.
+     *
+     * @param {'loading'|'builtin'|'indexeddb'|'synth'} mode Estado del origen de audio.
+     * @param {object} info Metadatos de carga.
+     */
+    updateAudioSourceUi(mode, info = {}) {
+        const badge = this.container.querySelector('#badge-audio-source');
+        const toggleBtn = this.container.querySelector('#btn-toggle-audio-source');
+
+        if (badge) {
+            badge.className = 'badge';
+            if (mode === 'loading') {
+                badge.classList.add('badge-loading');
+                badge.textContent = '⏳ Cargando stems reales (5 pistas)...';
+            } else if (mode === 'builtin') {
+                badge.classList.add('badge-stems');
+                const count = info.count || 5;
+                badge.textContent = `🎧 Stems Reales (${count} pistas)`;
+            } else if (mode === 'indexeddb') {
+                badge.classList.add('badge-success');
+                badge.textContent = info.count > 1 ? `Audio Real Adjunto (${info.count} pistas)` : 'Audio Real Adjunto';
+            } else {
+                badge.textContent = info.fallback ? '🎹 Banda Sintetizada (respaldo offline)' : '🎹 Banda Sintetizada';
+            }
+        }
+
+        if (toggleBtn) {
+            const usingReal = audioEngine.useBuiltInStems && mode !== 'synth';
+            toggleBtn.classList.toggle('btn-vocal-active', usingReal);
+            toggleBtn.textContent = audioEngine.useBuiltInStems ? '🎧 Audio: Stems Reales' : '🎹 Audio: Sintetizador';
+        }
+    }
+
+    /**
+     * Actualiza el rango máximo del scrubber de compases tras cargar o cambiar la fuente de audio.
+     */
+    refreshTimelineBounds() {
+        const totalBars = Math.max(
+            this.song?.sync_notes_json?.total_bars || 48,
+            Math.ceil(audioEngine.totalBeats / Math.max(1, audioEngine.beatsPerBar))
+        );
+        const curBar = Math.max(1, Math.min(totalBars, Math.floor(audioEngine.currentBeat / Math.max(1, audioEngine.beatsPerBar)) + 1));
+        const barBadge = this.container.querySelector('#lbl-current-bar');
+        const seekSlider = this.container.querySelector('#rng-seek-bar');
+        if (seekSlider) {
+            seekSlider.max = String(totalBars);
+            seekSlider.value = String(curBar);
+        }
+        if (barBadge) {
+            barBadge.textContent = `Compás ${curBar} / ${totalBars}`;
+        }
     }
 
     /**
@@ -606,6 +669,19 @@ export class PlayerView {
             this.syncMixerUi();
         });
 
+        // Botón toggle entre 5 stems reales integrados y banda sintetizada
+        const toggleSourceBtn = this.container.querySelector('#btn-toggle-audio-source');
+        if (toggleSourceBtn) {
+            toggleSourceBtn.addEventListener('click', async () => {
+                toggleSourceBtn.disabled = true;
+                playBtn.textContent = '▶ Reproducir';
+                await audioEngine.setUseBuiltInStems(!audioEngine.useBuiltInStems);
+                this.refreshTimelineBounds();
+                this.drawCurrentStaticFrame();
+                toggleSourceBtn.disabled = false;
+            });
+        }
+
         // Scrubber y botones de salto por sección
         const seekSlider = this.container.querySelector('#rng-seek-bar');
         seekSlider.addEventListener('change', (e) => {
@@ -761,7 +837,13 @@ export class PlayerView {
         const statusEl = this.container.querySelector('#real-audio-status');
         this.container.querySelector('#btn-save-multi-stems').addEventListener('click', async () => {
             const tracks = {};
-            const map = { drums: '#inp-stem-drums', bass: '#inp-stem-bass', other: '#inp-stem-other', guitar: '#inp-stem-guitar' };
+            const map = {
+                drums: '#inp-stem-drums',
+                bass: '#inp-stem-bass',
+                other: '#inp-stem-other',
+                guitar: '#inp-stem-guitar',
+                melody: '#inp-stem-melody',
+            };
             for (const [ch, sel] of Object.entries(map)) {
                 const f = this.container.querySelector(sel).files?.[0];
                 if (f) tracks[ch] = await f.arrayBuffer();
@@ -773,6 +855,7 @@ export class PlayerView {
             const offsetSec = Number(this.container.querySelector('#inp-audio-offset').value) || 0;
             await saveSongRealStems(this.song.id, { mode: 'multi_stems', offsetSec, suppressCenter: false, tracks });
             await audioEngine.reloadAttachedAudio();
+            this.refreshTimelineBounds();
             statusEl.textContent = 'Stems reales guardados y sincronizados. ¡Pulsa Reproducir!';
         });
 

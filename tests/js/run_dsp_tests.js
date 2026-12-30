@@ -16,6 +16,7 @@ import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from '../../p
 import { SEED_MODULES as INDEX_MODULES, SEED_LESSONS as INDEX_LESSONS } from '../../public_html/js/store/curriculum/index.js';
 import { ensureProLesson } from '../../public_html/js/store/api_client.js';
 import { audioEngine } from '../../public_html/js/audio/audio_engine.js';
+import { REAL_STEMS_MANIFEST, REAL_STEMS_FILES, REAL_STEMS_COUNT, hasBuiltInSongStems, getBuiltInSongStems } from '../../public_html/js/config/real_stems_manifest.js';
 import { GUITAR_ANATOMY_PARTS, renderElectricGuitarSvg } from '../../public_html/js/ui/guitar_anatomy_widget.js';
 
 /**
@@ -327,6 +328,37 @@ export async function runAllTests() {
     assert(typeof audioEngine.getCurrentBeat === 'function', 'audioEngine.getCurrentBeat debe existir');
     assert(typeof audioEngine.setBandMode === 'function', 'audioEngine.setBandMode debe existir');
     details.push('✓ Motor de Banda de Estudio (12 samples pre-renderizados, mezclador estéreo 5 canales, Modo Banda y 20 arreglos v3 de 16 pasos EN/ES con Guía Vocal) verificado');
+
+    // 14. Manifiesto automático de stems reales (public_html/canciones/)
+    const manifestKeys = Object.keys(REAL_STEMS_MANIFEST);
+    assert(REAL_STEMS_COUNT === 200 && REAL_STEMS_COUNT === manifestKeys.length, `REAL_STEMS_COUNT debe ser 200, obtenido ${REAL_STEMS_COUNT}`);
+    const validSongIds = new Set(SEED_SONGS.map((s) => String(s.id)));
+    for (const key of manifestKeys) {
+        assert(validSongIds.has(key), `ID de canción inexistente en REAL_STEMS_MANIFEST: ${key}`);
+        assert(typeof REAL_STEMS_MANIFEST[key] === 'string' && REAL_STEMS_MANIFEST[key].length > 0, `Carpeta inválida para canción ${key}`);
+    }
+    const expectedStemMap = {
+        drums: 'bateria.mp3',
+        bass: 'bajo.mp3',
+        guitar: 'guitarra.mp3',
+        other: 'teclados_otros.mp3',
+        melody: 'voz.mp3',
+    };
+    for (const [ch, file] of Object.entries(expectedStemMap)) {
+        assert(REAL_STEMS_FILES[ch] === file, `REAL_STEMS_FILES.${ch} debe ser ${file}`);
+    }
+    for (const testId of [1, 3, 34, 39, 51, 71, 72, 79, 194, 197, 198, 199]) {
+        assert(hasBuiltInSongStems(testId) === true, `Canción #${testId} debe tener stems reales vinculados`);
+        const spec = getBuiltInSongStems(testId);
+        assert(spec && spec.folder && spec.urls, `getBuiltInSongStems(${testId}) inválido`);
+        for (const ch of Object.keys(expectedStemMap)) {
+            assert(spec.urls[ch].startsWith('./canciones/') && spec.urls[ch].endsWith(encodeURIComponent(expectedStemMap[ch])), `URL inválida para #${testId}.${ch}: ${spec.urls[ch]}`);
+        }
+    }
+    assert(getBuiltInSongStems(72).urls.drums.includes('%26'), 'Soldadito Marinero (#72) debe codificar & en URL');
+    assert(getBuiltInSongStems(34).urls.melody.includes('%C3%B1'), 'Años 80 (#34) debe codificar ñ en URL');
+    assert(hasBuiltInSongStems(9999) === false && getBuiltInSongStems(9999) === null, 'Canción inexistente #9999 debe devolver null');
+    details.push(`✓ Manifiesto de stems reales verificado (${REAL_STEMS_COUNT}/200 canciones, 5 pistas y codificación URL segura)`);
 
     return { passed: details.length, details };
 }

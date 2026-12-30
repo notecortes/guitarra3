@@ -524,7 +524,7 @@ export const LESSONS_05 = [
     "module_id": 6,
     "order_index": 46,
     "slug": "riffs-de-octavas-indie-espanol-supersubmarina-viva-suecia",
-    "title": "Riffs de Octavas (Estilo Indie Español: *Supersubmarina* / *Viva Suecia*)",
+    "title": "Riffs de Octavas (Estilo Rock/Indie Español: *Supersubmarina* / *Robe*)",
     "duration_min": 20,
     "estimated_minutes": 20,
     "difficulty_tag": "Indie Moderno",
@@ -534,7 +534,7 @@ export const LESSONS_05 = [
       "source_method": "Chachi Guitar / Fender Play",
       "body": "En una octava (ej. 5ª cuerda traste 7 con dedo 1 + 3ª cuerda traste 9 con dedo 3 o 4), tienes que atravesar la 4ª cuerda con la púa sin que suene. El Dedo 1 hace todo el trabajo sucio: su punta roza la 6ª cuerda arriba, su yema pisa la 5ª cuerda y su barriga tumbada apaga las cuerdas 4ª, 2ª y 1ª."
     },
-    "theory_md": "## El sonido himno de los festivales en España (Sonorama, FIB, Mad Cool)\nCuando empieza un estribillo de **Viva Suecia** (*Bienvenidos al Temporal*), **Supersubmarina**, **Vetusta Morla**, **Foo Fighters** (*Everlong*, *Times Like These*) o **The Killers**, la guitarra solista no suele tocar notas finas aisladas (que sonarían pequeñas), sino **Octavas**: la misma melodía cantable duplicada en grave y agudo a la vez.\n\n## Cómo armar el molde fijo de Octava en Cuerdas `5ª` y `3ª`\nParece un Power Chord, pero con **una cuerda muda en medio**:\n- **Dedo 1 · Índice (Azul):** pisa la **`5ª cuerda`** (por ejemplo en **traste 7** = nota Mi).\n- **4ª cuerda (`✕` · MUDA):** queda atrapada en silencio debajo de la barriga de tu Dedo 1.\n- **Dedo 3 · Anular (o Dedo 4 Meñique):** pisa la **`3ª cuerda` dos trastes más adelante** (**traste 9** = otro Mi una octava más alto), bien arqueado para no apagar nada ni apretar la 2ª.\n\n## Deslizamiento melódico con Overdrive + Reverb\nAl activar Overdrive con un 35% de Reverb y rasguear corcheas continuas (`↓ ↑ ↓ ↑`) mientras deslizas este molde por la 5ª cuerda (**`Traste 7 (E) → Traste 9 (F#) → Traste 10 (G) → Traste 5 (D) → Traste 3 (C)`**), tu guitarra canta una melodía inmensa que llena todo el estadio.",
+    "theory_md": "## El sonido himno de los festivales en España (Sonorama, FIB, Mad Cool)\nCuando empieza un estribillo de **Robe** (*Bienvenidos al Temporal*), **Supersubmarina**, **Viva Suecia** (*Lo Que Te Mereces*), **Vetusta Morla**, **Foo Fighters** (*Everlong*, *Times Like These*) o **The Killers**, la guitarra solista no suele tocar notas finas aisladas (que sonarían pequeñas), sino **Octavas**: la misma melodía cantable duplicada en grave y agudo a la vez.\n\n## Cómo armar el molde fijo de Octava en Cuerdas `5ª` y `3ª`\nParece un Power Chord, pero con **una cuerda muda en medio**:\n- **Dedo 1 · Índice (Azul):** pisa la **`5ª cuerda`** (por ejemplo en **traste 7** = nota Mi).\n- **4ª cuerda (`✕` · MUDA):** queda atrapada en silencio debajo de la barriga de tu Dedo 1.\n- **Dedo 3 · Anular (o Dedo 4 Meñique):** pisa la **`3ª cuerda` dos trastes más adelante** (**traste 9** = otro Mi una octava más alto), bien arqueado para no apagar nada ni apretar la 2ª.\n\n## Deslizamiento melódico con Overdrive + Reverb\nAl activar Overdrive con un 35% de Reverb y rasguear corcheas continuas (`↓ ↑ ↓ ↑`) mientras deslizas este molde por la 5ª cuerda (**`Traste 7 (E) → Traste 9 (F#) → Traste 10 (G) → Traste 5 (D) → Traste 3 (C)`**), tu guitarra canta una melodía inmensa que llena todo el estadio.",
     "step_by_step_plan": [
       {
         "minutes": "0-5 min",
@@ -738,11 +738,11 @@ export const LESSONS_05 = [
     "module_id": 6,
     "order_index": 48,
     "slug": "graduacion-repertorio-indie-es-en",
-    "title": "Graduación Módulo 5: Repertorio Indie ES/EN (*Californication* / *Viva Suecia*)",
+    "title": "Graduación Módulo 5: Repertorio Indie/Rock ES/EN (*Californication* / *Supersubmarina* / *Robe*)",
     "duration_min": 25,
     "estimated_minutes": 25,
     "difficulty_tag": "Graduación Indie",
-    "objective": "Unir en una pieza completa de 8 compases arpegio limpio *let ring* (estilo Californication), tríadas rítmicas y clímax de octavas (estilo Supersubmarina y Viva Suecia) al 100% Solo Banda.",
+    "objective": "Unir en una pieza completa de 8 compases arpegio limpio *let ring* (estilo Californication), tríadas rítmicas y clímax de octavas (estilo Supersubmarina y Robe) al 100% Solo Banda.",
     "pro_trick": {
       "title": "Tres guitarristas en uno: cambia tu registro y técnica en cada sección",
       "source_method": "Chachi Guitar / Pickup Music",

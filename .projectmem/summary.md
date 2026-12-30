@@ -1,6 +1,6 @@
 # projectmem - guitarra3
 
-_Last updated: 2026-12-28_
+_Last updated: 2026-12-30_
 
 ## Project purpose
 Replace this placeholder with a concise description of what this project does, who it serves, and the main technologies or runtime assumptions.
@@ -10,6 +10,8 @@ Replace this placeholder with a concise description of what this project does, w
 
 ## Decisions
 - Modularize v4 curriculum into 9 independent ESM files (mod_00.js..mod_08.js, 72 v3 lessons) re-exported via catalog_seed.js with guitar_anatomy_widget.js and sw.js v8 [public_html/js/store/curriculum/index.js]
+- Auto-load 5 real MP3 stems from public_html/canciones/ via generated real_stems_manifest.js (193/200 songs), LRU cache (2 songs), sw.js bypass for /canciones/, and .gitignore exclusion. [public_html/js/config/real_stems_manifest.js:1]
+- Replaced 6 misattributed/non-existent catalog songs (#39 Robe, #79 Estopa, #194 Supersubmarina En mis venas, #197 Shinova Te Debo Una Canción, #198 Nothing But Thieves Amsterdam, #199 Sexy Zebras Tonterías), added F# chord and dedicated arrangements, fixed lessons 14/46/48, synced MySQL, and... [sql/02_seed_songs.sql:54]
 
 ## Notes
 - Phase 2 Mod 0-1 (lessons 1..16) deep content authored directly in mod_00.js and mod_01.js; run scripts/sync_curriculum_to_sql.py after each Phase 2 batch to sync catalog_seed.js and sql/03_seed_curriculum.sql without overwriting authored modules [scripts/sync_curriculum_to_sql.py]
@@ -31,15 +33,15 @@ Replace this placeholder with a concise description of what this project does, w
 - `mod_00.js`
 - `mod_01.js`
 - `03_seed_curriculum.sql`
-- `sync_curriculum_to_sql.py`
 - `lesson_animator.js`
 - `REBUILD_SPEC.md`
+- `sync_curriculum_to_sql.py`
 - `public_html/api/controllers/Mp3JobsController.php`
 - `public_html/js/audio/synth_rhythm.js`
 - `audio_engine.js`
 - `song_arrangements.js`
-- `public_html/js/config/songs/grid_compiler.js`
-- `en_batch_1.js`
+- `index.js`
+- `songs_view.js`
 
 ## Open questions
 - None logged yet.

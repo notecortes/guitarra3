@@ -4,3 +4,4 @@
 .projectmem/structure.json
 .env
 public_html/api/storage/uploads/*
+public_html/canciones/

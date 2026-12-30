@@ -4,7 +4,7 @@
  * con respaldo en caché para uso completamente offline.
  */
 
-const CACHE_NAME = 'guitarlab-shell-v11';
+const CACHE_NAME = 'guitarlab-shell-v13';
 const SHELL_ASSETS = [
     './',
     './index.html',
@@ -14,6 +14,7 @@ const SHELL_ASSETS = [
     './css/components.css',
     './js/main.js',
     './js/store/catalog_seed.js',
+    './js/config/real_stems_manifest.js',
     './js/config/songs/index.js',
     './js/config/songs/grid_compiler.js',
     './js/config/songs/en_batch_1.js',
@@ -62,6 +63,11 @@ self.addEventListener('fetch', (event) => {
                 headers: { 'Content-Type': 'application/json' },
             }))
         );
+        return;
+    }
+
+    // Nunca cachear los 13 GB de stems MP3 de public_html/canciones/ en CacheStorage
+    if (url.pathname.includes('/canciones/')) {
         return;
     }
 

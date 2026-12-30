@@ -51,7 +51,7 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('La Tormenta de Arena', 'Dorian', 'indie_es', 0, 130, 'Standard E', 0, 0, '{"amp":"clean","pickup":"bridge","reverb":35}'),
 ('Club de Fans de John Boy (Base)', 'Love of Lesbian', 'indie_es', 0, 126, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"middle","reverb":30}'),
 ('Supersubmarina', 'Supersubmarina', 'indie_es', 0, 138, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":25}'),
-('Bienvenidos al Temporal', 'Viva Suecia', 'indie_es', 0, 132, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":35}'),
+('Bienvenidos al Temporal', 'Robe', 'indie_es', 0, 132, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":35}'),
 ('La Chica de Ayer', 'Nacha Pop', 'indie_es', 0, 126, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":30}');
 
 -- ============================================================================
@@ -99,7 +99,7 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('1999', 'Love of Lesbian', 'indie_es', 1, 122, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":35}'),
 ('Los Perros', 'Arde Bogotá', 'indie_es', 1, 128, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
 ('La Salvación', 'Arde Bogotá', 'indie_es', 1, 114, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"neck","reverb":35}'),
-('A Mí Me Gusta', 'Viva Suecia', 'indie_es', 1, 128, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":35}'),
+('A Mí Me Gusta', 'Estopa', 'indie_es', 1, 120, 'Standard E', 0, 0, '{"amp":"clean","pickup":"middle","reverb":25}'),
 ('Cualquier Otra Parte', 'Dorian', 'indie_es', 1, 132, 'Standard E', 0, 0, '{"amp":"clean","pickup":"bridge","reverb":35}');
 
 -- ============================================================================
@@ -238,12 +238,12 @@ INSERT INTO songs (title, artist, genre, difficulty_level, bpm, tuning, capo_fre
 ('Virtud y Castigo', 'Arde Bogotá', 'indie_es', 4, 140, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
 ('Pequeña Gran Revolución', 'Izal', 'indie_es', 4, 135, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
 ('Despedida', 'Izal', 'indie_es', 4, 124, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":35}'),
-('En el Aire', 'Supersubmarina', 'indie_es', 4, 142, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
+('En mis venas', 'Supersubmarina', 'indie_es', 4, 152, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":25}'),
 ('Viento de Cara', 'Supersubmarina', 'indie_es', 4, 138, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"bridge","reverb":30}'),
 ('El Poeta Halley', 'Love of Lesbian', 'indie_es', 4, 118, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"neck","reverb":40}'),
-('Quiero Morir en Venecia', 'Shinova', 'indie_es', 4, 134, 'Standard E', 0, 0, '{"amp":"overdrive","pickup":"bridge","reverb":30}'),
-('Ámsterdam', 'León Benavente', 'indie_es', 4, 136, 'Standard E', 0, 0, '{"amp":"fuzz","pickup":"bridge","reverb":25}'),
-('Gloria Bendita', 'Sexy Zebras', 'indie_es', 4, 148, 'Drop D', 0, 0, '{"amp":"fuzz","pickup":"bridge","reverb":15}'),
+('Te Debo Una Canción', 'Shinova', 'indie_es', 4, 85, 'Standard E', 0, 0, '{"amp":"crunch","pickup":"neck","reverb":35}'),
+('Amsterdam', 'Nothing But Thieves', 'indie_uk', 4, 168, 'Standard E', 0, 0, '{"amp":"fuzz","pickup":"bridge","reverb":20}'),
+('Tonterías', 'Sexy Zebras', 'indie_es', 4, 135, 'Standard E', 0, 0, '{"amp":"fuzz","pickup":"bridge","reverb":15}'),
 ('Nena', 'Sexy Zebras', 'indie_es', 4, 154, 'Drop D', 0, 0, '{"amp":"fuzz","pickup":"bridge","reverb":15}');
 
 COMMIT;
