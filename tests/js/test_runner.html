@@ -11,7 +11,7 @@
         import { runAllTests } from './run_dsp_tests.js';
         const out = document.getElementById('test-output');
         try {
-            const res = runAllTests();
+            const res = await runAllTests();
             out.textContent = `ALL_JS_DSP_AND_CATALOG_TESTS_PASSED (${res.passed} suites)\n` + res.details.join('\n');
         } catch (err) {
             out.style.color = '#ef4444';

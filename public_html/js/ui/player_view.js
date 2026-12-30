@@ -10,6 +10,7 @@ import { micInput } from '../dsp/mic_input.js';
 import { matchChordSpectrum } from '../dsp/chord_hpcp.js';
 import { getStringFretMidi } from '../config/tunings.js';
 import { resolveTonePreset } from '../config/tone_defaults.js';
+import { isFlagshipBandSong } from '../config/song_arrangements.js';
 import { FretboardView } from './fretboard_view.js';
 import { TablatureView } from './tablature_view.js';
 import { apiClient } from '../store/api_client.js';
@@ -35,6 +36,8 @@ export class PlayerView {
         this.lastMatchedEventId = null;
         this.portraitBypassed = false;
         this.keyListener = null;
+        this.studyModeEnabled = false;
+        this.lastPrompterKey = '';
     }
 
     /**
@@ -115,6 +118,7 @@ export class PlayerView {
                 <header class="player-header card">
                     <div class="player-song-meta">
                         <span class="badge badge-accent">Nivel ${s.difficulty_level}</span>
+                        ${(s.sync_notes_json?.is_flagship_band || isFlagshipBandSong(s.title)) ? `<span class="badge badge-flagship">★ Arreglo Banda Completo v3</span>` : ''}
                         <span class="badge">${s.genre.toUpperCase()}</span>
                         <span class="badge">${s.bpm} BPM · ${s.time_signature} · ${totalBars} compases (~${estMinutes}:${String(estSeconds).padStart(2, '0')})</span>
                         <span class="badge">Afinación: ${escapeHtml(s.tuning)}</span>
@@ -133,7 +137,9 @@ export class PlayerView {
                     <div class="transport-main-btns">
                         <button type="button" class="btn btn-primary" id="btn-play-pause">▶ Reproducir</button>
                         <button type="button" class="btn btn-secondary" id="btn-stop">■ Detener</button>
-                        <button type="button" class="btn btn-accent-outline" id="btn-backing-only" title="Silencia la guitarra y deja solo batería, bajo y acompañamiento">🥁 Solo Acompañamiento (Sin Guitarra)</button>
+                        <button type="button" class="btn btn-accent-outline" id="btn-backing-only" title="Silencia solo tu guitarra guía y mantiene Batería + Bajo + Melodía Guía + Teclado">🥁 Modo Banda (Sin mi guitarra)</button>
+                        <button type="button" class="btn btn-secondary btn-vocal-active" id="btn-vocal-guide" title="Activa o silencia la melodía vocal guía para reconocer cada sección al instante">🎤 Guía Vocal: ON</button>
+                        <button type="button" class="btn btn-secondary" id="btn-study-mode" title="75% de velocidad, claqueta suave de negras y Guía Vocal activa">🎓 Modo Estudio (75%)</button>
                         <label class="toggle-chip">
                             <input type="checkbox" id="chk-count-in" checked> Count-in (${audioEngine.beatsPerBar})
                         </label>
@@ -190,6 +196,11 @@ export class PlayerView {
                 </div>
 
                 <div class="visual-stage card">
+                    <div class="countin-overlay hidden" id="player-countin-overlay" aria-live="polite">
+                        <span class="countin-number" id="player-countin-number">4</span>
+                        <span class="countin-label">Prepárate...</span>
+                    </div>
+                    <div class="chord-prompter-bar" id="chord-prompter-bar" aria-label="Acorde actual y siguiente acorde"></div>
                     <div id="tablature-mount" class="tablature-mount"></div>
                     <div id="fretboard-mount" class="fretboard-mount"></div>
                     <div class="finger-legend">
@@ -232,15 +243,17 @@ export class PlayerView {
                             <button type="button" class="btn btn-xs btn-danger-outline" id="btn-mute-guitar">Mute Guitarra (1 Clic)</button>
                         </div>
                         <div class="stems-list">
-                            ${['guitar', 'drums', 'bass', 'other'].map((ch) => {
-                                const names = { guitar: 'Guitarra', drums: 'Batería', bass: 'Bajo', other: 'Teclado / Guía' };
+                            ${['guitar', 'drums', 'bass', 'other', 'melody'].map((ch) => {
+                                const names = { guitar: 'Guitarra', drums: 'Batería', bass: 'Bajo', other: 'Teclado / Apoyo', melody: 'Guía Vocal' };
                                 const defVal = Math.round((audioEngine.mixer?.state[ch]?.volume ?? 0.8) * 100);
+                                const isMuted = Boolean(audioEngine.mixer?.state[ch]?.muted);
+                                const isSolo = Boolean(audioEngine.mixer?.state[ch]?.solo);
                                 return `
                                     <div class="stem-row" data-stem="${ch}">
                                         <span class="stem-name">${names[ch]}</span>
                                         <input type="range" min="0" max="100" value="${defVal}" class="stem-slider" data-stem-vol="${ch}">
-                                        <button type="button" class="btn btn-xs btn-ghost" data-stem-mute="${ch}">M</button>
-                                        <button type="button" class="btn btn-xs btn-ghost" data-stem-solo="${ch}">S</button>
+                                        <button type="button" class="btn btn-xs btn-ghost ${isMuted ? 'active' : ''}" data-stem-mute="${ch}">M</button>
+                                        <button type="button" class="btn btn-xs btn-ghost ${isSolo ? 'active' : ''}" data-stem-solo="${ch}">S</button>
                                     </div>
                                 `;
                             }).join('')}
@@ -341,6 +354,121 @@ export class PlayerView {
         };
         this.fretboard.renderFrame(frame);
         this.tablature.renderFrame(frame);
+        this.updateChordPrompter(frame.currentBeat, frame.beatsPerBar, frame.totalBeats);
+        this.updateCountInOverlay(null);
+    }
+
+    /**
+     * Actualiza el overlay grande de cuenta atrás (4... 3... 2... 1... ¡YA!).
+     *
+     * @param {number|'GO'|null} step Paso actual emitido por AudioEngine.
+     */
+    updateCountInOverlay(step) {
+        const overlay = this.container.querySelector('#player-countin-overlay');
+        const numEl = this.container.querySelector('#player-countin-number');
+        const lblEl = overlay?.querySelector('.countin-label');
+        if (!overlay || !numEl) return;
+
+        if (step === null || step === undefined) {
+            overlay.classList.add('hidden');
+            return;
+        }
+        overlay.classList.remove('hidden');
+        overlay.classList.toggle('is-go', step === 'GO');
+        numEl.textContent = step === 'GO' ? '¡YA!' : String(step);
+        if (lblEl) {
+            lblEl.textContent = step === 'GO' ? '¡A tocar con la banda!' : 'Cuenta atrás de banda...';
+        }
+    }
+
+    /**
+     * Renderiza el indicador "Acorde Actual → Siguiente Acorde" con cuenta atrás visual de pulsos.
+     * Cachea la clave para evitar reescrituras DOM innecesarias en cada frame.
+     *
+     * @param {number} currentBeat Posición actual en beats.
+     * @param {number} beatsPerBar Pulsos por compás.
+     * @param {number} totalBeats Total de beats de la canción.
+     */
+    updateChordPrompter(currentBeat, beatsPerBar, totalBeats) {
+        const barEl = this.container.querySelector('#chord-prompter-bar');
+        if (!barEl || !this.song) return;
+
+        const totalBars = Math.max(1, Math.ceil(totalBeats / Math.max(1, beatsPerBar)));
+        const curBar = Math.max(1, Math.min(totalBars, Math.floor(currentBeat / beatsPerBar) + 1));
+        const beatInBar = Math.max(0, Math.floor(currentBeat) % beatsPerBar);
+        const barMetaList = this.song.sync_notes_json?.backing?.bar_meta || [];
+        const meta = barMetaList.find((m) => m.bar === curBar);
+        const nextMeta = barMetaList.find((m) => m.bar === Math.min(totalBars, curBar + 1));
+
+        const nowChord = meta?.chord || '—';
+        const nextChord = meta?.nextChord || nextMeta?.chord || nowChord;
+        const sectionLabel = meta?.sectionLabel || 'Sección';
+        const isChorus = Boolean(meta?.isChorus);
+        const changeComing = nextChord !== nowChord && beatInBar >= Math.max(1, beatsPerBar - 2);
+
+        const key = `${curBar}_${beatInBar}_${nowChord}_${nextChord}_${isChorus ? 1 : 0}`;
+        if (key === this.lastPrompterKey) return;
+        this.lastPrompterKey = key;
+
+        const dotsHtml = Array.from({ length: beatsPerBar }, (_, idx) => {
+            const active = idx === beatInBar;
+            const passed = idx < beatInBar;
+            const warn = active && changeComing;
+            return `<span class="prompter-dot ${active ? 'is-active' : ''} ${passed ? 'is-passed' : ''} ${warn ? 'is-warn' : ''}">${idx + 1}</span>`;
+        }).join('');
+
+        barEl.innerHTML = `
+            <div class="prompter-section">
+                <span class="badge ${isChorus ? 'badge-warn' : 'badge-accent'}">${escapeHtml(sectionLabel)}</span>
+                <span class="muted">${isChorus ? 'Energía 100% · Estribillo' : 'Dinámica contenida'}</span>
+            </div>
+            <div class="prompter-chords">
+                <div class="prompter-chord-box">
+                    <small class="muted">AHORA</small>
+                    <strong class="prompter-chord-now">${escapeHtml(nowChord)}</strong>
+                </div>
+                <span class="prompter-arrow">→</span>
+                <div class="prompter-chord-box ${changeComing ? 'is-upcoming' : ''}">
+                    <small class="muted">SIGUIENTE</small>
+                    <strong class="prompter-chord-next">${escapeHtml(nextChord)}</strong>
+                </div>
+            </div>
+            <div class="prompter-beat-dots" aria-label="Pulsos del compás">${dotsHtml}</div>
+        `;
+    }
+
+    /**
+     * Sincroniza visualmente los botones Mute/Solo del mezclador y el botón Modo Banda.
+     */
+    syncMixerUi() {
+        const gtrMuted = Boolean(audioEngine.mixer?.state?.guitar?.muted);
+        const bandActive = gtrMuted && !audioEngine.mixer?.state?.drums?.muted && !audioEngine.mixer?.state?.bass?.muted;
+
+        const muteGtrBtn = this.container.querySelector('#btn-mute-guitar');
+        const backingBtn = this.container.querySelector('#btn-backing-only');
+        const vocalBtn = this.container.querySelector('#btn-vocal-guide');
+        const melMuted = Boolean(audioEngine.mixer?.state?.melody?.muted);
+        if (muteGtrBtn) {
+            muteGtrBtn.classList.toggle('active', gtrMuted);
+            muteGtrBtn.textContent = gtrMuted ? 'Guitarra Silenciada ✓' : 'Mute Guitarra (1 Clic)';
+        }
+        if (backingBtn) {
+            backingBtn.classList.toggle('active', bandActive);
+            backingBtn.textContent = bandActive ? '🥁 Modo Banda Activo ✓' : '🥁 Modo Banda (Sin mi guitarra)';
+        }
+        if (vocalBtn) {
+            vocalBtn.classList.toggle('btn-vocal-active', !melMuted);
+            vocalBtn.textContent = melMuted ? '🎤 Guía Vocal: OFF' : '🎤 Guía Vocal: ON';
+        }
+
+        ['guitar', 'drums', 'bass', 'other', 'melody'].forEach((ch) => {
+            const st = audioEngine.mixer?.state?.[ch];
+            if (!st) return;
+            const mBtn = this.container.querySelector(`[data-stem-mute="${ch}"]`);
+            const sBtn = this.container.querySelector(`[data-stem-solo="${ch}"]`);
+            if (mBtn) mBtn.classList.toggle('active', Boolean(st.muted));
+            if (sBtn) sBtn.classList.toggle('active', Boolean(st.solo));
+        });
     }
 
     /**
@@ -372,6 +500,8 @@ export class PlayerView {
             const curBar = Math.min(dynTotalBars, Math.floor(frameData.currentBeat / frameData.beatsPerBar) + 1);
             if (barBadge) barBadge.textContent = `Compás ${curBar} / ${dynTotalBars}`;
             if (seekSlider && document.activeElement !== seekSlider) seekSlider.value = String(curBar);
+            this.updateChordPrompter(frameData.currentBeat, frameData.beatsPerBar, frameData.totalBeats);
+            this.updateCountInOverlay(frameData.countInStep ?? null);
         };
 
         audioEngine.callbacks.onWaitStateChange = (isWaiting, event) => {
@@ -436,17 +566,44 @@ export class PlayerView {
         this.container.querySelector('#btn-stop').addEventListener('click', () => {
             audioEngine.stop();
             playBtn.textContent = '▶ Reproducir';
+            this.updateCountInOverlay(null);
             this.drawCurrentStaticFrame();
         });
 
-        // Botón rápido: Solo Acompañamiento (silencia guitarra y deja banda base)
+        // Botón rápido: Modo Banda (silencia solo guitarra guía y mantiene batería, bajo, teclado y guía vocal)
         backingBtn.addEventListener('click', () => {
-            const nextMuted = !audioEngine.mixer.state.guitar.muted;
-            audioEngine.mixer.setMuted('guitar', nextMuted);
-            backingBtn.classList.toggle('active', nextMuted);
-            muteGtrBtn.classList.toggle('active', nextMuted);
-            muteGtrBtn.textContent = nextMuted ? 'Guitarra Silenciada ✓' : 'Mute Guitarra (1 Clic)';
-            backingBtn.textContent = nextMuted ? '🥁 Acompañamiento Activo ✓' : '🥁 Solo Acompañamiento (Sin Guitarra)';
+            const nextBand = !audioEngine.mixer.state.guitar.muted;
+            audioEngine.setBandMode(nextBand);
+            this.syncMixerUi();
+        });
+
+        // Botón rápido: Guía Vocal (activa/silencia el 5º canal 'melody')
+        const vocalBtn = this.container.querySelector('#btn-vocal-guide');
+        vocalBtn.addEventListener('click', () => {
+            const nextEnabled = Boolean(audioEngine.mixer.state.melody.muted);
+            audioEngine.setVocalGuideEnabled(nextEnabled);
+            this.syncMixerUi();
+        });
+
+        // Botón rápido: Modo Estudio (75% velocidad + claqueta negras + Guía Vocal activa)
+        const studyBtn = this.container.querySelector('#btn-study-mode');
+        studyBtn.addEventListener('click', () => {
+            this.studyModeEnabled = !this.studyModeEnabled;
+            const targetSpeed = this.studyModeEnabled ? 75 : 100;
+            const targetMetro = this.studyModeEnabled ? 'quarters' : 'off';
+
+            audioEngine.setSpeedPct(targetSpeed);
+            audioEngine.setMetronomeMode(targetMetro);
+            if (this.studyModeEnabled) {
+                audioEngine.setVocalGuideEnabled(true);
+            }
+
+            this.container.querySelector('#rng-speed').value = String(targetSpeed);
+            this.container.querySelector('#lbl-speed').textContent = `${targetSpeed}%`;
+            this.container.querySelector('#sel-metronome').value = targetMetro;
+            studyBtn.classList.toggle('btn-study-active', this.studyModeEnabled);
+            studyBtn.textContent = this.studyModeEnabled ? '🎓 Estudio Activo (75% ✓)' : '🎓 Modo Estudio (75%)';
+            this.syncMixerUi();
         });
 
         // Scrubber y botones de salto por sección
@@ -572,11 +729,8 @@ export class PlayerView {
 
         // Mezclador
         muteGtrBtn.addEventListener('click', () => {
-            const muted = audioEngine.mixer.toggleMuteGuitar();
-            muteGtrBtn.classList.toggle('active', muted);
-            backingBtn.classList.toggle('active', muted);
-            muteGtrBtn.textContent = muted ? 'Guitarra Silenciada ✓' : 'Mute Guitarra (1 Clic)';
-            backingBtn.textContent = muted ? '🥁 Acompañamiento Activo ✓' : '🥁 Solo Acompañamiento (Sin Guitarra)';
+            audioEngine.mixer.toggleMuteGuitar();
+            this.syncMixerUi();
         });
 
         this.container.querySelectorAll('[data-stem-vol]').forEach((slider) => {
@@ -590,7 +744,7 @@ export class PlayerView {
                 const ch = btn.dataset.stemMute;
                 const next = !audioEngine.mixer.state[ch].muted;
                 audioEngine.mixer.setMuted(ch, next);
-                btn.classList.toggle('active', next);
+                this.syncMixerUi();
             });
         });
 
@@ -599,7 +753,7 @@ export class PlayerView {
                 const ch = btn.dataset.stemSolo;
                 const next = !audioEngine.mixer.state[ch].solo;
                 audioEngine.mixer.setSolo(ch, next);
-                btn.classList.toggle('active', next);
+                this.syncMixerUi();
             });
         });
 

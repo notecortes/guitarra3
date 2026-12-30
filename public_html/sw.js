@@ -4,7 +4,7 @@
  * con respaldo en caché para uso completamente offline.
  */
 
-const CACHE_NAME = 'guitarlab-shell-v9';
+const CACHE_NAME = 'guitarlab-shell-v11';
 const SHELL_ASSETS = [
     './',
     './index.html',
@@ -14,6 +14,12 @@ const SHELL_ASSETS = [
     './css/components.css',
     './js/main.js',
     './js/store/catalog_seed.js',
+    './js/config/songs/index.js',
+    './js/config/songs/grid_compiler.js',
+    './js/config/songs/en_batch_1.js',
+    './js/config/songs/en_batch_2.js',
+    './js/config/songs/es_batch_1.js',
+    './js/config/songs/es_batch_2.js',
     './js/store/curriculum/index.js',
     './js/store/curriculum/mod_00.js',
     './js/store/curriculum/mod_01.js',

@@ -5,6 +5,9 @@
 
 import { chordToFretNotes } from './chords.js';
 import { getTuningBaseOffset } from './tunings.js';
+import { FLAGSHIP_SONGS_V3, FLAGSHIP_TITLES, isFlagshipBandSong, compileSongV3 } from './songs/index.js';
+
+export { FLAGSHIP_TITLES, isFlagshipBandSong };
 
 export const CHORD_ROOT_MIDI = {
     Em: 40, E: 40, E5: 40, Em7: 40,
@@ -602,30 +605,30 @@ function buildBarGuitarEvents(bar, chordName, density, beatsPerBar, layer, isSec
  * @param {string} density Densidad de la sección actual.
  * @returns {Array<object>}
  */
-function buildBarBassEvents(bar, chordName, bassStyle, beatsPerBar, energy, density, concertOffset = 0) {
+function buildBarBassEvents(bar, chordName, bassStyle, beatsPerBar, energy, density, concertOffset = 0, isSectionStart = false, prevRootMidi = null) {
     // Bajo exacto de Come As You Are (ya en D Standard: D2=38, Eb2=39, E2=40, G2=43, A1=33)
     if (bassStyle === 'riff_caya' && density === 'riff_caya') {
         if (bar % 2 === 1) {
             return [
-                { bar, beat: 1, duration: 0.5, midi: 38 },
-                { bar, beat: 1.5, duration: 0.5, midi: 38 },
-                { bar, beat: 2, duration: 0.5, midi: 39 },
-                { bar, beat: 2.5, duration: 0.5, midi: 40 },
-                { bar, beat: 3, duration: 0.5, midi: 43 },
-                { bar, beat: 3.5, duration: 0.5, midi: 40 },
-                { bar, beat: 4, duration: 0.5, midi: 43 },
-                { bar, beat: 4.5, duration: 0.5, midi: 40 },
+                { bar, beat: 1, duration: 0.5, midi: 38, energy },
+                { bar, beat: 1.5, duration: 0.5, midi: 38, energy },
+                { bar, beat: 2, duration: 0.5, midi: 39, energy },
+                { bar, beat: 2.5, duration: 0.5, midi: 40, energy },
+                { bar, beat: 3, duration: 0.5, midi: 43, energy },
+                { bar, beat: 3.5, duration: 0.5, midi: 40, energy },
+                { bar, beat: 4, duration: 0.5, midi: 43, energy },
+                { bar, beat: 4.5, duration: 0.5, midi: 40, energy },
             ];
         }
         return [
-            { bar, beat: 1, duration: 0.5, midi: 40 },
-            { bar, beat: 1.5, duration: 0.5, midi: 39 },
-            { bar, beat: 2, duration: 0.5, midi: 38 },
-            { bar, beat: 2.5, duration: 0.5, midi: 33 },
-            { bar, beat: 3, duration: 0.5, midi: 38 },
-            { bar, beat: 3.5, duration: 0.5, midi: 38 },
-            { bar, beat: 4, duration: 0.5, midi: 33 },
-            { bar, beat: 4.5, duration: 0.5, midi: 38 },
+            { bar, beat: 1, duration: 0.5, midi: 40, energy },
+            { bar, beat: 1.5, duration: 0.5, midi: 39, energy },
+            { bar, beat: 2, duration: 0.5, midi: 38, energy },
+            { bar, beat: 2.5, duration: 0.5, midi: 33, energy },
+            { bar, beat: 3, duration: 0.5, midi: 38, energy },
+            { bar, beat: 3.5, duration: 0.5, midi: 38, energy },
+            { bar, beat: 4, duration: 0.5, midi: 33, energy },
+            { bar, beat: 4.5, duration: 0.5, midi: 38, energy },
         ];
     }
 
@@ -633,16 +636,16 @@ function buildBarBassEvents(bar, chordName, bassStyle, beatsPerBar, energy, dens
     if (density === 'riff_smoke') {
         if (bar % 2 === 1) {
             return [
-                { bar, beat: 1, duration: 0.9, midi: 43 + concertOffset },
-                { bar, beat: 2, duration: 0.9, midi: 46 + concertOffset },
-                { bar, beat: 3, duration: 1.8, midi: 36 + concertOffset },
+                { bar, beat: 1, duration: 0.9, midi: 43 + concertOffset, energy },
+                { bar, beat: 2, duration: 0.9, midi: 46 + concertOffset, energy },
+                { bar, beat: 3, duration: 1.8, midi: 36 + concertOffset, energy },
             ];
         }
         return [
-            { bar, beat: 1, duration: 0.9, midi: 43 + concertOffset },
-            { bar, beat: 2, duration: 0.9, midi: 46 + concertOffset },
-            { bar, beat: 3, duration: 0.45, midi: 37 + concertOffset },
-            { bar, beat: 3.5, duration: 1.4, midi: 36 + concertOffset },
+            { bar, beat: 1, duration: 0.9, midi: 43 + concertOffset, energy },
+            { bar, beat: 2, duration: 0.9, midi: 46 + concertOffset, energy },
+            { bar, beat: 3, duration: 0.45, midi: 37 + concertOffset, energy },
+            { bar, beat: 3.5, duration: 1.4, midi: 36 + concertOffset, energy },
         ];
     }
 
@@ -650,16 +653,16 @@ function buildBarBassEvents(bar, chordName, bassStyle, beatsPerBar, energy, dens
     if (bassStyle === 'riff_sna' && (density === 'riff_sna' || density === 'chorus_sna')) {
         if (bar % 2 === 1) {
             return [
-                { bar, beat: 1, duration: 1.4, midi: 40 + concertOffset },
-                { bar, beat: 2.5, duration: 0.45, midi: 40 + concertOffset },
-                { bar, beat: 3, duration: 0.45, midi: 43 + concertOffset },
-                { bar, beat: 3.5, duration: 0.45, midi: 40 + concertOffset },
-                { bar, beat: 4, duration: 0.9, midi: 38 + concertOffset },
+                { bar, beat: 1, duration: 1.4, midi: 40 + concertOffset, energy },
+                { bar, beat: 2.5, duration: 0.45, midi: 40 + concertOffset, energy },
+                { bar, beat: 3, duration: 0.45, midi: 43 + concertOffset, energy },
+                { bar, beat: 3.5, duration: 0.45, midi: 40 + concertOffset, energy },
+                { bar, beat: 4, duration: 0.9, midi: 38 + concertOffset, energy },
             ];
         }
         return [
-            { bar, beat: 1, duration: 1.9, midi: 36 + concertOffset },
-            { bar, beat: 3, duration: 1.9, midi: 35 + concertOffset },
+            { bar, beat: 1, duration: 1.9, midi: 36 + concertOffset, energy },
+            { bar, beat: 3, duration: 1.9, midi: 35 + concertOffset, energy },
         ];
     }
 
@@ -667,50 +670,244 @@ function buildBarBassEvents(bar, chordName, bassStyle, beatsPerBar, energy, dens
     if (bassStyle === 'riff_diwk' && density === 'riff_diwk') {
         if (bar % 2 === 1) {
             return [
-                { bar, beat: 1, duration: 0.5, midi: 29 + concertOffset },
-                { bar, beat: 1.5, duration: 0.5, midi: 31 + concertOffset },
-                { bar, beat: 2, duration: 1.0, midi: 34 + concertOffset },
-                { bar, beat: 3, duration: 2.0, midi: 31 + concertOffset },
+                { bar, beat: 1, duration: 0.5, midi: 29 + concertOffset, energy },
+                { bar, beat: 1.5, duration: 0.5, midi: 31 + concertOffset, energy },
+                { bar, beat: 2, duration: 1.0, midi: 34 + concertOffset, energy },
+                { bar, beat: 3, duration: 2.0, midi: 31 + concertOffset, energy },
             ];
         }
         return [
-            { bar, beat: 1, duration: 0.5, midi: 29 + concertOffset },
-            { bar, beat: 1.5, duration: 0.5, midi: 31 + concertOffset },
-            { bar, beat: 2, duration: 0.5, midi: 34 + concertOffset },
-            { bar, beat: 2.5, duration: 0.5, midi: 36 + concertOffset },
-            { bar, beat: 3, duration: 2.0, midi: 38 + concertOffset },
+            { bar, beat: 1, duration: 0.5, midi: 29 + concertOffset, energy },
+            { bar, beat: 1.5, duration: 0.5, midi: 31 + concertOffset, energy },
+            { bar, beat: 2, duration: 0.5, midi: 34 + concertOffset, energy },
+            { bar, beat: 2.5, duration: 0.5, midi: 36 + concertOffset, energy },
+            { bar, beat: 3, duration: 2.0, midi: 38 + concertOffset, energy },
         ];
     }
 
     const root = (CHORD_ROOT_MIDI[chordName] || 40) + concertOffset;
+    const slideFrom = (isSectionStart && prevRootMidi !== null && prevRootMidi !== root) ? prevRootMidi : undefined;
     const events = [];
 
     if (bassStyle === 'minimal_stomp' && energy < 0.8) {
-        return [{ bar, beat: 1, duration: 1, midi: root }];
+        return [{ bar, beat: 1, duration: 1, midi: root, energy }];
     }
 
     if (bassStyle === 'disco_octave') {
         for (let step = 0; step < beatsPerBar * 2; step++) {
-            events.push({ bar, beat: 1 + step * 0.5, duration: 0.45, midi: step % 2 === 0 ? root : root + 12 });
+            const isDeadPickup = step === beatsPerBar * 2 - 1 && bar % 2 === 0;
+            events.push({
+                bar,
+                beat: 1 + step * 0.5,
+                duration: 0.45,
+                midi: step % 2 === 0 ? root : root + 12,
+                muted: isDeadPickup,
+                slideFromMidi: step === 0 ? slideFrom : undefined,
+                energy,
+            });
         }
         return events;
     }
 
     if (bassStyle === 'driving_8th' || energy >= 0.85) {
         for (let step = 0; step < beatsPerBar * 2; step++) {
-            const isTurnaround = step === beatsPerBar * 2 - 1 && bar % 4 === 0;
-            events.push({ bar, beat: 1 + step * 0.5, duration: 0.48, midi: isTurnaround ? root + 7 : root });
+            const isLast = step === beatsPerBar * 2 - 1;
+            const isTurnaround = isLast && bar % 4 === 0;
+            const isDeadPickup = isLast && bar % 2 === 0 && !isTurnaround;
+            events.push({
+                bar,
+                beat: 1 + step * 0.5,
+                duration: 0.48,
+                midi: isTurnaround ? root + 7 : root,
+                muted: isDeadPickup,
+                slideFromMidi: step === 0 ? slideFrom : undefined,
+                energy,
+            });
         }
         return events;
     }
 
-    events.push({ bar, beat: 1, duration: 1.5, midi: root });
-    events.push({ bar, beat: 2.5, duration: 1.0, midi: root });
-    events.push({ bar, beat: 3.5, duration: 0.5, midi: root + 7 });
+    events.push({ bar, beat: 1, duration: 1.5, midi: root, slideFromMidi: slideFrom, energy });
+    events.push({ bar, beat: 2.5, duration: 1.0, midi: root, energy });
+    events.push({ bar, beat: 3.5, duration: 0.5, midi: root + 7, energy });
     if (beatsPerBar >= 4) {
-        events.push({ bar, beat: 4, duration: 1.0, midi: root });
+        events.push({ bar, beat: 4, duration: 0.85, midi: root, muted: bar % 2 === 0, energy });
     }
     return events;
+}
+
+/**
+ * Contornos melódicos de Guía Vocal / Hook principal (semitonos relativos a la tónica del acorde + registro +2 octavas)
+ * para que las canciones insignia sean reconocibles al instante en el canal 'melody'.
+ * Formato de cada paso: [beat (1..beatsPerBar), duracionBeats, offsetSemitonosSobreRaiz]
+ */
+const SIGNATURE_MELODY_HOOKS = {
+    'Seven Nation Army': {
+        verse: [[1.0, 1.0, 12], [2.0, 0.5, 12], [2.5, 0.5, 15], [3.0, 0.5, 12], [3.5, 1.0, 10]],
+        chorus: [[1.0, 0.75, 12], [1.75, 0.75, 12], [2.5, 0.5, 15], [3.0, 0.5, 17], [3.5, 1.0, 15]],
+    },
+    'Smoke on the Water': {
+        verse: [[1.0, 1.0, 12], [2.0, 1.0, 15], [3.0, 1.5, 17]],
+        chorus: [[1.0, 1.0, 12], [2.0, 0.5, 15], [2.5, 0.5, 17], [3.0, 1.5, 15]],
+    },
+    'Come As You Are': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 15], [2.0, 1.0, 17], [3.0, 1.5, 15]],
+        chorus: [[1.0, 1.5, 12], [2.5, 0.5, 12], [3.0, 1.5, 15]],
+    },
+    'Smells Like Teen Spirit': {
+        verse: [[1.0, 0.5, 12], [2.0, 0.5, 12], [2.5, 0.5, 15], [3.5, 1.0, 12]],
+        chorus: [[1.0, 0.5, 19], [1.5, 0.5, 19], [2.0, 0.5, 17], [2.5, 0.5, 15], [3.0, 1.5, 12]],
+    },
+    'We Will Rock You': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 12], [2.0, 0.5, 15], [2.5, 0.5, 12], [3.0, 1.5, 10]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 17], [3.0, 2.0, 12]],
+    },
+    'Do I Wanna Know?': {
+        verse: [[1.0, 0.75, 12], [2.0, 0.75, 15], [3.0, 1.5, 17]],
+        chorus: [[1.0, 0.5, 19], [1.5, 0.5, 17], [2.0, 1.0, 15], [3.0, 1.5, 12]],
+    },
+    'Creep': {
+        verse: [[1.0, 1.5, 16], [2.5, 0.5, 14], [3.0, 1.5, 12]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 21], [3.0, 1.5, 19]],
+    },
+    'Wonderwall': {
+        verse: [[1.0, 0.5, 15], [1.5, 0.5, 15], [2.0, 1.0, 12], [3.0, 0.5, 15], [3.5, 1.0, 19]],
+        chorus: [[1.0, 1.5, 19], [2.5, 0.5, 17], [3.0, 1.5, 15]],
+    },
+    'Californication': {
+        verse: [[1.0, 0.75, 12], [1.75, 0.75, 15], [2.5, 0.75, 19], [3.5, 1.0, 17]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 16], [3.0, 1.5, 12]],
+    },
+    'Back in Black': {
+        verse: [[1.0, 0.5, 12], [2.0, 0.5, 15], [3.0, 0.5, 17], [3.5, 1.0, 15]],
+        chorus: [[1.0, 0.75, 19], [1.75, 0.75, 17], [2.5, 0.75, 15], [3.5, 1.0, 12]],
+    },
+    'Everlong': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 19], [2.0, 0.5, 12], [2.5, 0.5, 16], [3.0, 1.5, 19]],
+        chorus: [[1.0, 1.0, 21], [2.0, 1.0, 19], [3.0, 1.5, 16]],
+    },
+    'Take Me Out': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 12], [2.0, 0.5, 15], [2.5, 0.5, 12], [3.0, 1.0, 19]],
+        chorus: [[1.0, 0.5, 19], [1.5, 0.5, 19], [2.0, 1.0, 15], [3.0, 1.0, 12]],
+    },
+    'Copenhague (Intro/Base)': {
+        verse: [[1.0, 1.0, 12], [2.0, 0.5, 14], [2.5, 0.5, 15], [3.0, 1.5, 19]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 17], [3.0, 1.5, 15]],
+    },
+    'La Mujer de Verde': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 15], [2.0, 1.0, 17], [3.0, 1.0, 15]],
+        chorus: [[1.0, 0.75, 19], [1.75, 0.75, 19], [2.5, 0.75, 17], [3.5, 1.0, 12]],
+    },
+    'Supersubmarina': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 14], [2.0, 1.0, 19], [3.0, 1.0, 15]],
+        chorus: [[1.0, 1.0, 19], [2.0, 0.5, 21], [2.5, 0.5, 19], [3.0, 1.5, 16]],
+    },
+    'Bienvenidos al Temporal': {
+        verse: [[1.0, 1.0, 16], [2.0, 1.0, 14], [3.0, 1.5, 12]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 21], [3.0, 1.5, 19]],
+    },
+    'Los Perros': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 12], [2.0, 0.5, 15], [3.0, 1.0, 17]],
+        chorus: [[1.0, 0.75, 19], [2.0, 0.75, 17], [3.0, 1.5, 12]],
+    },
+    'Club de Fans de John Boy (Base)': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 16], [2.0, 0.5, 19], [2.5, 0.5, 16], [3.0, 1.0, 14]],
+        chorus: [[1.0, 0.75, 19], [1.75, 0.75, 21], [2.5, 0.75, 19], [3.5, 1.0, 16]],
+    },
+    'So Payaso': {
+        verse: [[1.0, 1.0, 12], [2.0, 0.5, 15], [2.5, 0.5, 14], [3.0, 1.5, 12]],
+        chorus: [[1.0, 1.0, 19], [2.0, 0.5, 17], [2.5, 0.5, 15], [3.0, 1.5, 19]],
+    },
+    'Standby': {
+        verse: [[1.0, 1.0, 15], [2.0, 1.0, 12], [3.0, 1.5, 19]],
+        chorus: [[1.0, 1.0, 20], [2.0, 1.0, 19], [3.0, 1.5, 15]],
+    },
+    'El Roce de tu Cuerpo': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 16], [2.0, 1.0, 19], [3.0, 1.0, 16]],
+        chorus: [[1.0, 0.5, 19], [1.5, 0.5, 19], [2.0, 1.0, 21], [3.0, 1.5, 19]],
+    },
+    'Soldadito Marinero': {
+        verse: [[1.0, 0.75, 12], [1.75, 0.75, 14], [2.5, 0.75, 16], [3.5, 1.0, 19]],
+        chorus: [[1.0, 1.0, 19], [2.0, 0.5, 16], [2.5, 0.5, 14], [3.0, 1.5, 12]],
+    },
+    'Entre Dos Tierras': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 15], [2.0, 0.5, 19], [2.5, 0.5, 15], [3.0, 1.5, 14]],
+        chorus: [[1.0, 1.0, 19], [2.0, 0.5, 22], [2.5, 0.5, 19], [3.0, 1.5, 15]],
+    },
+    'Maldito Duende': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 19], [2.0, 1.0, 15], [3.0, 1.5, 14]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 17], [3.0, 1.5, 12]],
+    },
+    'Años 80': {
+        verse: [[1.0, 0.75, 16], [1.75, 0.75, 14], [2.5, 0.75, 12], [3.5, 1.0, 14]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 16], [3.0, 1.5, 14]],
+    },
+    'La Chica de Ayer': {
+        verse: [[1.0, 1.0, 16], [2.0, 0.5, 14], [2.5, 0.5, 16], [3.0, 1.5, 19]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 14], [3.0, 1.5, 12]],
+    },
+    'Last Nite': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 16], [2.0, 0.5, 19], [3.0, 1.0, 16]],
+        chorus: [[1.0, 0.75, 19], [1.75, 0.75, 19], [2.5, 0.75, 17], [3.5, 1.0, 12]],
+    },
+    'R U Mine? (Versión básica)': {
+        verse: [[1.0, 0.5, 12], [1.5, 0.5, 15], [2.0, 1.0, 17], [3.0, 1.0, 15]],
+        chorus: [[1.0, 0.5, 19], [1.5, 0.5, 17], [2.0, 1.0, 15], [3.0, 1.5, 12]],
+    },
+    'Under the Bridge': {
+        verse: [[1.0, 0.75, 12], [1.75, 0.75, 16], [2.5, 0.75, 19], [3.5, 1.0, 16]],
+        chorus: [[1.0, 1.0, 19], [2.0, 1.0, 21], [3.0, 1.5, 19]],
+    },
+    '2 + 2 = 5': {
+        verse: [[1.0, 1.0, 12], [2.0, 1.0, 15], [3.0, 1.0, 17], [5.0, 2.0, 15]],
+        chorus: [[1.0, 1.0, 19], [3.0, 1.0, 17], [5.0, 2.0, 12]],
+    },
+};
+
+/**
+ * Construye eventos de Guía Vocal / Melodía Guía por compás en la tonalidad real del tema.
+ *
+ * @param {number} bar Compás actual (1..N).
+ * @param {string} title Título de canción.
+ * @param {string} chordName Acorde activo.
+ * @param {boolean} isChorus True si el compás pertenece a estribillo/solo/outro.
+ * @param {number} beatsPerBar Pulsos por compás.
+ * @param {number} energy Energía de la sección.
+ * @param {number} concertOffset Desplazamiento en semitonos por afinación/cejilla.
+ * @returns {Array<{bar: number, beat: number, duration: number, midi: number, gain: number}>}
+ */
+function buildBarMelodyEvents(bar, title, chordName, isChorus, beatsPerBar, energy, concertOffset = 0) {
+    const root = (CHORD_ROOT_MIDI[chordName] || 40) + concertOffset + 12;
+    const isMinor = chordName.endsWith('m') || chordName.endsWith('m7');
+    const hook = SIGNATURE_MELODY_HOOKS[title];
+
+    if (hook) {
+        const pattern = isChorus ? hook.chorus : hook.verse;
+        return pattern
+            .filter(([beat]) => beat <= beatsPerBar)
+            .map(([beat, dur, semitones]) => ({
+                bar,
+                beat,
+                duration: dur,
+                // Coloca el registro vocal cómodo (aprox. MIDI 55..76)
+                midi: Math.max(54, Math.min(76, root + semitones - (root > 64 ? 12 : 0))),
+                gain: isChorus ? 0.24 : 0.18,
+            }));
+    }
+
+    // Respaldo musical coherente con el acorde para el resto de las 200 canciones
+    const third = isMinor ? 3 : 4;
+    const baseMidi = Math.max(55, Math.min(72, root + 12));
+    if (bar % 2 === 1) {
+        return [
+            { bar, beat: 1, duration: Math.min(1.5, beatsPerBar * 0.35), midi: baseMidi, gain: isChorus ? 0.21 : 0.15 },
+            { bar, beat: Math.min(beatsPerBar, 2.5), duration: 1.0, midi: baseMidi + third, gain: isChorus ? 0.20 : 0.14 },
+        ];
+    }
+    return [
+        { bar, beat: 1, duration: 1.0, midi: baseMidi + 7, gain: isChorus ? 0.21 : 0.15 },
+        { bar, beat: Math.min(beatsPerBar, 3), duration: 1.2, midi: baseMidi + (energy >= 0.9 ? 12 : third), gain: isChorus ? 0.20 : 0.14 },
+    ];
 }
 
 /**
@@ -721,6 +918,9 @@ function buildBarBassEvents(bar, chordName, bassStyle, beatsPerBar, energy, dens
  */
 export function buildFullSongChart(song) {
     const title = song.title || '';
+    if (FLAGSHIP_SONGS_V3[title]) {
+        return compileSongV3(FLAGSHIP_SONGS_V3[title], song);
+    }
     const level = song.difficulty_level ?? 0;
     const genre = song.genre || 'rock';
 
@@ -765,34 +965,61 @@ export function buildFullSongChart(song) {
     const barMeta = [];
     const bassEvents = [];
     const keysEvents = [];
+    const melodyEvents = [];
     const basic = [];
     const standard = [];
     const full = [];
 
     let cursorBar = 1;
-    blueprint.sections.forEach((sec) => {
+    let prevRootMidi = null;
+    blueprint.sections.forEach((sec, secIdx) => {
         const startBar = cursorBar;
         const endBar = cursorBar + sec.bars - 1;
+        const isPreChorus = sec.id.startsWith('pre') || sec.id === 'bridge';
+        const isChorus = sec.id.startsWith('chorus') || sec.id === 'solo' || sec.id === 'outro' || sec.energy >= 0.90;
+        const nextSec = blueprint.sections[secIdx + 1] || blueprint.sections[0];
         sections.push({ id: sec.id, label: sec.label, start_bar: startBar, end_bar: endBar, energy: sec.energy });
 
         for (let i = 0; i < sec.bars; i++) {
             const barNum = cursorBar + i;
             const chordName = sec.chords[i % sec.chords.length];
-            barMeta.push({ bar: barNum, chord: chordName, energy: sec.energy, crash: i === 0, fill: i === sec.bars - 1 });
+            const nextChord = (i + 1 < sec.bars)
+                ? sec.chords[(i + 1) % sec.chords.length]
+                : (nextSec ? nextSec.chords[0] : chordName);
+            const isSectionStart = i === 0;
+            const isSectionEnd = i === sec.bars - 1;
+            const isPhraseEnd = ((i + 1) % 4 === 0) || isSectionEnd;
 
-            bassEvents.push(...buildBarBassEvents(barNum, chordName, blueprint.bassStyle, beatsPerBar, sec.energy, sec.density, concertOffset));
+            barMeta.push({
+                bar: barNum,
+                chord: chordName,
+                nextChord,
+                sectionId: sec.id,
+                sectionLabel: sec.label,
+                isPreChorus,
+                isChorus,
+                energy: sec.energy,
+                crash: isSectionStart && (isChorus || barNum === 1),
+                fill: isPhraseEnd,
+            });
+
+            const rootMidi = (CHORD_ROOT_MIDI[chordName] || 40) + concertOffset;
+            bassEvents.push(...buildBarBassEvents(barNum, chordName, blueprint.bassStyle, beatsPerBar, sec.energy, sec.density, concertOffset, isSectionStart, prevRootMidi));
+            prevRootMidi = rootMidi;
+
+            melodyEvents.push(...buildBarMelodyEvents(barNum, title, chordName, isChorus, beatsPerBar, sec.energy, concertOffset));
 
             if (blueprint.hasKeys && sec.energy >= 0.45 && CHORD_KEYS_VOICING[chordName]) {
                 keysEvents.push({
                     bar: barNum, beat: 1, duration: beatsPerBar,
                     midis: CHORD_KEYS_VOICING[chordName].map((m) => m + concertOffset),
-                    gain: sec.energy >= 0.9 ? 0.18 : 0.11,
+                    gain: sec.energy >= 0.9 ? 0.16 : 0.10,
                 });
             }
 
-            basic.push(...buildBarGuitarEvents(barNum, chordName, sec.density, beatsPerBar, 'basic', i === 0, tuningName));
-            standard.push(...buildBarGuitarEvents(barNum, chordName, sec.density, beatsPerBar, 'standard', i === 0, tuningName));
-            full.push(...buildBarGuitarEvents(barNum, chordName, sec.density, beatsPerBar, 'full', i === 0, tuningName));
+            basic.push(...buildBarGuitarEvents(barNum, chordName, sec.density, beatsPerBar, 'basic', isSectionStart, tuningName));
+            standard.push(...buildBarGuitarEvents(barNum, chordName, sec.density, beatsPerBar, 'standard', isSectionStart, tuningName));
+            full.push(...buildBarGuitarEvents(barNum, chordName, sec.density, beatsPerBar, 'full', isSectionStart, tuningName));
         }
         cursorBar = endBar + 1;
     });
@@ -809,6 +1036,7 @@ export function buildFullSongChart(song) {
             bar_meta: barMeta,
             bass_events: bassEvents,
             keys_events: keysEvents,
+            melody_events: melodyEvents,
         },
         layers: { basic, standard, full },
     };

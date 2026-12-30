@@ -1482,3 +1482,175 @@ select {
     font-size: 0.88rem;
     color: #fef3c7;
 }
+
+/* ============================================================================
+ * Stage Banda en Vivo: Prompter de Acordes, Count-In Visual y Modo Estudio
+ * ============================================================================ */
+.visual-stage {
+    position: relative;
+}
+
+.countin-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: rgba(11, 15, 23, 0.80);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border-radius: var(--radius-md);
+    pointer-events: none;
+}
+
+.countin-number {
+    font-size: clamp(3.8rem, 9vw, 6.2rem);
+    font-weight: 900;
+    line-height: 1;
+    color: #38bdf8;
+    text-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+}
+
+.countin-overlay.is-go .countin-number {
+    color: #22c55e;
+    text-shadow: 0 0 32px rgba(34, 197, 94, 0.65);
+}
+
+.countin-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.04em;
+}
+
+.chord-prompter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.65rem;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(26, 35, 51, 0.96));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+}
+
+.prompter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 150px;
+}
+
+.prompter-chords {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.prompter-chord-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 72px;
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+}
+
+.prompter-chord-box small {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.prompter-chord-now {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: #38bdf8;
+    line-height: 1.1;
+}
+
+.prompter-chord-next {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #e2e8f0;
+    line-height: 1.1;
+}
+
+.prompter-chord-box.is-upcoming {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+}
+
+.prompter-chord-box.is-upcoming .prompter-chord-next {
+    color: #fbbf24;
+}
+
+.prompter-arrow {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.prompter-beat-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.prompter-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.prompter-dot.is-passed {
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #93c5fd;
+}
+
+.prompter-dot.is-active {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f17;
+    transform: scale(1.12);
+}
+
+.prompter-dot.is-warn {
+    background: #f59e0b;
+    border-color: #fde68a;
+    color: #0b0f17;
+}
+
+.btn-study-active {
+    background: rgba(34, 197, 94, 0.18) !important;
+    border-color: #22c55e !important;
+    color: #86efac !important;
+}
+
+.badge-flagship {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    font-weight: 800;
+}
+
+.btn-vocal-active {
+    background: rgba(129, 140, 248, 0.2) !important;
+    border-color: #818cf8 !important;
+    color: #c7d2fe !important;
+}

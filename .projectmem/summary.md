@@ -1,6 +1,6 @@
 # projectmem - guitarra3
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-28_
 
 ## Project purpose
 Replace this placeholder with a concise description of what this project does, who it serves, and the main technologies or runtime assumptions.
@@ -16,22 +16,30 @@ Replace this placeholder with a concise description of what this project does, w
 - note: Completed Fase 2 full deep curriculum across all 9 modules (mod_00.js..mod_08.js, 72 unique v3 lessons, 185-320 words theory_md each, 2-4 curated songs/lesson covering 200/200 songs, synced to catalog_seed.js and MySQL 03_seed_curriculum.sql) [public_html/js/store/curriculum/index.js:1]
 - Updated REBUILD_SPEC.md to GuitarLab Studio v4 state (9 modules, 72 v3 lessons, guitar_anatomy_widget.js, lesson_animator.js, sync_curriculum_to_sql.py, sw.js v8, 12 JS test suites, MySQL synced 9/72/200) [REBUILD_SPEC.md:1]
 - Hardened security (fail-closed MP3 webhook 403, strict audio MIME list, CSP + mod_deflate gzip in .htaccess, untracked .env, escapeHtml anti-XSS across UI), performance (FretboardView lastNotesMarkup diff, sw.js v9 full precache), and pedagogy (zero premature vibrato in M0, Asus2 inline note... [public_html/api/controllers/Mp3JobsController.php:283]
+- Upgraded studio band engine: preRenderDrumKit (12 normalized 44.1kHz OfflineAudioContext samples, hi-hat choke, stereo kit panning, +-4ms human timing, section dynamics/fills), Precision/Jazz Bass model (15ms attack, dynamic LP, muted/slide), 5-channel stereo StemsMixer (HPF 35Hz, glue comp... [public_html/js/audio/synth_rhythm.js:1]
+- Implemented Section 2 v3 16-step grid engine for 20 flagship EN/ES songs (grid_compiler.js, en_batch_1.js, en_batch_2.js, es_batch_1.js, es_batch_2.js, index.js) with exact drum_events, bass riffs, guitar riffs/strums/arpeggios, vocal guide melody_events, AudioEngine drum_events scheduler... [public_html/js/config/songs/grid_compiler.js:1]
 
 ## Key files
 - `sw.js`
 - `catalog_seed.js`
 - `sql/03_seed_curriculum.sql`
-- `public_html/js/store/curriculum/index.js`
 - `mod_00.js..mod_08.js`
+- `public_html/js/store/curriculum/index.js`
 - `guitar_anatomy_widget.js`
 - `scripts/sync_curriculum_to_sql.py`
+- `player_view.js`
 - `mod_00.js`
 - `mod_01.js`
 - `03_seed_curriculum.sql`
 - `sync_curriculum_to_sql.py`
-- `REBUILD_SPEC.md`
 - `lesson_animator.js`
+- `REBUILD_SPEC.md`
 - `public_html/api/controllers/Mp3JobsController.php`
+- `public_html/js/audio/synth_rhythm.js`
+- `audio_engine.js`
+- `song_arrangements.js`
+- `public_html/js/config/songs/grid_compiler.js`
+- `en_batch_1.js`
 
 ## Open questions
 - None logged yet.

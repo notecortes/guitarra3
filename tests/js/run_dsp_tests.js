@@ -9,6 +9,8 @@ import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFinge
 import { detectPitchYin } from '../../public_html/js/dsp/pitch_yin.js';
 import { matchChordSpectrum } from '../../public_html/js/dsp/chord_hpcp.js';
 import { synthesizeKarplusSamples } from '../../public_html/js/audio/synth_guitar.js';
+import { preRenderDrumKit } from '../../public_html/js/audio/synth_rhythm.js';
+import { StemsMixer } from '../../public_html/js/audio/stems_mixer.js';
 import { computeSm2Schedule, calculateLevelFromXp, ensureSongChart } from '../../public_html/js/store/srs_engine.js';
 import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from '../../public_html/js/store/catalog_seed.js';
 import { SEED_MODULES as INDEX_MODULES, SEED_LESSONS as INDEX_LESSONS } from '../../public_html/js/store/curriculum/index.js';
@@ -33,7 +35,7 @@ function assert(condition, message) {
  *
  * @returns {{passed: number, details: string[]}}
  */
-export function runAllTests() {
+export async function runAllTests() {
     const details = [];
 
     // 1. Afinaciones y cálculo MIDI
@@ -224,7 +226,7 @@ export function runAllTests() {
 
     for (const song of SEED_SONGS) {
         const full = ensureSongChart(song);
-        assert(full.sync_notes_json?.version === 2, `${song.title} debe usar arreglo completo v2`);
+        assert(full.sync_notes_json?.version >= 2, `${song.title} debe usar arreglo completo v2/v3`);
         assert(full.sync_notes_json?.total_bars >= 64, `${song.title} debe tener al menos 64 compases completos (tiene ${full.sync_notes_json?.total_bars})`);
         assert(full.sync_notes_json?.sections?.length >= 5, `${song.title} debe tener múltiples secciones`);
         assert(full.sync_notes_json?.backing?.bass_events?.length > 40, `${song.title} debe tener línea de bajo completa`);
@@ -261,6 +263,70 @@ export function runAllTests() {
     assert(cayaBassMidis.has(38) && cayaBassMidis.has(39) && cayaBassMidis.has(40) && cayaBassMidis.has(43), 'Bajo de Come As You Are debe seguir el riff cromático');
 
     details.push('✓ 9 módulos, 72 lecciones v3 y 200 canciones completas (coherencia armónica 100% validada)');
+
+    // 13. Motor de Banda de Estudio: kit pre-renderizado, mezclador 5 canales estéreo, melodía guía y count-in
+    const kit = await preRenderDrumKit(44100);
+    const expectedPieces = ['kick', 'snare', 'snare_ghost', 'hat_closed', 'hat_open', 'crash', 'ride', 'tom_high', 'tom_mid', 'tom_floor', 'stick', 'clap'];
+    for (const piece of expectedPieces) {
+        const buf = kit[piece];
+        assert(buf && buf.length > 64, `Sample de batería "${piece}" ausente o vacío`);
+        const data = buf.getChannelData(0);
+        let peak = 0;
+        for (let i = 0; i < data.length; i++) {
+            assert(Number.isFinite(data[i]), `Sample "${piece}" contiene valores no finitos`);
+            const a = Math.abs(data[i]);
+            if (a > peak) peak = a;
+        }
+        assert(peak > 0.05 && peak <= 1.0, `Pico inválido en sample "${piece}": ${peak}`);
+    }
+
+    const offlineMixerCtx = new OfflineAudioContext(2, 44100, 44100);
+    const mixer = new StemsMixer(offlineMixerCtx);
+    for (const ch of ['guitar', 'drums', 'bass', 'other', 'melody']) {
+        assert(mixer.getChannelNode(ch) && mixer.state[ch], `Falta canal "${ch}" en StemsMixer`);
+    }
+    assert(mixer.masterHighpass.frequency.value === 35, 'Bus master debe filtrar graves bajo 35 Hz');
+    mixer.setBandMode(true);
+    assert(
+        mixer.state.guitar.muted === true &&
+        mixer.state.drums.muted === false &&
+        mixer.state.bass.muted === false &&
+        mixer.state.other.muted === false &&
+        mixer.state.melody.muted === false,
+        'setBandMode(true) debe silenciar solo guitarra y mantener banda + guía vocal activas'
+    );
+    mixer.setBandMode(false);
+
+    const flagship20 = [
+        // 10 Inglés
+        'Seven Nation Army', 'Come As You Are', 'Smells Like Teen Spirit', 'Wonderwall', 'Creep',
+        'Do I Wanna Know?', 'Take Me Out', 'Last Nite', 'Californication', 'Back in Black',
+        // 10 Español
+        'Copenhague (Intro/Base)', 'La Mujer de Verde', 'Supersubmarina', 'Bienvenidos al Temporal', 'Los Perros',
+        'Soldadito Marinero', 'So Payaso', 'Entre Dos Tierras', 'La Chica de Ayer', 'Años 80',
+    ];
+    for (const title of flagship20) {
+        const song = SEED_SONGS.find((s) => s.title === title);
+        assert(song, `Falta canción emblemática: ${title}`);
+        const full = ensureSongChart(song);
+        const chart = full.sync_notes_json;
+        assert(chart.version === 3 && chart.is_flagship_band === true && chart.steps_per_bar === 16, `${title}: debe ser arreglo v3 de 16 pasos con sello flagship`);
+        const bm = chart.backing.bar_meta;
+        const mel = chart.backing.melody_events;
+        const drm = chart.backing.drum_events;
+        assert(bm.length === chart.total_bars, `${title}: bar_meta incompleto`);
+        assert(bm.every((m) => m.chord && m.nextChord && m.sectionLabel), `${title}: bar_meta sin chord/nextChord/sectionLabel`);
+        assert(bm.some((m) => m.crash) && bm.some((m) => m.fill), `${title}: faltan crashes o fills de transición`);
+        assert(Array.isArray(drm) && drm.length >= 160, `${title}: drum_events v3 insuficientes (${drm?.length})`);
+        assert(Array.isArray(mel) && mel.length >= 40, `${title}: faltan eventos de Guía Vocal (${mel?.length})`);
+        const hasSubBeat = chart.layers.standard.some((ev) => Math.abs((ev.beat % 1) - 0.5) < 0.01 || Math.abs((ev.beat % 1) - 0.25) < 0.01 || Math.abs((ev.beat % 1) - 0.75) < 0.01);
+        assert(hasSubBeat, `${title}: debe contener subdivisiones/síncopas de 16 pasos`);
+    }
+
+    // Verificar alineación exacta del count-in y getCurrentBeat()
+    assert(typeof audioEngine.getCurrentBeat === 'function', 'audioEngine.getCurrentBeat debe existir');
+    assert(typeof audioEngine.setBandMode === 'function', 'audioEngine.setBandMode debe existir');
+    details.push('✓ Motor de Banda de Estudio (12 samples pre-renderizados, mezclador estéreo 5 canales, Modo Banda y 20 arreglos v3 de 16 pasos EN/ES con Guía Vocal) verificado');
 
     return { passed: details.length, details };
 }

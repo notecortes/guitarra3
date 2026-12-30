@@ -56,6 +56,8 @@ export class AudioEngine {
         // Ancla temporal única en segundos de AudioContext (evita deriva y jitter)
         this.playbackOriginTime = 0;
         this.entryCtxTime = 0;
+        this.countInStartCtxTime = 0;
+        this.countInTotalBeats = 4;
         this.schedulerTimerId = null;
         this.rafId = null;
         this.scheduledEvents = new Set();
@@ -338,6 +340,14 @@ export class AudioEngine {
         this.loopTotal = 0;
         this.mixer.setSuspendedGain(false);
 
+        // Esperar brevemente a que los samples de batería pre-renderizados estén listos
+        if (this.rhythmSynth && this.rhythmSynth.ready) {
+            await Promise.race([
+                this.rhythmSynth.ready,
+                new Promise((resolve) => setTimeout(resolve, 500)),
+            ]).catch(() => {});
+        }
+
         if (this.loopEnabled) {
             this.currentBeat = (this.loopStartBar - 1) * this.beatsPerBar;
         }
@@ -346,21 +356,59 @@ export class AudioEngine {
         if (this.countInEnabled) {
             this.scheduleCountIn();
         } else {
+            this.countInStartCtxTime = 0;
             this.beginAudioClock(this.ctx.currentTime + 0.04);
         }
     }
 
     /**
-     * Agenda la cuenta atrás de baqueta previa al tiempo 1 exacto de entrada.
+     * Activa o desactiva el "Modo Banda (Sin mi guitarra)" manteniendo batería, bajo, teclado y guía vocal.
+     *
+     * @param {boolean} enabled True para activar Modo Banda.
+     * @returns {boolean} Estado final.
+     */
+    setBandMode(enabled) {
+        if (!this.mixer) return false;
+        return this.mixer.setBandMode(enabled);
+    }
+
+    /**
+     * Activa o desactiva la Guía Vocal / Melodía Guía.
+     *
+     * @param {boolean} enabled True para oír la melodía guía.
+     */
+    setVocalGuideEnabled(enabled) {
+        if (!this.mixer) return;
+        this.mixer.setMuted('melody', !enabled);
+    }
+
+    /**
+     * Agenda la cuenta atrás realista de baquetas de batería previa al tiempo 1 exacto de entrada.
      */
     scheduleCountIn() {
         const beatSec = this.getBeatDurationSec();
         const startCtx = this.ctx.currentTime + 0.05;
+        this.countInStartCtxTime = startCtx;
+        this.countInTotalBeats = this.beatsPerBar;
         for (let i = 0; i < this.beatsPerBar; i++) {
-            this.rhythmSynth.triggerClick(startCtx + i * beatSec, i === 0);
+            this.rhythmSynth.triggerStick(startCtx + i * beatSec, i === 0);
         }
         const entryTime = startCtx + this.beatsPerBar * beatSec;
         this.beginAudioClock(entryTime);
+    }
+
+    /**
+     * Devuelve la posición visual actual en beats sincronizada al reloj hardware con compensación de latencia.
+     *
+     * @returns {number} Beat actual compensado (>= 0).
+     */
+    getCurrentBeat() {
+        if (!this.ctx || !this.isPlaying || this.isWaitingForNote || this.ctx.currentTime < this.entryCtxTime) {
+            return Math.max(0, this.currentBeat);
+        }
+        const rawBeat = this.getBeatAtTime(this.ctx.currentTime);
+        const latencyBeats = (this.userLatencyMs / 1000) / this.getBeatDurationSec();
+        return Math.max(0, rawBeat - latencyBeats);
     }
 
     /**
@@ -431,15 +479,26 @@ export class AudioEngine {
             }
 
             if (this.callbacks.onFrame) {
-                const latencyBeats = (this.userLatencyMs / 1000) / this.getBeatDurationSec();
+                const beatSec = this.getBeatDurationSec();
+                const latencyBeats = (this.userLatencyMs / 1000) / beatSec;
+                let countInStep = null;
+                if (this.countInStartCtxTime > 0) {
+                    if (now < this.entryCtxTime) {
+                        const elapsedCountBeats = Math.max(0, (now - this.countInStartCtxTime) / beatSec);
+                        countInStep = Math.max(1, Math.ceil(this.countInTotalBeats - elapsedCountBeats));
+                    } else if (now < this.entryCtxTime + beatSec * 0.45) {
+                        countInStep = 'GO';
+                    }
+                }
                 this.callbacks.onFrame({
                     currentBeat: Math.max(0, this.currentBeat - latencyBeats),
                     beatsPerBar: this.beatsPerBar,
                     totalBeats: this.totalBeats,
-                    beatDurationSec: this.getBeatDurationSec(),
+                    beatDurationSec: beatSec,
                     isWaiting: this.isWaitingForNote,
                     waitingEvent: this.waitingEvent,
                     countingIn: now < this.entryCtxTime,
+                    countInStep,
                     loopIteration: this.loopIteration,
                     coachSoloTurn: this.isGuideSuppressedByCoach(),
                 });
@@ -526,13 +585,16 @@ export class AudioEngine {
         if (!this.isPlaying || this.isWaitingForNote || !this.chart) return;
         const now = this.ctx.currentTime;
         const beatSec = this.getBeatDurationSec();
-        const lookaheadSec = 0.16;
+        const stepDuration = beatSec / 4; // cuadrícula de semicorcheas exacta
+        const lookaheadSec = 0.12;          // ventana lookahead de 120ms
 
         if (now + lookaheadSec < this.entryCtxTime) return;
 
         const beatNow = Math.max(this.currentBeat, this.getBeatAtTime(now));
         const windowStart = Math.min(beatNow, this.lastScheduledBeat);
-        const windowEnd = Math.max(beatNow, this.getBeatAtTime(now + lookaheadSec));
+        const rawEnd = Math.max(beatNow, this.getBeatAtTime(now + lookaheadSec));
+        const gridStepBeats = stepDuration / beatSec;
+        const windowEnd = Math.ceil(rawEnd / gridStepBeats) * gridStepBeats;
         const hasRealAudio = this.hasRealAudioAttached();
 
         // 0. Claqueta pedagógica de pulso y subdivisión (Negras o Corcheas)
@@ -566,11 +628,19 @@ export class AudioEngine {
                     if (exactTime < now - 0.08) continue;
                     const when = Math.max(now + 0.004, exactTime);
                     const durSec = Math.max(0.12, (ev.duration || 1) * beatSec);
-                    (ev.notes || []).forEach((n, idx) => {
-                        const midi = getStringFretMidi(n.string, n.fret, tuning, capo, this.transposeSemitones);
-                        const strumOffset = ev.strum ? idx * 0.011 : 0;
-                        this.guitarSynth.triggerNote(midi, when + strumOffset, durSec, n.tech || 'normal', this.a4Hz);
-                    });
+                    const notesWithMidi = (ev.notes || []).map((n) => ({
+                        midi: getStringFretMidi(n.string, n.fret, tuning, capo, this.transposeSemitones),
+                        string: n.string,
+                        tech: n.tech || 'normal',
+                    }));
+                    if (notesWithMidi.length > 1 && ev.strum) {
+                        this.guitarSynth.triggerChordStrum(notesWithMidi, when, durSec, ev.strum, this.a4Hz);
+                    } else {
+                        notesWithMidi.forEach((nm, idx) => {
+                            const strumOffset = ev.strum ? idx * 0.014 : 0;
+                            this.guitarSynth.triggerNote(nm.midi, when + strumOffset, durSec, nm.tech, this.a4Hz);
+                        });
+                    }
                 }
             }
         }
@@ -580,28 +650,76 @@ export class AudioEngine {
             return;
         }
 
-        // 2. Batería de estudio sincronizada al mismo tiempo exacto
-        const totalBars = Math.ceil(this.totalBeats / this.beatsPerBar);
-        const drumStyle = (this.chart.backing && this.chart.backing.drum_style) || 'rock_straight';
-        const barMetaList = (this.chart.backing && this.chart.backing.bar_meta) || [];
-
-        const startBarIdx = Math.max(1, Math.floor(windowStart / this.beatsPerBar) + 1);
-        const endBarIdx = Math.min(totalBars, Math.floor(windowEnd / this.beatsPerBar) + 1);
-
-        for (let bar = startBarIdx; bar <= endBarIdx; bar++) {
-            const barBeat = (bar - 1) * this.beatsPerBar;
-            const barKey = `bar_groove_${bar}`;
-            if (barBeat >= windowStart - 0.01 && barBeat < windowEnd && !this.scheduledEvents.has(barKey)) {
-                this.scheduledEvents.add(barKey);
-                const exactTime = this.getTimeForBeat(barBeat);
+        // 2. Batería de estudio sincronizada al mismo tiempo exacto (cuadrícula 16 pasos v3 o groove v2)
+        const drumEvents = this.chart.backing && this.chart.backing.drum_events;
+        if (Array.isArray(drumEvents) && drumEvents.length > 0) {
+            for (let idx = 0; idx < drumEvents.length; idx++) {
+                const de = drumEvents[idx];
+                const startBeat = (de.bar - 1) * this.beatsPerBar + (de.beat - 1);
+                if (startBeat < windowStart || startBeat >= windowEnd) continue;
+                const dKey = `drum16_${idx}`;
+                if (this.scheduledEvents.has(dKey)) continue;
+                this.scheduledEvents.add(dKey);
+                const exactTime = this.getTimeForBeat(startBeat);
                 if (exactTime < now - 0.08) continue;
-                const when = Math.max(now + 0.004, exactTime);
-                const meta = barMetaList.find((m) => m.bar === bar) || { energy: 0.8, crash: bar === 1, fill: bar % 4 === 0 };
-                this.rhythmSynth.scheduleBarGroove(drumStyle, when, beatSec, this.beatsPerBar, meta);
+                const humanShift = de.step > 0 ? (Math.random() - 0.5) * 0.008 : 0;
+                const when = Math.max(now + 0.004, exactTime + humanShift);
+                const vel = de.vel ?? 0.85;
+                switch (de.piece) {
+                    case 'kick':
+                        this.rhythmSynth.triggerKick(when, vel);
+                        break;
+                    case 'snare':
+                        this.rhythmSynth.triggerSnare(when, vel, false);
+                        break;
+                    case 'snare_ghost':
+                        this.rhythmSynth.triggerSnare(when, vel, true);
+                        break;
+                    case 'hat_closed':
+                    case 'hat_open':
+                    case 'crash':
+                    case 'ride':
+                        this.rhythmSynth.triggerCymbal(when, de.piece, vel);
+                        break;
+                    case 'tom_high':
+                        this.rhythmSynth.triggerTom(when, 168, vel);
+                        break;
+                    case 'tom_mid':
+                        this.rhythmSynth.triggerTom(when, 126, vel);
+                        break;
+                    case 'tom_floor':
+                        this.rhythmSynth.triggerTom(when, 86, vel);
+                        break;
+                    case 'clap':
+                        this.rhythmSynth.triggerClap(when, vel);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        } else {
+            const totalBars = Math.ceil(this.totalBeats / this.beatsPerBar);
+            const drumStyle = (this.chart.backing && this.chart.backing.drum_style) || 'rock_straight';
+            const barMetaList = (this.chart.backing && this.chart.backing.bar_meta) || [];
+
+            const startBarIdx = Math.max(1, Math.floor(windowStart / this.beatsPerBar) + 1);
+            const endBarIdx = Math.min(totalBars, Math.floor(windowEnd / this.beatsPerBar) + 1);
+
+            for (let bar = startBarIdx; bar <= endBarIdx; bar++) {
+                const barBeat = (bar - 1) * this.beatsPerBar;
+                const barKey = `bar_groove_${bar}`;
+                if (barBeat >= windowStart - 0.01 && barBeat < windowEnd && !this.scheduledEvents.has(barKey)) {
+                    this.scheduledEvents.add(barKey);
+                    const exactTime = this.getTimeForBeat(barBeat);
+                    if (exactTime < now - 0.08) continue;
+                    const when = Math.max(now + 0.004, exactTime);
+                    const meta = barMetaList.find((m) => m.bar === bar) || { energy: 0.8, crash: bar === 1, fill: bar % 4 === 0 };
+                    this.rhythmSynth.scheduleBarGroove(drumStyle, when, beatSec, this.beatsPerBar, meta);
+                }
             }
         }
 
-        // 3. Bajo eléctrico alineado al reloj exacto
+        // 3. Bajo eléctrico (modelo Precision/Jazz Bass) alineado al reloj exacto
         const bassEvents = (this.chart.backing && this.chart.backing.bass_events) || [];
         bassEvents.forEach((be, idx) => {
             const startBeat = (be.bar - 1) * this.beatsPerBar + (be.beat - 1);
@@ -611,11 +729,16 @@ export class AudioEngine {
                 const exactTime = this.getTimeForBeat(startBeat);
                 if (exactTime < now - 0.08) return;
                 const when = Math.max(now + 0.004, exactTime);
-                this.rhythmSynth.triggerBass(be.midi + this.transposeSemitones, when, (be.duration || 1) * beatSec);
+                const slideFrom = be.slideFromMidi !== undefined ? be.slideFromMidi + this.transposeSemitones : undefined;
+                this.rhythmSynth.triggerBass(be.midi + this.transposeSemitones, when, (be.duration || 1) * beatSec, {
+                    muted: Boolean(be.muted),
+                    slideFromMidi: slideFrom,
+                    energy: be.energy ?? 0.85,
+                });
             }
         });
 
-        // 4. Teclado / Órgano armónico en canal 'other'
+        // 4. Teclado / Órgano armónico estéreo en canal 'other'
         const keysEvents = (this.chart.backing && this.chart.backing.keys_events) || [];
         keysEvents.forEach((ke, idx) => {
             const startBeat = (ke.bar - 1) * this.beatsPerBar + (ke.beat - 1);
@@ -626,7 +749,21 @@ export class AudioEngine {
                 if (exactTime < now - 0.08) return;
                 const when = Math.max(now + 0.004, exactTime);
                 const transposed = (ke.midis || []).map((m) => m + this.transposeSemitones);
-                this.rhythmSynth.triggerKeysChord(transposed, when, (ke.duration || this.beatsPerBar) * beatSec, ke.gain || 0.14);
+                this.rhythmSynth.triggerKeysChord(transposed, when, (ke.duration || this.beatsPerBar) * beatSec, ke.gain || 0.12);
+            }
+        });
+
+        // 5. Guía Vocal / Melodía Guía reconocible en canal 'melody'
+        const melodyEvents = (this.chart.backing && this.chart.backing.melody_events) || [];
+        melodyEvents.forEach((me, idx) => {
+            const startBeat = (me.bar - 1) * this.beatsPerBar + (me.beat - 1);
+            const mKey = `melody_${idx}`;
+            if (startBeat >= windowStart && startBeat < windowEnd && !this.scheduledEvents.has(mKey)) {
+                this.scheduledEvents.add(mKey);
+                const exactTime = this.getTimeForBeat(startBeat);
+                if (exactTime < now - 0.08) return;
+                const when = Math.max(now + 0.004, exactTime);
+                this.rhythmSynth.triggerGuideMelody(me.midi + this.transposeSemitones, when, (me.duration || 1) * beatSec, me.gain || 0.20);
             }
         });
 
@@ -753,6 +890,7 @@ export class AudioEngine {
         this.pause();
         this.isWaitingForNote = false;
         this.waitingEvent = null;
+        this.countInStartCtxTime = 0;
         this.currentBeat = this.loopEnabled ? (this.loopStartBar - 1) * this.beatsPerBar : 0;
         this.loopIteration = 1;
         this.scheduledEvents.clear();

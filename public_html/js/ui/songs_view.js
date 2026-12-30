@@ -4,6 +4,7 @@
 
 import { apiClient } from '../store/api_client.js';
 import { TUNINGS } from '../config/tunings.js';
+import { isFlagshipBandSong } from '../config/song_arrangements.js';
 import { escapeHtml } from './html_utils.js';
 
 export class SongsView {
@@ -61,6 +62,7 @@ export class SongsView {
                     </select>
                     <select id="flt-genre">
                         <option value="all">Todos los géneros</option>
+                        <option value="flagship">★ Arreglo Banda Completo (20)</option>
                         <option value="rock">Rock (70)</option>
                         <option value="indie_uk">Indie Inglés (65)</option>
                         <option value="indie_es">Indie Español (65)</option>
@@ -94,21 +96,37 @@ export class SongsView {
      * Consulta las canciones filtradas y renderiza las tarjetas de repertorio.
      */
     async refreshSongs() {
-        const res = await apiClient.getSongs(this.filters);
+        const onlyFlagship = this.filters.genre === 'flagship';
+        const apiFilters = onlyFlagship ? { ...this.filters, genre: 'all' } : this.filters;
+        const res = await apiClient.getSongs(apiFilters);
+        let list = res.songs;
+        if (onlyFlagship) {
+            list = list.filter((s) => isFlagshipBandSong(s.title));
+        }
+        if (onlyFlagship || this.filters.genre === 'all') {
+            list = [...list].sort((a, b) => Number(isFlagshipBandSong(b.title)) - Number(isFlagshipBandSong(a.title)));
+        }
+
         const label = this.container.querySelector('#songs-count-label');
         const grid = this.container.querySelector('#songs-grid');
 
         if (label) {
-            label.textContent = `Mostrando ${res.songs.length} de ${res.total} canciones disponibles`;
+            label.textContent = onlyFlagship
+                ? `Mostrando ${list.length} arreglos de banda completa v3 (cuadrícula de 16 pasos + Guía Vocal)`
+                : `Mostrando ${list.length} de ${res.total} canciones disponibles`;
         }
 
         const genreLabels = { rock: 'Rock', indie_uk: 'Indie UK', indie_es: 'Indie ES', custom: 'Personal' };
-        grid.innerHTML = res.songs.map((s) => {
+        grid.innerHTML = list.map((s) => {
             const amp = s.tone_preset_json?.amp || 'crunch';
             const speedBadge = s.max_speed_pct > 0 ? `<span class="badge badge-success">${s.max_speed_pct}% vel.</span>` : '';
+            const flagshipBadge = isFlagshipBandSong(s.title)
+                ? `<span class="badge badge-flagship">★ Arreglo Banda Completo</span>`
+                : '';
             return `
                 <article class="card song-card">
                     <div class="song-card-top">
+                        ${flagshipBadge}
                         <span class="badge badge-accent">Niv. ${s.difficulty_level}</span>
                         <span class="badge">${genreLabels[s.genre] || s.genre}</span>
                         ${speedBadge}
