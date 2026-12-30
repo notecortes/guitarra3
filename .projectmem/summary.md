@@ -24,28 +24,29 @@ Replace this placeholder with a concise description of what this project does, w
 - Implemented Section 2 v3 16-step grid engine for 20 flagship EN/ES songs (grid_compiler.js, en_batch_1.js, en_batch_2.js, es_batch_1.js, es_batch_2.js, index.js) with exact drum_events, bass riffs, guitar riffs/strums/arpeggios, vocal guide melody_events, AudioEngine drum_events scheduler... [public_html/js/config/songs/grid_compiler.js:1]
 - New feature: feat: add auto-load support for real built-in mp3 stems and audio cache [public_html/css/components.css]
 - New feature: feat: simplify academy lesson UI for zero beginners with quick-start, SVGs, and audio demo
+- New feature: feat: improve pedagogy, beginner animations, video links, and step-by-step demo [public_html/css/components.css]
 
 ## Key files
 - `sw.js`
-- `catalog_seed.js`
 - `scripts/sync_curriculum_to_sql.py`
 - `sql/03_seed_curriculum.sql`
-- `public_html/js/store/curriculum/index.js`
+- `catalog_seed.js`
 - `mod_00.js..mod_08.js`
+- `public_html/js/store/curriculum/index.js`
 - `guitar_anatomy_widget.js`
 - `player_view.js`
 - `public_html/js/config/real_stems_manifest.js`
-- `mod_01.js`
+- `public_html/css/components.css`
+- `public_html/js/store/catalog_seed.js`
+- `public_html/js/config/chords.js`
+- `public_html/js/ui/academy_view.js`
 - `mod_00.js`
+- `mod_01.js`
 - `03_seed_curriculum.sql`
+- `lesson_animator.js`
 - `REBUILD_SPEC.md`
 - `sync_curriculum_to_sql.py`
-- `lesson_animator.js`
 - `public_html/api/controllers/Mp3JobsController.php`
-- `audio_engine.js`
-- `song_arrangements.js`
-- `public_html/js/audio/synth_rhythm.js`
-- `index.js`
 
 ## Open questions
 - None logged yet.
