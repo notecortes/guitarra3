@@ -6,7 +6,7 @@
 import { LocalStore, saveLocalAudioBlob } from './local_store.js';
 import { ensureSongChart } from './srs_engine.js';
 import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from './catalog_seed.js';
-import { CURATED_CHANGE_PAIRS } from '../config/chords.js';
+import { CURATED_CHANGE_PAIRS, getLearnedChangePairs } from '../config/chords.js';
 
 const TOKEN_STORAGE_KEY = 'guitarlab_auth_token';
 
@@ -578,11 +578,21 @@ class ApiClient {
         const rawSong = chosenPool[Math.floor(Math.random() * chosenPool.length)] || SEED_SONGS[0];
         const song = ensureSongChart(rawSong);
 
-        // Par de cambios en 1 minuto adaptado al nivel de la clase del día
-        const pairPool = targetLesson.id <= 16
-            ? CURATED_CHANGE_PAIRS.filter((p) => p.level === 1)
-            : CURATED_CHANGE_PAIRS;
-        const oneMinutePair = pairPool[(targetLesson.id - 1) % pairPool.length] || CURATED_CHANGE_PAIRS[0];
+        // Par de cambios en 1 minuto solo cuando el alumno ya conoce esos acordes (nunca en Módulo 0)
+        const learnedPairs = getLearnedChangePairs(targetLesson.id);
+        let oneMinutePair = null;
+        if (learnedPairs.length > 0) {
+            const newestPairs = learnedPairs.filter((p) => p.minLesson === targetLesson.id);
+            oneMinutePair = newestPairs.length > 0
+                ? newestPairs[0]
+                : learnedPairs[(targetLesson.id - 1) % learnedPairs.length];
+        }
+
+        const warmupExercise = oneMinutePair
+            ? (targetLesson.id <= 16
+                ? 'Pulso de púa a 45° + 1 minuto de cambios limpios con dedos pivote'
+                : 'Araña cromática 1-2-3-4 en corcheas + 1 minuto de cambios limpios')
+            : 'Afinación + pulso de púa a 45° y dedos 1-2-3-4 lentos (sin acordes aún)';
 
         return {
             routine: {
@@ -591,12 +601,12 @@ class ApiClient {
                 blocks: [
                     {
                         id: 'warmup',
-                        title: '1. Calentamiento + SRS + Cambios 1-Min',
+                        title: oneMinutePair
+                            ? '1. Calentamiento + SRS + Cambios 1-Min'
+                            : '1. Calentamiento: Púa 45° y Sincronía',
                         minutes: warmupMin,
                         percentage: 20,
-                        exercise: targetLesson.id <= 16
-                            ? 'Pulso de púa a 45° + 1 minuto de cambios limpios con dedos pivote'
-                            : 'Araña cromática 1-2-3-4 en corcheas + 1 minuto de cambios limpios',
+                        exercise: warmupExercise,
                         one_minute_pair: oneMinutePair,
                         srs_items: due,
                     },

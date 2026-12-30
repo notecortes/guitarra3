@@ -5,7 +5,7 @@
  */
 
 import { TUNINGS, getStringFretMidi, freqToNoteInfo, midiToFreq } from '../../public_html/js/config/tunings.js';
-import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFingers, MINI_BARRE_VARIANTS, resolveChordDefinition } from '../../public_html/js/config/chords.js';
+import { CHORD_LIBRARY, getChordChromaTemplate, chordToFretNotes, findPivotFingers, getLearnedChangePairs, MINI_BARRE_VARIANTS, resolveChordDefinition } from '../../public_html/js/config/chords.js';
 import { detectPitchYin } from '../../public_html/js/dsp/pitch_yin.js';
 import { matchChordSpectrum } from '../../public_html/js/dsp/chord_hpcp.js';
 import { synthesizeKarplusSamples } from '../../public_html/js/audio/synth_guitar.js';
@@ -14,10 +14,11 @@ import { StemsMixer } from '../../public_html/js/audio/stems_mixer.js';
 import { computeSm2Schedule, calculateLevelFromXp, ensureSongChart } from '../../public_html/js/store/srs_engine.js';
 import { SEED_MODULES, SEED_LESSONS, SEED_SONGS, SEED_UNLOCK_MAP } from '../../public_html/js/store/catalog_seed.js';
 import { SEED_MODULES as INDEX_MODULES, SEED_LESSONS as INDEX_LESSONS } from '../../public_html/js/store/curriculum/index.js';
-import { ensureProLesson } from '../../public_html/js/store/api_client.js';
+import { ensureProLesson, apiClient } from '../../public_html/js/store/api_client.js';
 import { audioEngine } from '../../public_html/js/audio/audio_engine.js';
 import { REAL_STEMS_MANIFEST, REAL_STEMS_FILES, REAL_STEMS_COUNT, hasBuiltInSongStems, getBuiltInSongStems } from '../../public_html/js/config/real_stems_manifest.js';
 import { GUITAR_ANATOMY_PARTS, renderElectricGuitarSvg } from '../../public_html/js/ui/guitar_anatomy_widget.js';
+import { pickAnimationForLesson, getLessonVideoLinks, renderLessonChordsQuickVisual } from '../../public_html/js/ui/lesson_animator.js';
 
 /**
  * Aserción mínima sin dependencias externas.
@@ -359,6 +360,37 @@ export async function runAllTests() {
     assert(getBuiltInSongStems(34).urls.melody.includes('%C3%B1'), 'Años 80 (#34) debe codificar ñ en URL');
     assert(hasBuiltInSongStems(9999) === false && getBuiltInSongStems(9999) === null, 'Canción inexistente #9999 debe devolver null');
     details.push(`✓ Manifiesto de stems reales verificado (${REAL_STEMS_COUNT}/200 canciones, 5 pistas y codificación URL segura)`);
+
+    // 15. Auditoría pedagógica: prerrequisitos de desbloqueo, pares aprendidos y Rutina Día 1
+    const songById = new Map(SEED_SONGS.map((s) => [s.id, s]));
+    for (let lid = 1; lid <= 72; lid++) {
+        const sids = SEED_UNLOCK_MAP[String(lid)] || [];
+        for (const sid of sids) {
+            const s = songById.get(sid);
+            assert(s, `Canción #${sid} en SEED_UNLOCK_MAP[${lid}] no existe`);
+            if (lid <= 22) assert(s.capo_fret === 0, `Clase #${lid} no debe exigir Capo antes de L23 (${s.title})`);
+            if (lid <= 30) assert(!['Drop D', 'Drop C', 'C Standard', 'Open D'].includes(s.tuning), `Clase #${lid} no debe exigir ${s.tuning} antes de L31 (${s.title})`);
+            if (lid <= 16) assert(s.tuning !== 'Eb Standard', `Clase #${lid} no debe exigir Eb Standard (${s.title})`);
+            if (lid >= 57) assert(s.difficulty_level >= 1, `Clase #${lid} (M7–M8) no debe desbloquear Nivel 0 (${s.title})`);
+        }
+    }
+    assert(getLearnedChangePairs(1).length === 0, 'Módulo 0 (L1) no debe exigir cambios de acordes');
+    const l10Pairs = getLearnedChangePairs(10);
+    assert(l10Pairs.length === 2 && l10Pairs.every((p) => p.minLesson <= 10), 'L10 solo debe incluir pares de Em/Em7/Am');
+    const l37Pairs = getLearnedChangePairs(37);
+    assert(l37Pairs.some((p) => p.a === 'F' || p.b === 'F') && l37Pairs.some((p) => p.a === 'Bm' || p.b === 'Bm'), 'L37 debe incluir F y Bm');
+    const prevAuth = apiClient.backendAvailable;
+    apiClient.backendAvailable = false;
+    const day1Routine = await apiClient.generateRoutine(15, 'all');
+    apiClient.backendAvailable = prevAuth;
+    assert(day1Routine.routine.blocks[0].one_minute_pair === null, 'Rutina Día 1 (Clase 1) no debe mostrar One-Minute Changes de acordes');
+    assert(pickAnimationForLesson(2) === 'posture_thumb' && pickAnimationForLesson(3) === 'tuning_pegs', 'Clases #2 y #3 deben usar animaciones dedicadas de postura y afinación');
+    for (const lesson of SEED_LESSONS) {
+        const vLinks = getLessonVideoLinks(lesson);
+        assert(Array.isArray(vLinks) && vLinks.length === 2 && vLinks.every((v) => v.url.startsWith('https://www.youtube.com/results?search_query=')), `Clase #${lesson.id} debe incluir 2 enlaces válidos de vídeo`);
+    }
+    assert(renderLessonChordsQuickVisual(SEED_LESSONS[8]).includes('<svg'), 'Clase #9 debe mostrar diagramas SVG de acordes Em/Em7');
+    details.push('✓ Coherencia pedagógica y ayudas visuales verificadas (prerrequisitos, pares aprendidos, animaciones, vídeos ES/EN y diagramas)');
 
     return { passed: details.length, details };
 }

@@ -12,6 +12,7 @@ import { TablatureView } from './tablature_view.js';
 import { buildLessonPseudoSong } from './academy_view.js';
 import { renderChordDiagramSvg } from './changes_view.js';
 import { findPivotFingers } from '../config/chords.js';
+import { hasBuiltInSongStems } from '../config/real_stems_manifest.js';
 import { getStringFretMidi } from '../config/tunings.js';
 import { escapeHtml } from './html_utils.js';
 
@@ -175,12 +176,22 @@ export class RoutineView {
                     <div class="duration-pills">
                         ${langs.map((lg) => `<button type="button" class="btn btn-xs ${lg.id === this.langFilter ? 'btn-primary' : 'btn-ghost'}" data-lang="${lg.id}">${lg.label}</button>`).join('')}
                     </div>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btn-routine-tuner" title="Paso 0 profesional: afina siempre antes de practicar">🎯 Afinar Guitarra (30s)</button>
                     <button type="button" class="btn btn-accent-outline btn-xs" id="btn-regen-routine">↻ Otra Canción</button>
                 </div>
 
                 <div id="routine-plan-mount"></div>
             </section>
         `;
+
+        const tunerBtn = this.container.querySelector('#btn-routine-tuner');
+        if (tunerBtn) {
+            tunerBtn.addEventListener('click', () => {
+                if (this.hooks.onOpenTuner) {
+                    this.hooks.onOpenTuner(apiClient.currentUser?.preferred_tuning || 'Standard E');
+                }
+            });
+        }
 
         this.container.querySelectorAll('[data-dur]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -302,8 +313,11 @@ export class RoutineView {
             stageSong = activeBlock.song;
             loopBars = Math.min(16, stageSong.sync_notes_json?.total_bars || 16);
             initialSpeed = 80;
-            strumPattern = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'];
-            stageSubtitle = `${escapeHtml(stageSong.title)} (${escapeHtml(stageSong.artist)}) · Bucle de 16 compases al 80% con Bajo y Batería (${escapeHtml(stageSong.tuning)}).`;
+            const currentLid = lessonBlock.lesson?.id || 1;
+            strumPattern = currentLid < 15
+                ? []
+                : (currentLid < 19 ? ['D', 'D', 'D', 'D'] : ['D', '-', 'D', 'U', '-', 'U', 'D', 'U']);
+            stageSubtitle = `${escapeHtml(stageSong.title)} (${escapeHtml(stageSong.artist)}) · Bucle de 16 compases al 80% (${escapeHtml(stageSong.tuning)}).`;
         }
 
         const omcPair = activeBlock.id === 'warmup' ? activeBlock.one_minute_pair : null;
@@ -318,9 +332,12 @@ export class RoutineView {
                 <div class="routine-timer-controls">
                     <span class="timer-readout" id="routine-clock">${this.formatMmSs(this.remainingSec)}</span>
                     <button type="button" class="btn btn-secondary" id="btn-routine-timer">${this.timerId ? '⏸ Pausar Reloj' : '⏱ Iniciar Reloj'}</button>
-                    <button type="button" class="btn btn-primary" id="btn-routine-next">
-                        ${this.activeBlockIdx < 2 ? '✓ Completar Paso y Seguir →' : '★ Finalizar Entrenamiento (+XP)'}
-                    </button>
+                    ${activeBlock.id === 'lesson'
+                        ? `<button type="button" class="btn btn-secondary" id="btn-routine-practice-more" title="Registra la práctica de hoy pero repite esta clase mañana para consolidar (regla JustinGuitar)">🔁 Practiqué hoy (repetir mañana)</button>
+                           <button type="button" class="btn btn-primary" id="btn-routine-next">✓ ¡Dominada! Avanzar clase →</button>`
+                        : `<button type="button" class="btn btn-primary" id="btn-routine-next">
+                               ${this.activeBlockIdx < 2 ? '✓ Completar Paso y Seguir →' : '★ Finalizar Entrenamiento (+XP)'}
+                           </button>`}
                 </div>
             </div>
 
@@ -371,13 +388,20 @@ export class RoutineView {
                         <div class="diagram-box">${renderChordDiagramSvg(omcPair.b, leftHanded, omcPivots)}</div>
                     </div>
                 </article>
-            ` : ''}
+            ` : (activeBlock.id === 'warmup' ? `
+                <article class="card inline-omc-card">
+                    <span class="badge badge-accent">Módulo 0 · Sin Acordes Aún</span>
+                    <h3>Control de Púa a 45° + Silencio de Cuerdas</h3>
+                    <p class="muted">En tus primeras clases prioriza pulsar limpio, apoyar la muñeca con suavidad y apagar las cuerdas que no tocas. Los cambios de acordes en 1 minuto se activarán automáticamente al llegar a la Clase #9.</p>
+                </article>
+            ` : '')}
 
             <!-- Escenario Interactivo Integrado (sin salir de la rutina) -->
             <article class="card routine-stage-card">
                 <div class="panel-header-row">
                     <div>
                         <span class="badge badge-accent">${stageSong.bpm} BPM base · ${stageSong.tuning}</span>
+                        ${activeBlock.id === 'repertoire' && hasBuiltInSongStems(stageSong) ? `<span class="badge badge-stems">🎧 Stems Reales</span>` : ''}
                         <h3>${escapeHtml(stageSong.title)}</h3>
                         <p class="muted">${stageSubtitle}</p>
                     </div>
@@ -392,6 +416,7 @@ export class RoutineView {
                 <div class="transport-main-btns">
                     <button type="button" class="btn btn-primary" id="btn-stage-play">▶ Tocar Ahora con Banda</button>
                     <button type="button" class="btn btn-secondary" id="btn-stage-stop">■ Detener</button>
+                    ${activeBlock.id === 'repertoire' ? `<button type="button" class="btn btn-accent-outline btn-xs" id="btn-stage-band-mode">🥁 Modo Banda (Sin mi guitarra)</button>` : ''}
                     <div class="stage-speed-pills">
                         <button type="button" class="btn btn-xs ${initialSpeed <= 65 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="65" data-mute="0">65% Guía</button>
                         <button type="button" class="btn btn-xs ${initialSpeed === 85 ? 'btn-primary' : 'btn-secondary'}" data-spd-pill="85" data-mute="0">85% Fluidez</button>
@@ -454,7 +479,8 @@ export class RoutineView {
             });
         }
 
-        await audioEngine.loadSong(stageSong, 'standard');
+        const stageTier = activeBlock.id === 'repertoire' && (lessonBlock.lesson?.id || 1) <= 24 ? 'basic' : 'standard';
+        await audioEngine.loadSong(stageSong, stageTier);
         audioEngine.loopEnabled = true;
         audioEngine.loopStartBar = 1;
         audioEngine.loopEndBar = loopBars;
@@ -573,8 +599,25 @@ export class RoutineView {
             }
         });
 
+        const bandModeBtn = mount.querySelector('#btn-stage-band-mode');
+        if (bandModeBtn) {
+            bandModeBtn.addEventListener('click', () => {
+                const nextBand = !audioEngine.mixer.state.guitar.muted;
+                audioEngine.setBandMode(nextBand);
+                bandModeBtn.classList.toggle('active', nextBand);
+                bandModeBtn.textContent = nextBand ? '🥁 Modo Banda Activo ✓' : '🥁 Modo Banda (Sin mi guitarra)';
+            });
+        }
+
+        const practiceMoreBtn = mount.querySelector('#btn-routine-practice-more');
+        if (practiceMoreBtn) {
+            practiceMoreBtn.addEventListener('click', () => {
+                this.completeCurrentBlockAndAdvance(false);
+            });
+        }
+
         mount.querySelector('#btn-routine-next').addEventListener('click', () => {
-            this.completeCurrentBlockAndAdvance();
+            this.completeCurrentBlockAndAdvance(true);
         });
 
         const fullLessonBtn = mount.querySelector('#btn-open-full-lesson');
@@ -590,8 +633,10 @@ export class RoutineView {
 
     /**
      * Registra el progreso real del bloque completado y avanza al siguiente paso.
+     *
+     * @param {boolean} markMastered True para dar la clase por superada (90%); false para repetirla mañana (70% SRS).
      */
-    async completeCurrentBlockAndAdvance() {
+    async completeCurrentBlockAndAdvance(markMastered = true) {
         clearInterval(this.timerId);
         clearInterval(this.omcTimerId);
         this.timerId = null;
@@ -603,7 +648,7 @@ export class RoutineView {
 
         if (block.id === 'lesson' && block.lesson) {
             await apiClient.saveLessonProgress(block.lesson.id, {
-                accuracy: 88,
+                accuracy: markMastered ? 90 : 70,
                 duration_seconds: block.minutes * 60,
             }).catch(() => {});
         } else if (block.id === 'repertoire' && block.song) {

@@ -19,6 +19,8 @@ import {
     mountZeroBeginnerGuide,
     pickAnimationForLesson,
     renderLessonAnimationCard,
+    renderLessonChordsQuickVisual,
+    renderLessonVideoSupportBox,
     translateEventToPlainSpanish,
 } from './lesson_animator.js';
 import { mountGuitarAnatomyWidget } from './guitar_anatomy_widget.js';
@@ -172,6 +174,22 @@ export function buildLessonPseudoSong(lesson, preferredTuning = 'Standard E') {
     return { pseudoSong, totalBars, stages };
 }
 
+/**
+ * Ritmo orientativo realista (en semanas) por módulo inspirado en JustinGuitar y Fender Play
+ * para fomentar la consolidación antes de saltar de bloque.
+ */
+const MODULE_PACING_GUIDE = {
+    0: '1–2 sem',
+    1: '3–4 sem',
+    2: '4–6 sem',
+    3: '3–4 sem',
+    4: '4–8 sem',
+    5: '4–6 sem',
+    6: '4–6 sem',
+    7: '5–8 sem',
+    8: '6–8 sem',
+};
+
 export class AcademyView {
     /**
      * Inicializa la vista de Academia Curricular.
@@ -189,6 +207,8 @@ export class AcademyView {
         this.activeStageIdx = 0;
         this.stageLoopsCompleted = [0, 0, 0];
         this.lessonOpenedAtMs = 0;
+        this.stepDemoTimerId = null;
+        this.stepDemoIdx = 0;
     }
 
     /**
@@ -210,6 +230,7 @@ export class AcademyView {
      * Detiene audio, micrófono y modos temporales al salir de la clase.
      */
     unmount() {
+        this.stopStepDemo();
         audioEngine.stop();
         audioEngine.waitModeEnabled = false;
         audioEngine.setCoachDropOut(false);
@@ -258,6 +279,7 @@ export class AcademyView {
                                 <span class="badge">${nextRecommended.difficulty_tag || 'Principiante'} · ${nextRecommended.duration_min || 15} min</span>
                                 <h2>Clase #${nextRecommended.order_index}: ${nextRecommended.title}</h2>
                                 <p class="muted">${nextRecommended.objective || 'Domina la técnica paso a paso en 3 velocidades con banda real.'}</p>
+                                <p class="muted"><strong>Regla profesional:</strong> dedica 15–30 min/día y repite cada clase 2–4 días hasta tocarla limpia al 85–100% antes de darla por dominada.</p>
                             </div>
                             <button type="button" class="btn btn-primary" data-lesson-id="${nextRecommended.id}">
                                 ▶ Empezar Clase #${nextRecommended.order_index} (${nextRecommended.bpm_default} BPM)
@@ -295,6 +317,7 @@ export class AcademyView {
                                     <div>
                                         <span class="badge badge-accent">Módulo ${m.level}</span>
                                         <span class="badge">${m.badge_name}</span>
+                                        <span class="badge" title="Tiempo recomendado para consolidar este módulo practicando 15-30 min/día">⏳ ${MODULE_PACING_GUIDE[m.level] || '3–4 sem'}</span>
                                         <span class="badge ${modDone === m.lessons.length ? 'badge-success' : ''}">${modDone}/${m.lessons.length} clases</span>
                                         <h3>${m.title}</h3>
                                         <p class="muted">${m.description}</p>
@@ -407,14 +430,28 @@ export class AcademyView {
                     </div>
                     <div id="lesson-inline-help-mount" class="hidden"></div>
 
+                    <div class="quick-start-strip" id="lesson-quick-start">
+                        <div class="quick-start-points">
+                            <span class="badge badge-accent">⚡ En 30 segundos</span>
+                            <p><strong>🎯 Hoy lograrás:</strong> ${lesson.objective || 'Tocar un ejercicio corto y limpio con banda.'}</p>
+                            ${proTrick ? `<p><strong>💡 Único truco clave:</strong> ${proTrick.title} — ${proTrick.body}</p>` : ''}
+                        </div>
+                        <div class="quick-start-actions">
+                            <button type="button" class="btn btn-primary btn-xs" id="btn-jump-trainer">▶ Ir directo a practicar</button>
+                            <button type="button" class="btn btn-secondary btn-xs" id="btn-jump-step-demo">🐢 Ver demo nota a nota</button>
+                        </div>
+                    </div>
+
                     <div class="lesson-explain-grid">
-                        <div class="markdown-body">${renderSafeMarkdown(lesson.theory_md)}</div>
                         <div class="lesson-visual-col">
                             ${renderLessonAnimationCard(animScene)}
-
+                            ${renderLessonChordsQuickVisual(lesson, Boolean(user.left_handed_mode))}
+                            ${renderLessonVideoSupportBox(lesson)}
+                        </div>
+                        <div class="lesson-visual-col">
                             ${stepPlan.length > 0 ? `
                                 <div class="lesson-tasks-box" id="lesson-step-plan-box">
-                                    <h4>⏱️ Plan de Sesión de ${lesson.duration_min || 15} min (marca al completar)</h4>
+                                    <h4>⏱️ Plan rápido de ${lesson.duration_min || 15} min (marca al completar)</h4>
                                     <div class="lesson-tasks-list">
                                         ${stepPlan.map((st, idx) => `
                                             <label class="lesson-task-item">
@@ -445,6 +482,11 @@ export class AcademyView {
                                     </div>
                                 </details>
                             ` : ''}
+
+                            <details class="theory-deep-box" id="lesson-theory-details">
+                                <summary>📖 Leer explicación detallada paso a paso (opcional · 2 min)</summary>
+                                <div class="markdown-body">${renderSafeMarkdown(lesson.theory_md)}</div>
+                            </details>
                         </div>
                     </div>
                 </article>
@@ -505,6 +547,16 @@ export class AcademyView {
                             <p>${proTrick.body}</p>
                         </div>
                     ` : ''}
+
+                    <div class="step-demo-bar" id="lesson-step-demo-bar">
+                        <span class="badge badge-accent">🐢 Demo Lenta Paso a Paso (sin prisas)</span>
+                        <div class="step-demo-controls">
+                            <button type="button" class="btn btn-xs btn-secondary" id="btn-step-prev">⏮ Anterior</button>
+                            <button type="button" class="btn btn-xs btn-primary" id="btn-step-auto">🐢 Auto-Demo Lenta</button>
+                            <button type="button" class="btn btn-xs btn-secondary" id="btn-step-next">⏭ Siguiente nota</button>
+                        </div>
+                        <span class="muted" id="lbl-step-progress">Sin presión de tiempo</span>
+                    </div>
 
                     <div class="live-translator-banner" id="lesson-live-translator">
                         👉 Pulsa <strong>▶ Practicar Fase</strong> o haz clic en cualquier traste del mástil para ver aquí en español qué cuerda y dedo toca en cada instante.
@@ -706,6 +758,7 @@ export class AcademyView {
 
         const playBtn = this.container.querySelector('#btn-lesson-play');
         playBtn.addEventListener('click', async () => {
+            this.stopStepDemo();
             if (audioEngine.isPlaying) {
                 audioEngine.pause();
                 playBtn.textContent = '▶ Practicar Fase';
@@ -716,10 +769,58 @@ export class AcademyView {
         });
 
         this.container.querySelector('#btn-lesson-stop').addEventListener('click', () => {
+            this.stopStepDemo();
             audioEngine.stop();
             playBtn.textContent = '▶ Practicar Fase';
             drawStatic();
         });
+
+        // Demo Lenta Paso a Paso (sin presión de metrónomo)
+        const stepPrevBtn = this.container.querySelector('#btn-step-prev');
+        const stepNextBtn = this.container.querySelector('#btn-step-next');
+        const stepAutoBtn = this.container.querySelector('#btn-step-auto');
+        if (stepPrevBtn) {
+            stepPrevBtn.addEventListener('click', async () => {
+                this.stopStepDemo();
+                await this.showExerciseStep(this.stepDemoIdx - 1, true, pseudoSong.tuning);
+            });
+        }
+        if (stepNextBtn) {
+            stepNextBtn.addEventListener('click', async () => {
+                this.stopStepDemo();
+                await this.showExerciseStep(this.stepDemoIdx + 1, true, pseudoSong.tuning);
+            });
+        }
+        if (stepAutoBtn) {
+            stepAutoBtn.addEventListener('click', async () => {
+                if (this.stepDemoTimerId) {
+                    this.stopStepDemo();
+                    return;
+                }
+                audioEngine.pause();
+                playBtn.textContent = '▶ Practicar Fase';
+                stepAutoBtn.textContent = '⏸ Parar Demo';
+                stepAutoBtn.classList.add('active');
+                await this.showExerciseStep(this.stepDemoIdx, true, pseudoSong.tuning);
+                this.stepDemoTimerId = setInterval(() => {
+                    this.showExerciseStep(this.stepDemoIdx + 1, true, pseudoSong.tuning);
+                }, 1400);
+            });
+        }
+
+        const jumpTrainerBtn = this.container.querySelector('#btn-jump-trainer');
+        if (jumpTrainerBtn) {
+            jumpTrainerBtn.addEventListener('click', () => {
+                this.container.querySelector('.lesson-trainer-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+        const jumpStepDemoBtn = this.container.querySelector('#btn-jump-step-demo');
+        if (jumpStepDemoBtn) {
+            jumpStepDemoBtn.addEventListener('click', () => {
+                this.container.querySelector('#lesson-step-demo-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (!this.stepDemoTimerId && stepAutoBtn) stepAutoBtn.click();
+            });
+        }
 
         this.container.querySelectorAll('[data-stage-idx]').forEach((btn) => {
             btn.addEventListener('click', () => applyStage(Number(btn.dataset.stageIdx)));
@@ -800,6 +901,86 @@ export class AcademyView {
                 if (this.hooks.onOpenSong) this.hooks.onOpenSong(Number(btn.dataset.openSong));
             });
         });
+    }
+
+    /**
+     * Detiene el temporizador de la Auto-Demo Lenta y restablece el botón visual.
+     */
+    stopStepDemo() {
+        if (this.stepDemoTimerId) {
+            clearInterval(this.stepDemoTimerId);
+            this.stepDemoTimerId = null;
+        }
+        const autoBtn = this.container.querySelector('#btn-step-auto');
+        if (autoBtn) {
+            autoBtn.textContent = '🐢 Auto-Demo Lenta';
+            autoBtn.classList.remove('active');
+        }
+    }
+
+    /**
+     * Muestra y hace sonar un único paso (nota o acorde) del ejercicio actual sin presión de tempo.
+     *
+     * @param {number} stepIndex Índice del evento en audioEngine.getActiveEvents().
+     * @param {boolean} playSound True para reproducir la nota/acorde en guitarra sintetizada.
+     * @param {string} tuning Afinación activa del ejercicio.
+     */
+    async showExerciseStep(stepIndex, playSound = true, tuning = 'Standard E') {
+        const events = audioEngine.getActiveEvents();
+        if (!events || events.length === 0) return;
+
+        audioEngine.pause();
+        const playBtn = this.container.querySelector('#btn-lesson-play');
+        if (playBtn) playBtn.textContent = '▶ Practicar Fase';
+
+        const total = events.length;
+        this.stepDemoIdx = ((stepIndex % total) + total) % total;
+        const ev = events[this.stepDemoIdx];
+        audioEngine.currentBeat = ev.startBeat;
+
+        const strumPattern = this.activeLesson?.strum_pattern || this.activeLesson?.fretboard_json?.strum_pattern || [];
+        const totalBars = Math.ceil(audioEngine.totalBeats / Math.max(1, audioEngine.beatsPerBar));
+        const frame = {
+            currentBeat: ev.startBeat,
+            beatDurationSec: audioEngine.getBeatDurationSec(),
+            beatsPerBar: audioEngine.beatsPerBar,
+            totalBeats: audioEngine.totalBeats,
+            events,
+            strumPattern,
+            loopEnabled: true,
+            loopStartBar: 1,
+            loopEndBar: totalBars,
+            isWaiting: false,
+            waitingEvent: null,
+        };
+        if (this.fretboard) this.fretboard.renderFrame(frame);
+        if (this.tablature) this.tablature.renderFrame(frame);
+
+        const translatorEl = this.container.querySelector('#lesson-live-translator');
+        if (translatorEl) {
+            translatorEl.textContent = `Paso ${this.stepDemoIdx + 1}/${total} · ${translateEventToPlainSpanish(ev)}`;
+        }
+        const progressEl = this.container.querySelector('#lbl-step-progress');
+        if (progressEl) {
+            progressEl.textContent = `Paso ${this.stepDemoIdx + 1} / ${total} · Sin presión de tiempo`;
+        }
+        const pendulumBarEl = this.container.querySelector('#lesson-pendulum-bar');
+        updatePendulumStrummingBarDom(pendulumBarEl, ev.startBeat, audioEngine.beatsPerBar, strumPattern.length);
+
+        if (playSound && ev.notes && ev.notes.length > 0) {
+            await audioEngine.ensureContext(true);
+            const now = audioEngine.ctx.currentTime + 0.01;
+            const notesWithMidi = ev.notes.map((n) => ({
+                midi: getStringFretMidi(n.string, n.fret, tuning, 0, 0),
+                string: n.string,
+                tech: n.tech || 'normal',
+            }));
+            if (notesWithMidi.length > 1) {
+                audioEngine.guitarSynth.triggerChordStrum(notesWithMidi, now, 1.15, ev.strum || 'D', audioEngine.a4Hz);
+            } else {
+                audioEngine.guitarSynth.triggerNote(notesWithMidi[0].midi, now, 1.0, notesWithMidi[0].tech, audioEngine.a4Hz);
+            }
+        }
     }
 
     /**

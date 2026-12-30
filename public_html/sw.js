@@ -4,7 +4,7 @@
  * con respaldo en caché para uso completamente offline.
  */
 
-const CACHE_NAME = 'guitarlab-shell-v13';
+const CACHE_NAME = 'guitarlab-shell-v15';
 const SHELL_ASSETS = [
     './',
     './index.html',

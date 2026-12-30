@@ -1220,6 +1220,107 @@ select {
 .anim-palm-rest { animation: pulseOk 1.8s ease-in-out infinite; }
 .anim-slide-box { animation: slideBox 2.4s ease-in-out infinite; }
 .anim-bend-push { animation: bendPush 2.2s ease-in-out infinite; }
+@keyframes tunerNeedle {
+    0%, 100% { transform: translateX(-52px); }
+    45%, 65% { transform: translateX(0px); }
+    85% { transform: translateX(26px); }
+}
+.anim-tuner-needle { animation: tunerNeedle 3.2s ease-in-out infinite; }
+
+.quick-start-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.8rem 1rem;
+    margin: 0.75rem 0 0.95rem;
+}
+
+.quick-start-points p {
+    margin: 0.3rem 0 0;
+    font-size: 0.92rem;
+}
+
+.quick-start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.lesson-chords-strip,
+.lesson-video-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.85rem;
+}
+
+.lesson-chords-strip h4 {
+    margin: 0 0 0.55rem;
+    font-size: 0.92rem;
+}
+
+.lesson-chords-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.lesson-video-box p {
+    margin: 0.25rem 0 0.55rem;
+    font-size: 0.82rem;
+}
+
+.lesson-video-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.lesson-video-link {
+    text-decoration: none;
+}
+
+.theory-deep-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.85rem;
+}
+
+.theory-deep-box summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent-primary);
+}
+
+.theory-deep-box[open] .markdown-body {
+    margin-top: 0.7rem;
+}
+
+.step-demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.65rem;
+}
+
+.step-demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
 
 /* ============================================================================
    v4 Fase 1: Tarjeta El Truco Clave, Troubleshooting, Criterio de Superación,

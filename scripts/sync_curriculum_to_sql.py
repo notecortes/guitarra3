@@ -24,11 +24,11 @@ PHASE2_COMPLETED_MAX_LESSON = 72
 # Mapeo curado (2 a 4 canciones reales del catálogo de 200 canciones) para las 72 clases
 CURATED_PHASE2_UNLOCKS = {
     # Módulo 0 — Primer Contacto Eléctrico (Clases 1–8)
-    1: ["Psycho Killer", "Turnedo", "Highway to Hell"],
+    1: ["Psycho Killer", "Turnedo"],
     2: ["La Tormenta de Arena", "Fluorescent Adolescent"],
     3: ["Copenhague (Intro/Base)", "Wish You Were Here", "Qué Bien"],
-    4: ["We Will Rock You", "Wild Thing", "Cayetano"],
-    5: ["Brain Stew", "Breaking the Law", "Emborracharme"],
+    4: ["We Will Rock You", "Wild Thing"],
+    5: ["Emborracharme", "Breaking the Law"],
     6: ["Seven Nation Army", "Iron Man", "Club Foot"],
     7: ["Smoke on the Water", "Come As You Are", "Do I Wanna Know?"],
     8: ["Seven Nation Army", "Smoke on the Water", "Come As You Are", "Are You Gonna Be My Girl (Riff)"],
@@ -37,18 +37,18 @@ CURATED_PHASE2_UNLOCKS = {
     9: ["Zombie", "Valiente"],
     10: ["Turnedo", "505"],
     11: ["La Chica de Ayer", "Live Forever", "Mi Realidad"],
-    12: ["Wild Thing", "Boys Don't Cry"],
+    12: ["Wild Thing", "Disco 2000"],
     13: ["Back in Black", "Highway to Hell", "El Roce de tu Cuerpo"],
     14: ["Años 80", "High and Dry", "A Mí Me Gusta"],
-    15: ["We Will Rock You", "Knockin' on Heaven's Door", "Yellow"],
-    16: ["La Chica de Ayer", "Knockin' on Heaven's Door", "Soldadito Marinero", "Champagne Supernova"],
+    15: ["We Will Rock You", "Yellow"],
+    16: ["La Chica de Ayer", "A Mí Me Gusta", "Live Forever"],
 
     # Módulo 2 — Mano Péndulo, Ritmo Indie y Acordes Esenciales (Clases 17–24)
     17: ["Años 80", "Dakota"],
     18: ["Mardy Bum", "Chelsea Dagger"],
     19: ["505", "Copacabana"],
     20: ["La Chica de Ayer", "Californication"],
-    21: ["Wonderwall", "Soldadito Marinero"],
+    21: ["Soldadito Marinero", "Live Forever"],
     22: ["Cualquier Otra Parte", "Fake Plastic Trees"],
     23: ["Naive", "Wonderwall"],
     24: ["La Mujer de Verde", "Wonderwall", "Soldadito Marinero"],
@@ -67,7 +67,7 @@ CURATED_PHASE2_UNLOCKS = {
     33: ["Fake Plastic Trees", "Fix You"],
     34: ["Californication", "Allí Donde Solíamos Gritar"],
     35: ["La Mujer de Verde", "1999"],
-    36: ["Creep", "Last Nite"],
+    36: ["Creep", "Last Nite", "Don't Look Back in Anger (Rítmica)"],
     37: ["Standby", "Entre Dos Tierras"],
     38: ["Hotel California", "La Salvación"],
     39: ["The Pretender", "Common People"],
@@ -101,7 +101,7 @@ CURATED_PHASE2_UNLOCKS = {
     61: ["Nothing Else Matters", "Un Buen Día"],
     62: ["Sweet Child O' Mine", "Consejo de Sabios"],
     63: ["How Soon Is Now?", "Segundo Premio"],
-    64: ["Años 80", "R U Mine? (Versión básica)", "Nothing Else Matters"],
+    64: ["Nothing Else Matters", "Sweet Child O' Mine", "Can't Stop"],
 
     # Módulo 8 — Dominio Eléctrico y Repertorio Avanzado (Clases 65–72)
     65: ["Under the Bridge", "There Is a Light That Never Goes Out"],
@@ -170,22 +170,48 @@ def build_unlock_map(songs):
                 covered.add(sid)
         assert 2 <= len(unlock[str(lid)]) <= 4, f"Clase #{lid} debe tener entre 2 y 4 canciones base"
 
-    # Distribuir el resto de canciones respetando estrictamente dificultad por módulo y tope de 4 por clase
+    # Distribuir el resto de canciones respetando dificultad, afinación, capo y BPM
     level_ranges = {
-        0: list(range(1, 17)),   # M0–M1
-        1: list(range(9, 33)),   # M1–M3
-        2: list(range(25, 49)),  # M3–M5
-        3: list(range(41, 57)),  # M5–M6
+        0: list(range(1, 33)),   # M0–M3 (nunca en M7–M8)
+        1: list(range(9, 49)),   # M1–M5
+        2: list(range(25, 57)),  # M3–M6
+        3: list(range(41, 69)),  # M5–M8
         4: list(range(57, 73)),  # M7–M8
     }
+
+    def is_valid_lesson_for_song(song, lid):
+        tuning = song["tuning"]
+        capo = song["capo_fret"]
+        lvl = song["difficulty_level"]
+        bpm = song["bpm"]
+        if capo > 0 and lid < 23:
+            return False
+        if tuning in ("Drop D", "Drop C", "C Standard", "Open D") and lid < 31:
+            return False
+        if tuning in ("Eb Standard", "D Standard") and lid < 25:
+            return False
+        if lvl == 0 and lid > 56:
+            return False
+        if lvl <= 1 and bpm >= 145 and lid < 17:
+            return False
+        return True
+
     uncovered = sorted(
         [s for s in songs if s["id"] not in covered],
         key=lambda x: (-x["difficulty_level"], x["id"]),
     )
     for s in uncovered:
         lvl = s["difficulty_level"]
-        preferred = [x for x in level_ranges.get(lvl, list(range(1, 73))) if len(unlock[str(x)]) < 4]
-        assert preferred, f"Sin hueco (<4 canciones) en rango nivel {lvl} para asignar canción #{s['id']} ({s['title']})"
+        preferred = [
+            x for x in level_ranges.get(lvl, list(range(1, 73)))
+            if len(unlock[str(x)]) < 4 and is_valid_lesson_for_song(s, x)
+        ]
+        if not preferred:
+            preferred = [
+                x for x in range(1, 73)
+                if len(unlock[str(x)]) < 4 and is_valid_lesson_for_song(s, x)
+            ]
+        assert preferred, f"Sin hueco (<4 canciones) válido para asignar canción #{s['id']} ({s['title']}, {s['tuning']}, capo {s['capo_fret']})"
         target = sorted(preferred, key=lambda x: (len(unlock[str(x)]), x))[0]
         unlock[str(target)].append(s["id"])
         covered.add(s["id"])
@@ -196,13 +222,21 @@ def build_unlock_map(songs):
         count = len(unlock[str(i)])
         assert 2 <= count <= 4, f"Clase #{i} tiene {count} canciones (debe estar entre 2 y 4)"
         for sid in unlock[str(i)]:
-            slvl = by_id[sid]["difficulty_level"]
+            s = by_id[sid]
+            slvl = s["difficulty_level"]
             if i <= 16:
-                assert slvl <= 1, f"Clase #{i} (M0–M1) no debe desbloquear canción Nivel {slvl}: {by_id[sid]['title']}"
+                assert slvl <= 1, f"Clase #{i} (M0–M1) no debe desbloquear canción Nivel {slvl}: {s['title']}"
+                assert s["tuning"] != "Eb Standard", f"Clase #{i} (M0–M1) no debe desbloquear Eb Standard: {s['title']}"
             elif i <= 32:
-                assert slvl <= 2, f"Clase #{i} (M2–M3) no debe desbloquear canción Nivel {slvl}: {by_id[sid]['title']}"
+                assert slvl <= 2, f"Clase #{i} (M2–M3) no debe desbloquear canción Nivel {slvl}: {s['title']}"
             elif i <= 56:
-                assert slvl <= 3, f"Clase #{i} (M4–M6) no debe desbloquear canción Nivel {slvl}: {by_id[sid]['title']}"
+                assert slvl <= 3, f"Clase #{i} (M4–M6) no debe desbloquear canción Nivel {slvl}: {s['title']}"
+            if i <= 22:
+                assert s["capo_fret"] == 0, f"Clase #{i} no debe desbloquear canción con Capo antes de L23: {s['title']}"
+            if i <= 30:
+                assert s["tuning"] not in ("Drop D", "Drop C", "C Standard", "Open D"), f"Clase #{i} no debe desbloquear afinación alternativa {s['tuning']} antes de L31: {s['title']}"
+            if i >= 57:
+                assert slvl >= 1, f"Clase #{i} (M7–M8) no debe desbloquear canción Nivel 0: {s['title']}"
     return unlock
 
 

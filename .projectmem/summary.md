@@ -12,6 +12,8 @@ Replace this placeholder with a concise description of what this project does, w
 - Modularize v4 curriculum into 9 independent ESM files (mod_00.js..mod_08.js, 72 v3 lessons) re-exported via catalog_seed.js with guitar_anatomy_widget.js and sw.js v8 [public_html/js/store/curriculum/index.js]
 - Auto-load 5 real MP3 stems from public_html/canciones/ via generated real_stems_manifest.js (193/200 songs), LRU cache (2 songs), sw.js bypass for /canciones/, and .gitignore exclusion. [public_html/js/config/real_stems_manifest.js:1]
 - Replaced 6 misattributed/non-existent catalog songs (#39 Robe, #79 Estopa, #194 Supersubmarina En mis venas, #197 Shinova Te Debo Una Canción, #198 Nothing But Thieves Amsterdam, #199 Sexy Zebras Tonterías), added F# chord and dedicated arrangements, fixed lessons 14/46/48, synced MySQL, and... [sql/02_seed_songs.sql:54]
+- Enforced strict pedagogical prerequisites across 72 lessons and 200 songs (no Capo before L23, no Drop/C/Open D before L31, no Eb Standard in M0-M1, no Level 0 songs in M7-M8), gated One-Minute Changes to learned chords via getLearnedChangePairs(), added Step 0 tuner, consolidation buttons... [scripts/sync_curriculum_to_sql.py:160]
+- Simplified lesson view for zero beginners: added 30s quick-start strip, folded theory into <details>, added posture_thumb and tuning_pegs SVG animations, chord diagram strip, curated YouTube ES/EN links, and interactive step-by-step slow demo with sound. [public_html/js/ui/academy_view.js:390]
 
 ## Notes
 - Phase 2 Mod 0-1 (lessons 1..16) deep content authored directly in mod_00.js and mod_01.js; run scripts/sync_curriculum_to_sql.py after each Phase 2 batch to sync catalog_seed.js and sql/03_seed_curriculum.sql without overwriting authored modules [scripts/sync_curriculum_to_sql.py]
@@ -21,28 +23,29 @@ Replace this placeholder with a concise description of what this project does, w
 - Upgraded studio band engine: preRenderDrumKit (12 normalized 44.1kHz OfflineAudioContext samples, hi-hat choke, stereo kit panning, +-4ms human timing, section dynamics/fills), Precision/Jazz Bass model (15ms attack, dynamic LP, muted/slide), 5-channel stereo StemsMixer (HPF 35Hz, glue comp... [public_html/js/audio/synth_rhythm.js:1]
 - Implemented Section 2 v3 16-step grid engine for 20 flagship EN/ES songs (grid_compiler.js, en_batch_1.js, en_batch_2.js, es_batch_1.js, es_batch_2.js, index.js) with exact drum_events, bass riffs, guitar riffs/strums/arpeggios, vocal guide melody_events, AudioEngine drum_events scheduler... [public_html/js/config/songs/grid_compiler.js:1]
 - New feature: feat: add auto-load support for real built-in mp3 stems and audio cache [public_html/css/components.css]
+- New feature: feat: simplify academy lesson UI for zero beginners with quick-start, SVGs, and audio demo
 
 ## Key files
 - `sw.js`
 - `catalog_seed.js`
+- `scripts/sync_curriculum_to_sql.py`
 - `sql/03_seed_curriculum.sql`
-- `guitar_anatomy_widget.js`
 - `public_html/js/store/curriculum/index.js`
 - `mod_00.js..mod_08.js`
-- `scripts/sync_curriculum_to_sql.py`
+- `guitar_anatomy_widget.js`
 - `player_view.js`
 - `public_html/js/config/real_stems_manifest.js`
 - `mod_01.js`
 - `mod_00.js`
 - `03_seed_curriculum.sql`
-- `sync_curriculum_to_sql.py`
 - `REBUILD_SPEC.md`
+- `sync_curriculum_to_sql.py`
 - `lesson_animator.js`
 - `public_html/api/controllers/Mp3JobsController.php`
-- `public_html/js/audio/synth_rhythm.js`
 - `audio_engine.js`
 - `song_arrangements.js`
-- `es_batch_1.js`
+- `public_html/js/audio/synth_rhythm.js`
+- `index.js`
 
 ## Open questions
 - None logged yet.

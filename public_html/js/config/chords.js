@@ -64,16 +64,31 @@ export const MINI_BARRE_VARIANTS = {
 };
 
 export const CURATED_CHANGE_PAIRS = [
-    { a: 'Em', b: 'Am', level: 1, hint: 'Mantén la forma compacta de dedos 2 y 3 bajando una cuerda.' },
-    { a: 'G', b: 'D', level: 1, hint: 'El dedo 3 (anular) en la cuerda 2 traste 3 puede servir de referencia.' },
-    { a: 'C', b: 'G', level: 1, hint: 'Mueve los dedos 2 y 3 en bloque de cuerdas 4-5 a cuerdas 5-6.' },
-    { a: 'D', b: 'A', level: 1, hint: 'El dedo 1 (índice) permanece cerca de la cuerda 3 traste 2 como pivote.' },
-    { a: 'Am', b: 'C', level: 1, hint: 'Solo mueve el dedo 3 (anular) del traste 2 cuerda 3 al traste 3 cuerda 5.' },
-    { a: 'E', b: 'A', level: 1, hint: 'Desplaza el conjunto un bloque hacia cuerdas más agudas.' },
-    { a: 'F', b: 'C', level: 2, hint: 'Coloca primero la cejilla de F y aprovecha el anular como guía hacia C.' },
-    { a: 'Bm', b: 'G', level: 2, hint: 'Prepara el índice en traste 2 antes de apoyar el resto de dedos de Bm.' },
-    { a: 'Cadd9', b: 'G', level: 2, hint: 'Los dedos 3 y 4 quedan anclados en trastes 3 de cuerdas 1 y 2.' },
+    { a: 'Em', b: 'Em7', level: 1, minLesson: 9, hint: 'Mantén dedos 1-2 en Em y apoya dedos 3-4 en traste 3.' },
+    { a: 'Em', b: 'Am', level: 1, minLesson: 10, hint: 'Mantén la forma compacta de dedos 2 y 3 bajando una cuerda.' },
+    { a: 'Em', b: 'D', level: 1, minLesson: 11, hint: 'Usa el índice en cuerda 3 traste 2 como guía hacia Re.' },
+    { a: 'D', b: 'A', level: 1, minLesson: 12, hint: 'El dedo 1 (índice) permanece cerca de la cuerda 3 traste 2 como pivote.' },
+    { a: 'E', b: 'A', level: 1, minLesson: 13, hint: 'Desplaza el conjunto un bloque hacia cuerdas más agudas.' },
+    { a: 'Am', b: 'C', level: 1, minLesson: 20, hint: 'Solo mueve el dedo 3 (anular) del traste 2 cuerda 3 al traste 3 cuerda 5.' },
+    { a: 'C', b: 'G', level: 1, minLesson: 21, hint: 'Mueve los dedos 2 y 3 en bloque de cuerdas 4-5 a cuerdas 5-6.' },
+    { a: 'G', b: 'D', level: 1, minLesson: 21, hint: 'El dedo 3 (anular) en la cuerda 2 traste 3 puede servir de referencia.' },
+    { a: 'Cadd9', b: 'G', level: 2, minLesson: 21, hint: 'Los dedos 3 y 4 quedan anclados en trastes 3 de cuerdas 1 y 2.' },
+    { a: 'F', b: 'C', level: 2, minLesson: 35, hint: 'Coloca primero la cejilla de F y aprovecha el anular como guía hacia C.' },
+    { a: 'Bm', b: 'G', level: 2, minLesson: 37, hint: 'Prepara el índice en traste 2 antes de apoyar el resto de dedos de Bm.' },
 ];
+
+/**
+ * Devuelve únicamente los pares de cambios cuyos acordes ya se enseñaron hasta la clase indicada.
+ * En Módulo 0 (clases 1–8) devuelve [] porque aún no se estudian acordes.
+ *
+ * @param {number} lessonId ID de la clase actual (1..72).
+ * @returns {Array<object>} Pares desbloqueados pedagógicamente.
+ */
+export function getLearnedChangePairs(lessonId) {
+    const id = Number(lessonId) || 1;
+    if (id < 9) return [];
+    return CURATED_CHANGE_PAIRS.filter((pair) => pair.minLesson <= id);
+}
 
 /**
  * Resuelve la definición de un acorde por su nombre estándar (ej. "F") o por su variante

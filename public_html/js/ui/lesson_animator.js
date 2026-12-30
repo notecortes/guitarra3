@@ -7,6 +7,9 @@
  */
 
 import { mountGuitarAnatomyWidget } from './guitar_anatomy_widget.js';
+import { renderChordDiagramSvg } from './changes_view.js';
+import { CHORD_LIBRARY } from '../config/chords.js';
+import { escapeHtml } from './html_utils.js';
 
 const STRING_DESCRIPTIONS = {
     1: '1ª cuerda (la más fina, abajo en tu guitarra)',
@@ -84,7 +87,9 @@ export function translateEventToPlainSpanish(ev) {
 export function pickAnimationForLesson(lessonId) {
     const id = Number(lessonId) || 1;
     if (id === 1 || id === 4 || id === 41) return 'pick_45';
-    if (id === 2 || id === 5) return 'fret_pressure';
+    if (id === 2) return 'posture_thumb';
+    if (id === 3) return 'tuning_pegs';
+    if (id === 5) return 'fret_pressure';
     if (id === 7 || id === 29 || id === 30 || id === 60) return 'palm_mute';
     if (id <= 8) return 'tab_decoder';
     if (id >= 9 && id <= 14) return 'pivot_fingers';
@@ -130,6 +135,45 @@ export function renderLessonAnimationCard(scene) {
                     <path d="M 110 52 L 110 124" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3"/>
                     <polygon points="104,120 116,120 110,132" fill="#38bdf8"/>
                     <text x="26" y="142" fill="#94a3b8" font-size="11">1. Sujeta entre pulgar e índice doblado · 2. Solo asoma la puntita (3-4 mm)</text>
+                </svg>
+            `,
+        },
+        posture_thumb: {
+            title: 'Animación: Postura sin dolor y posición del pulgar detrás del mástil',
+            caption: 'Apoya la yema del pulgar en el centro trasero del mástil (nunca lo asomes apretando como pinza). Así tus dedos caen arqueados y no apagan cuerdas vecinas.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación postura del pulgar detrás del mástil">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#4ade80" font-size="12" font-weight="800">✓ Pulgar en el centro (dedos sueltos)</text>
+                    <text x="235" y="24" fill="#fca5a5" font-size="11" font-weight="800">✕ Pinza por arriba (dolor)</text>
+                    <rect x="65" y="54" width="60" height="58" rx="22" fill="#3a2b22" stroke="#94a3b8" stroke-width="2"/>
+                    <circle cx="95" cy="116" r="11" fill="#22c55e" class="anim-pulse-ok"/>
+                    <text x="95" y="120" text-anchor="middle" fill="#052e16" font-size="9" font-weight="900">P</text>
+                    <path d="M 80 56 Q 95 28 112 52" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="275" y="54" width="60" height="58" rx="22" fill="#3a2b22" stroke="#94a3b8" stroke-width="2"/>
+                    <circle cx="290" cy="48" r="11" fill="#ef4444"/>
+                    <text x="290" y="52" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">P</text>
+                    <path d="M 282 70 Q 305 64 328 70" fill="none" stroke="#f87171" stroke-width="3.5" stroke-dasharray="4 2"/>
+                    <text x="22" y="143" fill="#94a3b8" font-size="11">Hombros relajados · Guitarra apoyada en muslo · Codo izquierdo pegado al costado.</text>
+                </svg>
+            `,
+        },
+        tuning_pegs: {
+            title: 'Animación: Afinar sin miedo a romper cuerdas (E - A - D - G - B - e)',
+            caption: 'Ve siempre de grave a agudo acercando la aguja al centro verde. Regla de oro: si te pasas o dudas, afloja un poco y vuelve a subir despacio.',
+            svg: `
+                <svg viewBox="0 0 420 155" class="anim-demo-svg" role="img" aria-label="Animación aguja de afinador en verde">
+                    <rect width="420" height="155" rx="10" fill="#0d1524"/>
+                    <text x="16" y="24" fill="#38bdf8" font-size="12" font-weight="800">Orden de cuerdas:  6ª E  ·  5ª A  ·  4ª D  ·  3ª G  ·  2ª B  ·  1ª e</text>
+                    <rect x="60" y="42" width="300" height="70" rx="10" fill="#162338" stroke="#475569"/>
+                    <line x1="210" y1="48" x2="210" y2="106" stroke="#22c55e" stroke-width="4"/>
+                    <text x="115" y="72" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">♭ Grave (aprieta)</text>
+                    <text x="305" y="72" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">♯ Aguda (afloja)</text>
+                    <g class="anim-tuner-needle">
+                        <rect x="206" y="46" width="8" height="62" rx="4" fill="#4ade80"/>
+                    </g>
+                    <text x="210" y="99" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="900">✓ EN VERDE</text>
+                    <text x="18" y="139" fill="#94a3b8" font-size="11">Usa el botón "Afinar" de arriba. Gira la clavija en cuartos de vuelta muy pequeños.</text>
                 </svg>
             `,
         },
@@ -365,6 +409,100 @@ export function renderLessonAnimationCard(scene) {
             </div>
             <div class="lesson-anim-stage">${chosen.svg}</div>
             <p class="muted lesson-anim-caption">${chosen.caption}</p>
+        </div>
+    `;
+}
+
+/**
+ * Renderiza diagramas compactos de los acordes usados en la clase (máximo 4)
+ * resaltando dedos pivote en dorado. Si no hay acordes en el ejercicio, devuelve cadena vacía.
+ *
+ * @param {object} lesson Lección v3.
+ * @param {boolean} leftHanded Modo zurdos.
+ * @returns {string} HTML de la tarjeta de acordes o cadena vacía.
+ */
+export function renderLessonChordsQuickVisual(lesson, leftHanded = false) {
+    const events = lesson?.fretboard_json?.events || [];
+    const seen = new Set();
+    const chords = [];
+    for (const ev of events) {
+        if (ev.chord && CHORD_LIBRARY[ev.chord] && !seen.has(ev.chord)) {
+            seen.add(ev.chord);
+            chords.push(ev.chord);
+            if (chords.length >= 4) break;
+        }
+    }
+    if (chords.length === 0) return '';
+
+    const pivotFingers = Array.isArray(lesson.pivot_fingers) ? lesson.pivot_fingers : [];
+    const boxes = chords.map((chord) => `
+        <div class="diagram-box">${renderChordDiagramSvg(chord, leftHanded, pivotFingers)}</div>
+    `).join('');
+
+    return `
+        <div class="lesson-chords-strip" id="lesson-chords-quick-visual">
+            <h4>📌 Acordes de esta clase (dónde va cada dedo)</h4>
+            <div class="lesson-chords-grid">${boxes}</div>
+        </div>
+    `;
+}
+
+/**
+ * Construye 2 enlaces curados a vídeos de YouTube con manos reales (español e inglés)
+ * adaptados al tema exacto de cada lección para no romper enlaces ni CSP.
+ *
+ * @param {object} lesson Lección v3.
+ * @returns {Array<{label: string, channel: string, lang: string, url: string}>}
+ */
+export function getLessonVideoLinks(lesson) {
+    const cleanTitle = String(lesson?.title || 'guitarra eléctrica principiantes')
+        .replace(/[*`()]/g, '')
+        .replace(/—/g, ' ')
+        .trim();
+    const id = Number(lesson?.id) || 1;
+    let topicEs = cleanTitle;
+    let topicEn = cleanTitle;
+
+    if (id === 1) { topicEs = 'partes guitarra electrica ampli principiantes'; topicEn = 'electric guitar anatomy amp beginner'; }
+    else if (id === 2) { topicEs = 'postura correcta pulgar guitarra electrica'; topicEn = 'guitar posture thumb placement beginner'; }
+    else if (id === 3) { topicEs = 'como afinar guitarra electrica principiantes'; topicEn = 'how to tune electric guitar beginner'; }
+    else if (id === 4) { topicEs = 'como coger la pua guitarra electrica'; topicEn = 'how to hold a guitar pick beginner'; }
+    else if (id === 5) { topicEs = 'como pisar trastes sin trasteo araña'; topicEn = 'clean fretting spider exercise guitar'; }
+    else if (id === 6) { topicEs = 'como leer tablatura guitarra principiantes'; topicEn = 'how to read guitar tab beginner'; }
+    else if (id >= 9 && id <= 16) { topicEs = `${cleanTitle} acordes guitarra`; topicEn = `JustinGuitar beginner open chords ${id}`; }
+    else if (id >= 17 && id <= 24) { topicEs = `rasgueo mano derecha ${cleanTitle}`; topicEn = 'JustinGuitar strumming pattern old faithful'; }
+    else if (id >= 25 && id <= 32) { topicEs = `power chords palm mute ${cleanTitle}`; topicEn = 'JustinGuitar power chords palm muting'; }
+    else if (id >= 33 && id <= 40) { topicEs = `cejilla guitarra sin dolor ${cleanTitle}`; topicEn = 'JustinGuitar F barre chord tips'; }
+    else if (id >= 49 && id <= 56) { topicEs = `escala pentatonica bending vibrato ${cleanTitle}`; topicEn = 'JustinGuitar minor pentatonic bends vibrato'; }
+
+    const esUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`GuitarraViva Chachi Guitar ${topicEs}`)}`;
+    const enUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`JustinGuitar Fender Play ${topicEn}`)}`;
+
+    return [
+        { label: 'Ver clase en vídeo (Español)', channel: 'GuitarraViva / Chachi Guitar', lang: 'ES', url: esUrl },
+        { label: 'Watch video demo (English)', channel: 'JustinGuitar / Fender Play', lang: 'EN', url: enUrl },
+    ];
+}
+
+/**
+ * Renderiza la caja compacta con enlaces directos a vídeos de manos reales.
+ *
+ * @param {object} lesson Lección v3.
+ * @returns {string} HTML listo para inyectar.
+ */
+export function renderLessonVideoSupportBox(lesson) {
+    const links = getLessonVideoLinks(lesson);
+    const items = links.map((item) => `
+        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-xs lesson-video-link">
+            🎥 ${escapeHtml(item.label)} <span class="muted">(${escapeHtml(item.channel)})</span> ↗
+        </a>
+    `).join('');
+
+    return `
+        <div class="lesson-video-box" id="lesson-video-support-box">
+            <strong>🎥 Vídeos de apoyo con manos reales</strong>
+            <p class="muted">Se abren en nueva pestaña para ver el ángulo real de los dedos en cámara.</p>
+            <div class="lesson-video-links">${items}</div>
         </div>
     `;
 }
