@@ -20,28 +20,29 @@ Replace this placeholder with a concise description of what this project does, w
 - Hardened security (fail-closed MP3 webhook 403, strict audio MIME list, CSP + mod_deflate gzip in .htaccess, untracked .env, escapeHtml anti-XSS across UI), performance (FretboardView lastNotesMarkup diff, sw.js v9 full precache), and pedagogy (zero premature vibrato in M0, Asus2 inline note... [public_html/api/controllers/Mp3JobsController.php:283]
 - Upgraded studio band engine: preRenderDrumKit (12 normalized 44.1kHz OfflineAudioContext samples, hi-hat choke, stereo kit panning, +-4ms human timing, section dynamics/fills), Precision/Jazz Bass model (15ms attack, dynamic LP, muted/slide), 5-channel stereo StemsMixer (HPF 35Hz, glue comp... [public_html/js/audio/synth_rhythm.js:1]
 - Implemented Section 2 v3 16-step grid engine for 20 flagship EN/ES songs (grid_compiler.js, en_batch_1.js, en_batch_2.js, es_batch_1.js, es_batch_2.js, index.js) with exact drum_events, bass riffs, guitar riffs/strums/arpeggios, vocal guide melody_events, AudioEngine drum_events scheduler... [public_html/js/config/songs/grid_compiler.js:1]
+- New feature: feat: add auto-load support for real built-in mp3 stems and audio cache [public_html/css/components.css]
 
 ## Key files
 - `sw.js`
 - `catalog_seed.js`
 - `sql/03_seed_curriculum.sql`
-- `mod_00.js..mod_08.js`
-- `public_html/js/store/curriculum/index.js`
 - `guitar_anatomy_widget.js`
+- `public_html/js/store/curriculum/index.js`
+- `mod_00.js..mod_08.js`
 - `scripts/sync_curriculum_to_sql.py`
 - `player_view.js`
-- `mod_00.js`
+- `public_html/js/config/real_stems_manifest.js`
 - `mod_01.js`
+- `mod_00.js`
 - `03_seed_curriculum.sql`
-- `lesson_animator.js`
-- `REBUILD_SPEC.md`
 - `sync_curriculum_to_sql.py`
+- `REBUILD_SPEC.md`
+- `lesson_animator.js`
 - `public_html/api/controllers/Mp3JobsController.php`
 - `public_html/js/audio/synth_rhythm.js`
 - `audio_engine.js`
 - `song_arrangements.js`
-- `index.js`
-- `songs_view.js`
+- `es_batch_1.js`
 
 ## Open questions
 - None logged yet.
